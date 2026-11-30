@@ -1804,6 +1804,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Relatório (`watch_latex.sh --once`): 40 páginas, 3,4 MB, sem `??`, sem referências repetidas nem linhas largas; páginas 1 a 9 iguais píxel a píxel às do PDF de entrega anterior; na página 10 muda só a frase do Anexo B e entra o início da galeria; revisto em imagem (números de linha nas margens; nas listagens do kit alguns números sobrepõem-se, sem importância até se retirarem os números).
 - Guia (9 páginas) e estudo (10) sem avisos; galeria (13 páginas) regenerada; texto antigo e novo comparados palavra a palavra: só faltam o índice, a data, a afiliação em português, os números de página da galeria e «seguinte» (a árvore passou a Figura).
 - 276 testes.
+- Enviado a pedido (22:09 WET): `origin/main` em `cf914a0` e a etiqueta `antes-anexos-b-c-d` em `3096439`, confirmados com `git ls-remote`.
 
 **Pendentes**
-- Leitura do utilizador; envio só a pedido.
+- Leitura do utilizador.
