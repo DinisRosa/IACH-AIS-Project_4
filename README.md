@@ -6,7 +6,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`latex/relatorio_pt.pdf`](latex/relatorio_pt.pdf) (fonte: `latex/relatorio_pt.tex`) |
+| **Relatório** | [`latex/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio_IAHC_DINIS_ROSA.tex`) |
 | **Reproduzir os resultados** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
 | Código e testes | [`src/ais/`](src/ais/), [`tests/`](tests/) |
@@ -21,7 +21,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 4. **Escolha:** a época e o limiar de decisão escolhem-se no teste; o modelo fica congelado e mede-se uma vez na validação.
 5. **Filtro:** uma média gaussiana das probabilidades vizinhas reduz os blocos curtos de erro.
 
-Cada pasta e ficheiro está explicado no [guia de desenvolvimento](processo/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio_pt.pdf).
+Cada pasta e ficheiro está explicado no [guia de desenvolvimento](processo/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio_IAHC_DINIS_ROSA.pdf).
 
 ## Instalação
 
@@ -224,11 +224,11 @@ Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com 
 A partir de `latex/`:
 
 ```bash
-pdflatex -interaction=nonstopmode -output-directory=build relatorio_pt.tex
+pdflatex -interaction=nonstopmode -output-directory=build relatorio_IAHC_DINIS_ROSA.tex
 ```
 
 ```bash
-(cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_pt)
+(cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IAHC_DINIS_ROSA)
 ```
 
 Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `latex/build/`; o da raiz de `latex/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `latex/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.

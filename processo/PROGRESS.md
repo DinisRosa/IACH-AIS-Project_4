@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-091, 2026-11-30)
+## Estado atual (REV-092, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -27,17 +27,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `latex/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `latex/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/build/`, com a cópia de entrega em `latex/relatorio_pt.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `latex/relatorio_IAHC_DINIS_ROSA.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/build/`, com a cópia de entrega em `latex/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 265 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-091.
+- **Registo de revisões:** REV-001 a REV-092.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Nome do relatório (REV-092, 2026-11-30):** `latex/relatorio_IAHC_DINIS_ROSA.tex` e `.pdf`, sem acento; qualquer compilação gera esse PDF.
 - **Código (REV-091, 2026-11-30):** `src/ais/` dividido numa pasta por parte do trabalho, com nomes em português sem acentos; J0 e J50 juntos em `modelo_janelas/`. Os ficheiros gerados antes guardam os nomes antigos (tabela em `src/ais/README.md`).
 - **Entrega (REV-088, REV-089, 2026-11-30):** modelos congelados versionados em `modelos/`; o notebook pode voltar a ler `test` e `validation` só para reproduzir; ficheiros do trabalho com agentes em `processo/`; retirado o que não se usa, com a etiqueta `antes-da-entrega`.
 
@@ -86,7 +87,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
 | `src/ais/`, `pyproject.toml`, `tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 265 testes |
 | `configs/`, `configs/authorizations/` | Configurações, protocolos e autorizações |
-| `latex/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
+| `latex/relatorio_IAHC_DINIS_ROSA.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `latex/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
 | `latex/build/`, `latex/watch_latex.sh`, `docs/bibliografia/` | Locais, não versionados |
 | `data/`, `results/` | Locais, não versionados |
@@ -1663,3 +1664,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Nenhum. Enviado a pedido do utilizador (15:31 WET), com a etiqueta `antes-reorganizacao-src`; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`. Os commits deste registo também foram enviados, a pedido (15:52 WET).
+
+### 2026-11-30e — Nome do relatório [REV-092 | cor #2E6B5E]
+
+**Feito**
+- `latex/relatorio_pt.tex` e `.pdf` passam a `relatorio_IAHC_DINIS_ROSA.tex` e `.pdf`; referências, vigilante, galeria e guia atualizados.
+
+**Validado**
+- Relatório compilado (10 páginas, sem `??`, texto igual ao anterior); galeria e guia gerados de novo; 265 testes.
+
+**Pendentes**
+- Nenhum. Commit e envio pedidos pelo utilizador.

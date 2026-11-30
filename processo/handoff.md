@@ -1,11 +1,11 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 15:33 WET (UTC+00:00)** (REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 16:00 WET (UTC+00:00)** (REV-092: o relatório chama-se `relatorio_IAHC_DINIS_ROSA`; REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
-- O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_pt.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
+- O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
 - O `README.md` e o guia (13 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
@@ -19,7 +19,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 1. `AGENTS.md`: regras fixas (o `CLAUDE.md` manda lê-lo antes de qualquer ação).
 2. Este ficheiro (`processo/handoff.md`).
 3. O topo do `processo/PROGRESS.md` (estado, decisões, pendências).
-4. `latex/relatorio_pt.tex` ou o PDF em `latex/build/relatorio_pt.pdf`.
+4. `latex/relatorio_IAHC_DINIS_ROSA.tex` ou o PDF em `latex/build/relatorio_IAHC_DINIS_ROSA.pdf`.
 5. Só se for preciso: `docs/00` (modelos, protocolos, acesso e referências verificadas), `docs/01` (dados) e `processo/REVISION_LOG.md`.
 6. Antes de agir: `git status -sb`, `git log --oneline -10`, os testes e ver se há um vigilante do LaTeX a correr (o utilizador pode ter alterado o `.tex`).
 
@@ -38,6 +38,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 | Depois da REV-091: import dos 42 módulos e `--help` dos 10 programas com argparse | sem erros | 15:27 |
 | Depois da REV-091: `reproducao.ipynb` (cópia na pasta temporária) | «RESULTADOS REPRODUZIDOS» (15 551 e 13) | 15:28 |
 | Depois da REV-091: exemplo do README; guia (`pdflatex`) | correu; 13 páginas sem avisos, revisto em imagem | 15:29 a 15:30 |
+| REV-092: relatório (`watch_latex.sh --once`), galeria, guia e `pytest` | 10 páginas sem `??`, texto igual ao anterior; 13 páginas sem avisos; 265 passaram | 15:57 a 15:59 |
 
 Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
@@ -74,9 +75,9 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 
 **Onde estão os elementos:** p. 3 Figura 1; p. 4 Figuras 2 e 3 e Tabela 1; p. 6 Tabela 2 e Figuras 4 e 5; p. 7 Figuras 6 e 7 e Tabelas 3 e 4; p. 8 Figura 8 e Tabela 5; p. 10 Tabela 6.
 
-**Cópia de entrega:** `latex/relatorio_pt.pdf`; copiar de `latex/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
+**Cópia de entrega:** `latex/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `latex/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
 
-**Compilar:** `bash latex/watch_latex.sh` (local, não versionado; recompila para `latex/build/relatorio_pt.pdf`) ou os comandos do `README.md`. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, correr `bash latex/watch_latex.sh --once` ou reiniciá-lo. Com um vigilante a correr, **não** compilar à mão para `latex/build/`.
+**Compilar:** `bash latex/watch_latex.sh` (local, não versionado; recompila para `latex/build/relatorio_IAHC_DINIS_ROSA.pdf`) ou os comandos do `README.md`. O vigilante só reage a `relatorio_IAHC_DINIS_ROSA.tex` e `references.bib`: depois de gerar macros ou figuras, correr `bash latex/watch_latex.sh --once` ou reiniciá-lo. Com um vigilante a correr, **não** compilar à mão para `latex/build/`.
 
 **Disposição (frágil; rever depois de mexer em texto ou figuras):**
 - No preâmbulo, `\dbltopfraction` 0,95, `\textfraction` 0,25 e contadores de flutuantes (REV-080, 081).
@@ -153,7 +154,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `docs/00` e `docs/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-092.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-093.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -171,8 +172,8 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 |---|---|
 | Regras | `AGENTS.md`, `CLAUDE.md`, `README.md` |
 | Registos | `processo/PROGRESS.md`, `processo/REVISION_LOG.md`, `processo/handoff.md` |
-| Entrega | `reproducao.ipynb`, `modelos/`, `latex/relatorio_pt.pdf`, `viagens/` |
-| Relatório | `latex/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` |
+| Entrega | `reproducao.ipynb`, `modelos/`, `latex/relatorio_IAHC_DINIS_ROSA.pdf`, `viagens/` |
+| Relatório | `latex/relatorio_IAHC_DINIS_ROSA.tex`, `references.bib`, `figures/`, `generated/` |
 | Documentação | `docs/00`, `docs/01`; arquivo na etiqueta `docs-historico-v1` (`docs/00` §11) |
 | Código | `src/ais/`, uma pasta por parte do trabalho, cada uma com `README.md`; resumo e nomes antigos em `src/ais/README.md` |
 | Configuração | `configs/` e `configs/authorizations/` |
@@ -207,7 +208,7 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-092).
+1. Os ajustes que vierem da leitura do utilizador (REV-093).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 

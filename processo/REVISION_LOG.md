@@ -1327,3 +1327,13 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia; comentário no relatório, sem efeito no PDF).
 - **Validação:** etiqueta local `antes-reorganizacao-src` no estado anterior; `git mv` (histórico mantido); 265 testes; os 42 módulos importam; os 10 programas com argparse respondem a `--help`; exemplo do README executado (só treino); `reproducao.ipynb` executado numa cópia, com «RESULTADOS REPRODUZIDOS» (15 551 valores e 13 números; leituras do `test` e do `validation` ao abrigo de `reproducao.json`, registadas); guia compilado sem avisos e revisto em imagem. Não executados: os programas de treino e de resultados (precisam de `results/` ou de conjuntos reservados).
 - **Pendentes:** nenhum. Enviado a pedido do utilizador (2026-11-30, 15:31 WET), com a etiqueta.
+
+### REV-092 — Relatório com o nome `relatorio_IAHC_DINIS_ROSA`
+
+- **Data:** 2026-11-30, 15:52 a 16:00 WET.
+- **Cor:** Verde-pinho `#2E6B5E`, RGB (46, 107, 94). Marcador no `PROGRESS.md`; no relatório muda só o comentário da primeira linha, sem texto para colorir; no guia o texto fica a preto (regra do guia).
+- **O quê:** `latex/relatorio_pt.tex` passa a `latex/relatorio_IAHC_DINIS_ROSA.tex` e a cópia de entrega `latex/relatorio_pt.pdf` a `latex/relatorio_IAHC_DINIS_ROSA.pdf` (`git mv`). Como o PDF toma o nome do `.tex`, qualquer compilação (vigilante, editor ou `pdflatex`) gera `relatorio_IAHC_DINIS_ROSA.pdf`. Referências atualizadas em `README.md`, `AGENTS.md` §8, `docs/00`, `docs/01`, `reproducao.ipynb`, guia, handoff, estado do `PROGRESS.md`, `build_trip_gallery.py` (ligação da página da galeria) e `latex/watch_latex.sh` (local). `viagens/README.md` corrigido só na ligação, igual ao que o programa atualizado escreve, e `viagens/galeria_viagens.tex`/`.pdf` gerados de novo por `build_trip_gallery_pdf` (não lê dados).
+- **Porquê:** pedido do utilizador, com o mesmo padrão de `proposta_IAHC_DINIS_ROSA.pdf`. Decisão do utilizador: sem acento.
+- **Correspondência no LaTeX:** **atualizado** (nome do ficheiro; conteúdo do relatório igual).
+- **Validação:** `watch_latex.sh --once`: 10 páginas, sem `??`, texto extraído idêntico ao do PDF anterior; galeria gerada de novo; guia compilado (13 páginas, sem avisos); 265 testes. As entradas antigas dos registos mantêm o nome antigo.
+- **Pendentes:** nenhum.
