@@ -1434,3 +1434,13 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (relatório, guia, estudo e galeria), a preto.
 - **Validação:** relatório com 40 páginas, sem `??` nem referências repetidas, páginas 1 a 9 iguais píxel a píxel às anteriores; guia (9 páginas) e estudo (10) sem avisos; galeria (13 páginas); comparação palavra a palavra com os PDF anteriores sem perdas de conteúdo; 276 testes.
 - **Pendentes:** leitura do utilizador; envio só a pedido.
+
+### REV-102 — Guia fora do relatório; comparação no Anexo B e galeria no fim
+
+- **Data:** 2026-11-30, 22:12 a 22:20 WET.
+- **Cor:** Azul-índigo-escuro `#1A237E`, RGB (26, 35, 126). Marcador no `PROGRESS.md` e em `processo/00`; no LaTeX o texto fica a preto, como na REV-101.
+- **O quê:** o guia de desenvolvimento deixa de ser anexo do relatório; a comparação dos fluxos com agentes passa de Anexo D a Anexo B; a galeria passa de Anexo B a Anexo C, o último. O texto do guia volta a `guia_desenvolvimento.tex` (sai `guia_corpo.tex`). Ficheiros: `relatorio_pt.tex`, `guia_desenvolvimento.tex`, `investigacao_corpo.tex`, `comparacao_workflows.tex`, `investigacao_agentes/README.md`, `build_trip_gallery_pdf.py` e `galeria_viagens/README.md`, a galeria regenerada, os PDF, `README.md`, `AGENTS.md` §8, `processo/00` e os registos.
+- **Porquê:** pedido do utilizador: o guia é uma espécie de `README.md` e fica mal no relatório; a galeria, por ser só imagens, deve ir para o fim.
+- **Correspondência no LaTeX:** **atualizado** (relatório, guia, estudo e galeria), a preto.
+- **Validação:** relatório com 32 páginas, sem `??`, páginas 1 a 9 iguais às de antes da REV-101 salvo «Anexo C» nas referências à galeria (páginas 3 e 5); guia e estudo sem avisos; 276 testes.
+- **Pendentes:** leitura do utilizador; envio só a pedido.

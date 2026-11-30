@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-101, 2026-11-30)
+## Estado atual (REV-102, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -13,16 +13,16 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | 4 Janelamento com a mesma CNN (L = 64; 0 % e 50 %) | Feito (REV-046, REV-047) |
 | 5 Pós-processamento | Feito (REV-056 a REV-059): filtro gaussiano de 301 pontos |
 | 6 e 7 Congelar e medição final no `validation` | Feito (REV-053), só a baseline |
-| Relatório do trabalho feito | **Completo (REV-065, ajustes até REV-082); com os Anexos B a D completos (REV-101); falta a leitura do utilizador** |
-| Galeria de viagens | Feita (REV-073, REV-077); no modelo IJCAI e no Anexo B (REV-101) |
-| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `documentacao/latex/guia_desenvolvimento/`; no modelo IJCAI e no Anexo C (REV-101); falta a leitura do utilizador |
+| Relatório do trabalho feito | **Completo (REV-065, ajustes até REV-082); anexos A janelamento, B agentes, C galeria (REV-101, REV-102); falta a leitura do utilizador** |
+| Galeria de viagens | Feita (REV-073, REV-077); no modelo IJCAI (REV-101) e completa no Anexo C, o último (REV-102) |
+| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `documentacao/latex/guia_desenvolvimento/`; no modelo IJCAI (REV-101), fora do relatório (REV-102); falta a leitura do utilizador |
 | Reprodução (`reproducao.ipynb`, `codigo/modelos/`) | Feita (REV-088) |
 | Pipeline passo a passo (`codigo/src/pipeline.ipynb`) | Feito (REV-094) |
 | Testes divididos nas pastas do código | Feito (REV-095), `codigo/tests/README.md` |
 | Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
 | Código dividido em pastas por parte do trabalho | Feito (REV-091), `codigo/src/ais/README.md` |
 | Pastas juntas em `codigo/` e `documentacao/` | Feito (REV-097); lista da bibliografia em `documentacao/bibliografia/README.md` |
-| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `documentacao/latex/investigacao_agentes/`; no modelo IJCAI e no Anexo D (REV-101); falta a leitura do utilizador |
+| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `documentacao/latex/investigacao_agentes/`; no modelo IJCAI e no relatório como Anexo B (REV-101, REV-102); falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
 - **J0 e J50:** a mesma CNN em janelas de 64 pontos, sem sobreposição e com 50 %; épocas 8 e 4, limiares 0,60 e 0,75. No `test`, 93,4 % e 93,7 %; J50 fragmenta menos. Não medidas no `validation`.
@@ -30,17 +30,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (10 páginas até ao início do Anexo B, 40 com os anexos; todo a preto, números de linha ligados; anexos depois das referências: A janelamento, B galeria de viagens, C guia de desenvolvimento, D comparação dos fluxos com agentes, REV-101), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto da galeria, do guia e do estudo está em `viagens/galeria_corpo.tex` (gerado por código), `guia_corpo.tex` e `investigacao_corpo.tex`, lidos pelo relatório e pelos PDF separados, todos no modelo IJCAI (galeria 13 páginas, guia 9, estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas até às referências, 32 com os anexos; todo a preto, números de linha ligados; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 13 páginas, guia 9, estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-101.
+- **Registo de revisões:** REV-001 a REV-102.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Anexos (REV-102, 2026-11-30):** o guia de desenvolvimento sai do relatório (é uma espécie de README); a comparação dos fluxos com agentes passa a Anexo B e a galeria, por ser só imagens, vai para o fim (Anexo C). Substitui a ordem da REV-101.
 - **Anexos (REV-101, 2026-11-30):** por recomendação do professor, a galeria (Anexo B, completa), o guia (Anexo C) e a comparação dos fluxos com agentes (Anexo D) entram no relatório; os três passam ao modelo IJCAI do relatório e continuam a existir como PDF separados, com o texto num só ficheiro. O limite de 15 páginas conta até ao fim das referências (os anexos ficam de fora). Texto a preto. Etiqueta `antes-anexos-b-c-d`.
 - **Dados no pipeline (REV-098, 2026-11-30):** para correr basta o repositório e o ambiente; se `data/123_fishing_trajs.csv` não existir, o notebook cria `data/` e descarrega o CSV do Zenodo (fonte original, sem conta; o Kaggle exigiria conta e chave), com o MD5 confirmado.
 - **Pastas (REV-097, 2026-11-30):** `codigo/` com `src/`, `tests/`, `configs/`, `manifests/` e `modelos/`; `documentacao/` com `latex/`, `processo/` (registos, `00` e `01`) e `bibliografia/` (PDF locais; só o `README.md` com a lista vai para o git). `viagens/`, `reproducao.ipynb`, `data/` e `results/` ficam na raiz (a ligação do Anexo B; `results/` não está no git e guarda caminhos antigos). A pasta `docs/` deixou de existir.
@@ -92,7 +93,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `documentacao/processo/00`, `01` | Vigentes; `00` §9 com a verificação bibliográfica |
 | `documentacao/processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-097 |
 | `documentacao/bibliografia/README.md` | Lista dos artigos em PDF (REV-097); os PDF são locais |
-| `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097; modelo IJCAI e texto em `guia_corpo.tex` em REV-101, 9 páginas) |
+| `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097; modelo IJCAI em REV-101; fora do relatório e num só ficheiro em REV-102, 9 páginas) |
 | `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); modelo IJCAI e texto em `investigacao_corpo.tex` (REV-101, 10 páginas); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077; modelo IJCAI e `galeria_corpo.tex` em REV-101); não editar à mão |
 | `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 276 testes |
@@ -1808,3 +1809,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Leitura do utilizador.
+
+### 2026-11-30o — Guia fora do relatório; galeria no fim [REV-102 | cor #1A237E]
+
+**Feito**
+- Pedido do utilizador: o guia de desenvolvimento sai do relatório (é uma espécie de `README.md`) e a galeria, por ser só imagens, passa para o fim. Anexos: A, pormenores do janelamento; B, comparação dos fluxos com agentes; C, galeria de viagens.
+- `relatorio_pt.tex`: retirado o bloco do guia e a macro que deixou de ser usada (`\anexoRepoeNivel`); a comparação vem logo depois do Anexo A e a galeria fica em último (já não volta a duas colunas). As referências do corpo à galeria passam sozinhas a «Anexo C» (páginas 3 e 5).
+- Guia: o texto voltou a `guia_desenvolvimento.tex` (apagado `guia_corpo.tex`; está no histórico); descrições do relatório, da galeria e do estudo com a nova ordem. Continua no modelo IJCAI.
+- «Anexo D» passa a «Anexo B» nos ficheiros do estudo; «Anexo B» passa a «Anexo C» no gerador da galeria (galeria regenerada) e no seu `README.md`; `README.md`, `AGENTS.md` §8 e `processo/00`.
+
+**Validado**
+- Relatório (`watch_latex.sh --once`): 32 páginas, sem `??`; páginas 1 a 9 iguais píxel a píxel às do PDF de entrega de antes da REV-101, salvo as duas referências «Anexo C» das páginas 3 e 5; revisto em imagem (B nas páginas 10 a 19, C de 19 a 32).
+- Guia (9 páginas) e estudo (10) sem avisos; galeria regenerada; 276 testes.
+
+**Pendentes**
+- Leitura do utilizador; envio só a pedido.
