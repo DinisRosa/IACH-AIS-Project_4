@@ -76,6 +76,7 @@ No menu, **Run → Run All Cells**. Demora menos de um minuto (mais a descarga d
 - **Treino:** por omissão (`TREINAR = False`), os passos 5 a 7 mostram a função e o programa de treino, dizem que o treino não corre ali e usam os modelos já treinados de `codigo/modelos/`. Com `TREINAR = True` treinam de verdade, só com o treino (J0 e J50 cerca de um minuto cada; a baseline 10 a 25 minutos).
 - **Viagem do gráfico:** mudar o ID em `VIAGEM` (a célula anterior lista os IDs de cada conjunto) e correr de novo essa célula.
 - O teste e a validação são lidos com a autorização `codigo/configs/authorizations/pipeline.json`; cada leitura fica registada.
+- **De onde vêm as funções:** `rp.…` são funções da reprodução do projeto, em [`codigo/src/ais/reproducao/reproduce.py`](codigo/src/ais/reproducao/reproduce.py), partilhadas com `reproducao.ipynb` (por exemplo `rp.get_dataset`, que obtém ou descarrega o CSV); `pl.…` são funções só do pipeline, em [`codigo/src/ais/reproducao/pipeline.py`](codigo/src/ais/reproducao/pipeline.py) (resumos e gráficos). Nenhuma delas é o método: chamam o código do projeto nas outras pastas de `codigo/src/ais/`. O notebook diz, em cada passo, que funções usa.
 
 ## Conferir os resultados: o notebook de reprodução
 

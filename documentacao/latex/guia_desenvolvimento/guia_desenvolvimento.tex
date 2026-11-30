@@ -243,6 +243,13 @@ protocolo, mede-o no \f{validation}, cria a janela gaussiana e aplica o filtro, 
 de \f{codigo/modelos/}; com \f{TREINAR = True} treinam de verdade, só com o treino. O \f{test} e o
 \f{validation} leem-se com \f{codigo/configs/authorizations/pipeline.json}.
 
+O notebook chama funções de dois ficheiros da pasta \f{reproducao/} (secção~\ref{sec:codigo}): as que
+começam por \f{rp.} são da reprodução do projeto (\f{reproduce.py}, partilhado com \f{reproducao.ipynb}),
+por exemplo \f{rp.get\_dataset}, que usa o CSV de \f{data/} ou o descarrega; as que começam por \f{pl.} são
+só do pipeline (\f{pipeline.py}: resumos, quadros e gráficos). Não são o método: por dentro chamam o
+código das outras pastas de \f{codigo/src/ais/}. Cada passo do notebook diz que funções usa e onde
+estão.
+
 \subsection{Conferir os resultados: o notebook de reprodução}
 
 \begin{lstlisting}

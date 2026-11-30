@@ -1403,3 +1403,13 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia).
 - **Validação:** clone limpo sem `data/` nem `results/`: descarga real do Zenodo, MD5 confirmado, pastas criadas, pipeline sem erros (2 min 32 s), saídas iguais às anteriores do passo 2 em diante; 274 testes; guia (14 páginas, sem avisos).
 - **Pendentes:** envio só a pedido; o `README.md` tinha no disco uma alteração alheia (blocos de comandos juntos), deixada fora do commit.
+
+### REV-099 — De onde vêm as funções do pipeline
+
+- **Data:** 2026-11-30, 18:18 a 18:24 WET.
+- **Cor:** Violeta `#6A4C93`, RGB (106, 76, 147). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia).
+- **O quê:** `codigo/src/pipeline.ipynb` ganha, no início, a secção «De onde vêm as funções» (três níveis: `rp.…` de `reproduce.py`, funções da reprodução partilhadas com `reproducao.ipynb`; `pl.…` de `pipeline.py`, só do pipeline; o código do projeto nas outras pastas de `ais/`) e, no fim de cada passo, uma linha **Funções:** com as funções chamadas, o ficheiro e as pastas do projeto que usam. `README.md` (secção do pipeline), guia (subsecção do pipeline) e `codigo/src/ais/reproducao/README.md` dizem o mesmo.
+- **Porquê:** pedido do utilizador: perceber que funções como `get_dataset` não são o método do projeto mas da sua reprodução, e onde ver como se faz cada passo (por exemplo a descarga).
+- **Correspondência no LaTeX:** **atualizado** (guia).
+- **Validação:** notebook válido; chamadas conferidas no código; 274 testes; guia (14 páginas, sem avisos).
+- **Pendentes:** envio só a pedido.

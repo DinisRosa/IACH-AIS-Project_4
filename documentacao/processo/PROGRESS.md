@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-098, 2026-11-30)
+## Estado atual (REV-099, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -35,7 +35,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-098.
+- **Registo de revisões:** REV-001 a REV-099.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -1760,3 +1760,15 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Nenhum. Os blocos juntos do `README.md` eram do utilizador e entraram, a seu pedido, em `a9a3211`; enviado a pedido (18:17 WET, `origin/main` em `a9a3211`).
+
+### 2026-11-30l — De onde vêm as funções do pipeline [REV-099 | cor #6A4C93]
+
+**Feito**
+- `codigo/src/pipeline.ipynb`: secção «De onde vêm as funções» no início (as `rp.…` são da reprodução, em `ais/reproducao/reproduce.py`, partilhadas com `reproducao.ipynb`; as `pl.…` são só do pipeline, em `ais/reproducao/pipeline.py`; por dentro chamam o código das outras pastas) e, no fim de cada passo, uma linha **Funções:** com o que chama e onde está. Só texto: as saídas não mudam.
+- `README.md` (secção do pipeline), guia (subsecção do pipeline) e `codigo/src/ais/reproducao/README.md`.
+
+**Validado**
+- Notebook válido (`nbformat.validate`); as funções e pastas indicadas conferidas pelo código (análise das chamadas em `pipeline.py` e `reproduce.py`); 274 testes; guia (14 páginas, sem avisos).
+
+**Pendentes**
+- Envio para o GitHub, só a pedido.
