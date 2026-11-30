@@ -1862,7 +1862,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Enviado a pedido (23:26 WET): `origin/main` em `5fc7550`, confirmado com `git ls-remote`.
 
 **Pendentes**
-- Começar os restantes pontos só quando o utilizador aceitar. Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
+- Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
 - Restantes pontos da revisão: Figura 3 e 8, legenda da Tabela 4, metadados do PDF, enunciado, sigla IACH/IAHC, acesso ao GitHub, etiqueta `antes-reorganizacao-pastas` só local, LICENSE, REV no README, instalação do zero.
 
 ### 2026-11-30r — Guia de desenvolvimento como Anexo D [REV-105 | cor #E8590C]
