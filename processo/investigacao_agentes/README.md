@@ -22,8 +22,8 @@ git clone https://github.com/DinisRosa/IACH-AIS-Project.git /tmp/r/P1
 git clone https://github.com/DinisRosa/IACH-AIS-Project_2.git /tmp/r/P2
 git clone https://github.com/DinisRosa/IACH-AIS-Project_3.git /tmp/r/P3
 git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git /tmp/r/P4
-iach-ais-venv-4/bin/python investigacao_agentes/scripts/metricas_git.py P1=/tmp/r/P1 P2=/tmp/r/P2 P3=/tmp/r/P3 P4=/tmp/r/P4
-cd investigacao_agentes && pdflatex comparacao_workflows.tex && pdflatex comparacao_workflows.tex
+iach-ais-venv-4/bin/python processo/investigacao_agentes/scripts/metricas_git.py P1=/tmp/r/P1 P2=/tmp/r/P2 P3=/tmp/r/P3 P4=/tmp/r/P4
+cd processo/investigacao_agentes && pdflatex comparacao_workflows.tex && pdflatex comparacao_workflows.tex
 ```
 
 Os auxiliares do LaTeX não se versionam; apagar depois de compilar (ou compilar com

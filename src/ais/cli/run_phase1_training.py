@@ -6,7 +6,7 @@ interno, treina com paragem antecipada e orçamento de tempo, restaura o melhor 
 histórico, checkpoint, previsões da monitorização, tabelas e manifesto. NÃO abre validação nem teste.
 
 Execução (a partir da raiz do projeto):
-    iach-ais-venv-4/bin/python -m ais.cli.run_phase1_training configs/phase1_run1.json
+    iach-ais-venv-4/bin/python -m ais.cli.run_phase1_training configs/phase1_select.json
 """
 from __future__ import annotations
 
@@ -113,4 +113,4 @@ def main(cfg_path: str) -> None:
 
 
 if __name__ == "__main__":
-    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "configs" / "phase1_run1.json"))
+    main(sys.argv[1] if len(sys.argv) > 1 else str(ROOT / "configs" / "phase1_select.json"))
