@@ -8,7 +8,7 @@ build-backend = "setuptools.build_meta"
 name = "ais"
 version = "0.1.0"
 description = "Segmentação de viagens AIS em pesca e navegação com CNN 1D"
-requires-python = ">=3.10"
+requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
 where = ["src"]

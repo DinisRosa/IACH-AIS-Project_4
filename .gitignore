@@ -20,6 +20,8 @@ __pycache__/
 checkpoints/
 models/
 *.pt
+# Modelos congelados da entrega, para o notebook de reprodução (decisão do utilizador, REV-088)
+!modelos/*.pt
 *.pth
 *.ckpt
 *.h5

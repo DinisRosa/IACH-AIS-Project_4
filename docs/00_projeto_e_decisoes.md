@@ -1,6 +1,6 @@
 # 00 — Projeto, decisões, modelos e acesso aos dados
 
-[REV-067 | cor #CD5C5C] Documento de referência do projeto: junta o que continua vivo dos antigos `docs/00` e `docs/02` a `docs/06`. Os originais completos estão na etiqueta git `docs-historico-v1` (§11). Ler primeiro o `AGENTS.md` (regras fixas) e o `handoff.md` (ponto de situação); os dados e a preparação estão em `01`.
+[REV-067 | cor #CD5C5C] Documento de referência do projeto: junta o que continua vivo dos antigos `docs/00` e `docs/02` a `docs/06`. Os originais completos estão na etiqueta git `docs-historico-v1` (§11). Ler primeiro o `AGENTS.md` (regras fixas) e o `processo/handoff.md` (ponto de situação); os dados e a preparação estão em `01`.
 
 ## 1. Problema e objetivo
 
@@ -100,6 +100,7 @@ As regras completas estão no `AGENTS.md` §3. Resumo operacional:
 - Exposição já ocorrida (REV-015): validação e teste foram lidos por inteiro só para construir as bases limpas e contar linhas e viagens.
 - [REV-073 | cor #006400] Galeria `viagens/`: as previsões guardadas do `test` e do `validation` foram lidas para desenhar uma imagem por viagem (`build_trip_gallery`, autorizações `*_trip_gallery.json`). Não é uma medição nova e nada se escolhe com ela.
 - [REV-083 | cor #4B6F44] Figuras do relatório com o nome «baseline» refeitas a partir de ficheiros guardados: três do `test` (REV-072, `test_report_figures_baseline.json`) e uma do `validation` (REV-074, `validation_report_figure_baseline.json`). Leituras registadas; sem parquets nem CNN. A galeria foi gerada duas vezes (REV-073 e REV-072).
+- [REV-088 | cor #006D77] Reprodução: `reproducao.ipynb` volta a ler o `test` e o `validation` para repetir os resultados com os modelos congelados (`modelos/`), por autorização do utilizador (`reproducao.json`, 2026-11-30). Constrói as bases em memória a partir do CSV, regista cada leitura (`reproducao_read`) e nada escolhe nem ajusta. Não é uma medição nova.
 - Nenhum valor empírico usado como evidência pode depender só de um cálculo informal do agente (`AGENTS.md` §10).
 
 ## 7. Avaliação (como foi implementada)

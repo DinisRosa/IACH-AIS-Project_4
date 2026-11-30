@@ -1,0 +1,16 @@
+{
+  "id": "reproducao_2026-11-30",
+  "concedida_por": "utilizador (resposta a uma pergunta no chat, 2026-11-30)",
+  "conjuntos_autorizados": [
+    "test",
+    "validation"
+  ],
+  "finalidade": "reproducao",
+  "validation_autorizado": true,
+  "decisoes_cobertas": [
+    "nenhuma: repetir os resultados do relatório com os modelos já congelados; nada se escolhe nem se ajusta"
+  ],
+  "pergunta": "Autorizas que o notebook volte a ler os conjuntos de teste e de validação? Só aplica os modelos já congelados para repetir os números; não escolhe nem ajusta nada. Para confirmar que bate certo, tenho de o correr uma vez, apesar de a validação ter sido aberta «uma só vez».",
+  "citacao_literal": "Sim, teste e validação",
+  "nota": "Cobre a verificação pelo agente e as execuções de quem corre reproducao.ipynb. Cada leitura fica em results/access_log.jsonl (evento reproducao_read). Não cobre treinar, escolher ou ajustar com estes conjuntos."
+}

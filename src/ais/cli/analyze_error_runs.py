@@ -40,6 +40,18 @@ def removable_table() -> list[dict]:
              "remove_navegacao_isolada_ate": max_removable_island(w, THRESHOLD, 0)} for w in CANDIDATES]
 
 
+def coverage_table(runs: pd.DataFrame) -> list[dict]:
+    """Por janela candidata: que parte dos blocos e dos pontos errados são buracos ISOLADOS que ela removeria,
+    pelo comprimento (aproximação: fundo ideal 0/1)."""
+    table = removable_table()
+    for row in table:
+        ok = (((runs["classe_prevista"] == 1) & (runs["comprimento"] <= row["remove_pesca_isolada_ate"]))
+              | ((runs["classe_prevista"] == 0) & (runs["comprimento"] <= row["remove_navegacao_isolada_ate"])))
+        row["perc_buracos_cobertos"] = float(ok.mean()) if len(runs) else None
+        row["perc_pontos_de_erro_cobertos"] = float(runs.loc[ok, "comprimento"].sum() / runs["comprimento"].sum()) if len(runs) else None
+    return table
+
+
 def analyze(df: pd.DataFrame) -> dict:
     df = order_points(df)
     runs = error_runs(df)
@@ -70,14 +82,8 @@ def main() -> None:
                    {"event": "postproc_window_analysis", "split": "test", "authorization": auth["id"],
                     "file": SOURCES[split], "file_sha256": sha256_of(src)})
     res, runs = analyze(pd.read_csv(src, usecols=["id", "point_id", "t", "target", "p_fishing", "predicted"]))
-    table = removable_table()
-    for row in table:  # buracos ISOLADOS que a janela removeria, por comprimento (aproximação: fundo ideal 0/1)
-        ok = (((runs["classe_prevista"] == 1) & (runs["comprimento"] <= row["remove_pesca_isolada_ate"]))
-              | ((runs["classe_prevista"] == 0) & (runs["comprimento"] <= row["remove_navegacao_isolada_ate"])))
-        row["perc_buracos_cobertos"] = float(ok.mean()) if len(runs) else None
-        row["perc_pontos_de_erro_cobertos"] = float(runs.loc[ok, "comprimento"].sum() / runs["comprimento"].sum()) if len(runs) else None
     res.update({"split": split, "fonte": SOURCES[split], "fonte_sha256": sha256_of(src),
-                "janelas_candidatas": table,
+                "janelas_candidatas": coverage_table(runs),
                 "criado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds")})
     out = ROOT / "results" / "postproc_window_analysis"
     out.mkdir(parents=True, exist_ok=True)

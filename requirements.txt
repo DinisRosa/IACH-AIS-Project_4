@@ -1,13 +1,16 @@
 # Dependências mínimas do projeto AIS (AGENTS.md §4).
 # Ambiente: iach-ais-venv-4 (venv + pip, sem Conda). Python 3.14.4. CPU apenas (sem CUDA).
 # Instalação: iach-ais-venv-4/bin/python -m pip install -r requirements.txt
-# Versões verificadas nesta máquina em 2026-11-23; ver PROGRESS.md.
+# Python 3.12 ou mais recente. Versões verificadas em Linux em 2026-11-23 (jupyterlab: 2026-11-30).
 
 --extra-index-url https://download.pytorch.org/whl/cpu
 
 numpy==2.5.5
 pandas==3.1.1
-torch==2.15.0+cpu
+torch==2.15.0+cpu; sys_platform != "darwin"
+torch==2.15.0; sys_platform == "darwin"
 pytest==9.2.0
 pyarrow==26.0.1
 matplotlib==3.10.9
+# Só para correr reproducao.ipynb
+jupyterlab==4.6.6

@@ -1,0 +1,23 @@
+{
+ "baseline": {
+  "ficheiro": "baseline.pt",
+  "sha256": "144518823cadf3486019277a1e8c6723363c5e107f2e7016462d6e2f68eade72",
+  "epoca": 162,
+  "limiar": 0.65,
+  "congelado_utc": "2026-11-23T18:42:05+00:00"
+ },
+ "J0": {
+  "ficheiro": "j0.pt",
+  "sha256": "02eb61dffee234bf33d98426a1e65517e0a87f964e048086ee34f055e604560f",
+  "epoca": 8,
+  "limiar": 0.6,
+  "congelado_utc": "2026-11-23T23:29:54+00:00"
+ },
+ "J50": {
+  "ficheiro": "j50.pt",
+  "sha256": "9054d2d5d5a478dca09057e1bac81445ad4ba7bd5d06189e28e949c27a35582e",
+  "epoca": 4,
+  "limiar": 0.75,
+  "congelado_utc": "2026-11-23T23:29:54+00:00"
+ }
+}
