@@ -1852,6 +1852,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 - Correção pedida (mesma revisão): o repositório é privado (Secção 5.7 e Anexo B, que dizia «público»); a declaração passa à primeira pessoa; o corpo continua impessoal. Relatório 26 páginas sem `??`, revisto em imagem; estudo 10 sem erros.
 
+- Aprovada pelo utilizador e enviada a pedido (23:16 WET): `origin/main` em `00015cd`, confirmado com `git ls-remote`.
+
 **Pendentes**
-- Aprovação do utilizador e push a pedido; só depois os restantes pontos. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
+- Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
 - Restantes pontos da revisão: Figura 3 e 8, legenda da Tabela 4, metadados do PDF, enunciado, sigla IACH/IAHC, acesso ao GitHub, etiqueta `antes-reorganizacao-pastas` só local, LICENSE, REV no README, instalação do zero.
