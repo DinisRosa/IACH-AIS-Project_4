@@ -39,6 +39,8 @@ from ais.modelo_janelas.windows import (  # noqa: E402
 )
 
 BASELINE_CHECKPOINT = ROOT / "results" / "baseline_frozen" / "checkpoint_frozen.pt"
+# O mesmo ficheiro (mesmo SHA-256), copiado para a entrega (REV-088); usado num repositório sem results/.
+DELIVERED_BASELINE = ROOT / "codigo" / "modelos" / "baseline.pt"
 
 
 def _same_scaler(a: dict, b: dict) -> bool:
@@ -60,7 +62,8 @@ def main(cfg_path: str) -> int:
     print(f"treino carregado e validado: {report['n_ids']} viagens, {report['n_rows']} pontos", flush=True)
     seqs = build_full_sequences(df, FEATURE_COLS)
     scaler = fit_scaler(seqs)
-    _, base_ck = load_checkpoint(BASELINE_CHECKPOINT, "cpu")
+    baseline = BASELINE_CHECKPOINT if BASELINE_CHECKPOINT.exists() else DELIVERED_BASELINE
+    _, base_ck = load_checkpoint(baseline, "cpu")
     if not _same_scaler(scaler, base_ck["scaler"]):
         raise ValueError("O normalizador difere do da baseline congelada; a comparação deixava de ser justa.")
     print("normalizador igual ao da baseline congelada", flush=True)

@@ -1413,3 +1413,13 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia).
 - **Validação:** notebook válido; chamadas conferidas no código; 274 testes; guia (14 páginas, sem avisos).
 - **Pendentes:** envio só a pedido.
+
+### REV-100 — Pastas obrigatórias e comandos da linha de comandos
+
+- **Data:** 2026-11-30, 18:27 a 18:38 WET.
+- **Cor:** Cinzento-azulado `#37474F`, RGB (55, 71, 79). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia).
+- **O quê:** `README.md` com as secções «O que é preciso para correr» (para o pipeline: `codigo/src/`, `codigo/manifests/`, `codigo/modelos/`, `codigo/configs/authorizations/pipeline.json`; para `reproducao.ipynb`: o notebook, `codigo/src/ais/`, os mesmos manifesto e modelos, `reproducao.json` e `documentacao/latex/relatorio/generated/`; para os programas: `pyproject.toml` e `codigo/`) e «Correr pela linha de comandos» (instalação, notebooks com `nbconvert`, testes, programas só com o treino). Tabela das pastas no início de `codigo/src/pipeline.ipynb`. Guia com duas subsecções. `train_windows.py` usa `codigo/modelos/baseline.pt` (o mesmo ficheiro, mesmo SHA-256) quando `results/baseline_frozen/` não existe, só para confirmar o normalizador.
+- **Porquê:** pedido do utilizador: o professor deve poder descarregar só as pastas necessárias e correr o projeto também pela linha de comandos.
+- **Correspondência no LaTeX:** **atualizado** (guia).
+- **Validação:** cada notebook numa pasta só com as pastas indicadas, sem erros (reprodução com 15 551 e 13); comandos numa cópia do repositório, com os treinos a 1 época; 274 testes; guia sem avisos.
+- **Pendentes:** envio só a pedido; o treino completo pelos programas não foi repetido.

@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-099, 2026-11-30)
+## Estado atual (REV-100, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -35,7 +35,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-099.
+- **Registo de revisões:** REV-001 a REV-100.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -1769,6 +1769,22 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Notebook válido (`nbformat.validate`); as funções e pastas indicadas conferidas pelo código (análise das chamadas em `pipeline.py` e `reproduce.py`); 274 testes; guia (14 páginas, sem avisos).
+
+**Pendentes**
+- Envio para o GitHub, só a pedido.
+
+### 2026-11-30m — Pastas obrigatórias e linha de comandos [REV-100 | cor #37474F]
+
+**Feito**
+- `README.md`: secção «O que é preciso para correr» (pastas obrigatórias para cada notebook e para os programas, e porquê) e secção «Correr pela linha de comandos» (instalar, os dois notebooks com `nbconvert`, os testes e os programas pela ordem do trabalho, só com o treino; os que abriram o `test` ou o `validation` ficam de fora, com a explicação). «Esperado» dos testes passa a 274.
+- `codigo/src/pipeline.ipynb`: no início, a tabela das pastas obrigatórias. Só texto.
+- Guia: subsecções «O que é preciso para correr» e «Correr pela linha de comandos» (14 páginas).
+- `codigo/src/ais/modelo_janelas/train_windows.py`: se `results/baseline_frozen/checkpoint_frozen.pt` não existir (repositório novo), confirma o normalizador com `codigo/modelos/baseline.pt`, o mesmo ficheiro (SHA-256 igual). Sem isto, o J0 e o J50 não treinavam fora desta máquina.
+
+**Validado**
+- Pastas mínimas: cada notebook numa pasta só com as pastas indicadas (CSV copiado; a descarga já fora testada na REV-098): pipeline sem erros; `reproducao.ipynb` «RESULTADOS REPRODUZIDOS» (15 551 e 13).
+- Comandos numa cópia do repositório (`git archive`): os dois `nbconvert` a partir da raiz (23 s e 51 s, sem erros); `get_dataset` por `python -c`; `verify_trip_count`, `count_shared_vessels`, `build_clean_dataset --split train`, `check_units_train`, `count_anomalies_train`; os três treinos com uma configuração temporária de 1 época (o J0 e o J50 depois da correção). O treino completo (300 épocas) não foi repetido.
+- 274 testes; notebook válido; guia sem avisos, revisto em imagem.
 
 **Pendentes**
 - Envio para o GitHub, só a pedido.

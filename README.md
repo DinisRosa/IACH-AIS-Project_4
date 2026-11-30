@@ -51,6 +51,27 @@ iach-ais-venv-4\Scripts\python.exe -m pip install -r requirements.txt
 
 Nos comandos seguintes, escritos para Linux e macOS, em Windows trocar `iach-ais-venv-4/bin/` por `iach-ais-venv-4\Scripts\`.
 
+## O que é preciso para correr
+
+Não é preciso o repositório inteiro. O que está abaixo foi testado copiando só essas pastas para uma pasta vazia e correndo os notebooks até ao fim. `data/` (com o CSV, que se descarrega sozinho) e `results/` criam-se quando fazem falta.
+
+| Para correr | Pastas e ficheiros obrigatórios |
+|---|---|
+| `codigo/src/pipeline.ipynb` | `codigo/src/` (o notebook e o pacote `ais/`), `codigo/manifests/`, `codigo/modelos/` e `codigo/configs/authorizations/pipeline.json` |
+| `reproducao.ipynb` | `reproducao.ipynb`, `codigo/src/ais/`, `codigo/manifests/`, `codigo/modelos/`, `codigo/configs/authorizations/reproducao.json` e `documentacao/latex/relatorio/generated/` |
+| Os programas da [linha de comandos](#correr-pela-linha-de-comandos) | `pyproject.toml` e a pasta `codigo/` inteira (as configurações de treino estão em `codigo/configs/`) |
+| Instalar o ambiente | `requirements.txt` |
+
+| Pasta | Porque é precisa |
+|---|---|
+| `codigo/src/ais/` | O código do projeto |
+| `codigo/manifests/` | A divisão das viagens em treino, teste e validação; os notebooks confirmam que a refazem igual |
+| `codigo/modelos/` | Os três modelos já treinados (baseline, J0 e J50) |
+| `codigo/configs/authorizations/` | A autorização para ler o teste e a validação; sem ela, essa leitura é recusada |
+| `documentacao/latex/relatorio/generated/` | Os números do relatório, que `reproducao.ipynb` confere um a um |
+
+O resto (relatório, guia, galeria, registos) é documentação e não é preciso para correr.
+
 ## Ver o projeto a correr: o pipeline
 
 O notebook [`codigo/src/pipeline.ipynb`](codigo/src/pipeline.ipynb) percorre o projeto pela ordem em que foi feito, chamando as funções de cada pasta de `codigo/src/ais/`. A partir da pasta do projeto:
@@ -125,6 +146,52 @@ O notebook não repete a escolha da época (precisava dos 300 modelos intermédi
 
 Na secção 12, mudar `REPETIR_TREINO = False` para `True` e correr de novo. Treina cada modelo até à sua época, só com o treino, e compara os pesos com os de `codigo/modelos/`. J0 e J50 demoram cerca de um minuto cada; a baseline (162 épocas), bastante mais (conte com 10 a 25 minutos). Para repetir só alguns, editar `MODELOS_A_REPETIR`.
 
+## Correr pela linha de comandos
+
+Tudo pode correr-se sem abrir o Jupyter. Comandos para Linux e macOS, a partir da pasta do projeto; em Windows, trocar `iach-ais-venv-4/bin/` por `iach-ais-venv-4\Scripts\`.
+
+**1. Instalar** (uma vez). O último comando instala o pacote `ais`, para os programas `python -m ais.…` funcionarem a partir da raiz:
+
+```bash
+git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git
+cd IACH-AIS-Project_4
+python3 -m venv iach-ais-venv-4
+iach-ais-venv-4/bin/python -m pip install -r requirements.txt
+iach-ais-venv-4/bin/python -m pip install -e . --no-deps
+```
+
+**2. Os dois notebooks, sem abrir o Jupyter.** Descarregam o CSV se faltar e gravam o resultado, com todas as saídas, em `results/pipeline.html` e `results/reproducao.html`:
+
+```bash
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results codigo/src/pipeline.ipynb
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results reproducao.ipynb
+```
+
+**3. Os testes:**
+
+```bash
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
+```
+
+**4. O projeto passo a passo, com os programas** (só usam o treino). Cada um grava em `results/<nome>/` ou em `data/`:
+
+```bash
+# Dados: obter o CSV (descarrega-o se faltar) e confirmar as 123 viagens e o manifesto
+iach-ais-venv-4/bin/python -c "from ais.reproducao import reproduce as rp; rp.get_dataset()"
+iach-ais-venv-4/bin/python -m ais.divisao_dados.verify_trip_count
+iach-ais-venv-4/bin/python -m ais.divisao_dados.count_shared_vessels
+# Limpeza do treino e verificações (unidades, saltos e inversões de rumo)
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.build_clean_dataset --split train
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.check_units_train
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.count_anomalies_train
+# Treino, 300 épocas cada (na máquina do autor: cerca de 19, 10 e 21 minutos)
+iach-ais-venv-4/bin/python -m ais.modelo_baseline.train_baseline codigo/configs/phase1_select.json
+iach-ais-venv-4/bin/python -m ais.modelo_janelas.train_windows codigo/configs/windows_j0.json
+iach-ais-venv-4/bin/python -m ais.modelo_janelas.train_windows codigo/configs/windows_j50.json
+```
+
+O que **não** está no passo 4: a escolha da época e do limiar no teste e a medição final na validação (`select_on_test`, `select_windows_on_test`, `final_validation`, `postproc_validation`). Esses programas abriram o teste e a validação uma única vez, com autorização, e não se repetem: o resultado são os modelos de `codigo/modelos/`. Para ver esses passos com os modelos já escolhidos, usar os notebooks (passo 2). Os outros programas estão nos `README.md` de cada pasta de `codigo/src/ais/`.
+
 ## Testes automáticos
 
 Verificam o código (não a qualidade do modelo), quase todos com dados inventados:
@@ -133,7 +200,7 @@ Verificam o código (não a qualidade do modelo), quase todos com dados inventad
 iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
-Esperado: `272 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
+Esperado: `274 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
 
 ## Usar os modelos em Python
 

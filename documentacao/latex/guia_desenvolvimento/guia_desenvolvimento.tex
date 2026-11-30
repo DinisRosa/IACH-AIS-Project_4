@@ -226,6 +226,33 @@ iach-ais-venv-4/bin/python -m pip install -r requirements.txt
 No Windows, criar o ambiente com \f{py -m venv iach-ais-venv-4} e trocar
 \f{iach-ais-venv-4/bin/} por \f{iach-ais-venv-4\textbackslash Scripts\textbackslash}.
 
+\subsection{O que é preciso para correr}
+
+Não é preciso o repositório inteiro (testado copiando só estas pastas para uma pasta vazia). O
+pipeline precisa de \f{codigo/src/} (o notebook e o pacote \f{ais/}), \f{codigo/manifests/} (a
+divisão das viagens), \f{codigo/modelos/} (os modelos treinados) e
+\f{codigo/configs/authorizations/pipeline.json} (a autorização para ler o \f{test} e o
+\f{validation}). O \f{reproducao.ipynb} precisa do mesmo, com a sua autorização
+(\f{reproducao.json}), e ainda de \f{documentacao/latex/relatorio/generated/}, os números do relatório
+que confere. \f{data/} e \f{results/} criam-se sozinhas. Os programas da linha de comandos precisam de
+\f{pyproject.toml} e da pasta \f{codigo/} inteira.
+
+\subsection{Correr pela linha de comandos}
+
+Os dois notebooks correm sem abrir o Jupyter, gravando o resultado em HTML:
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results \
+    codigo/src/pipeline.ipynb
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results \
+    reproducao.ipynb
+\end{lstlisting}
+
+O \f{README.md} tem também os comandos dos programas, pela ordem do trabalho e só com o treino:
+obter o CSV, confirmar as viagens e o manifesto, limpar o treino, verificações e o treino da
+\emph{baseline}, do J0 e do J50 (precisam de \f{pip install -e . -\/-no-deps}). Os programas que abriram
+o \f{test} ou o \f{validation} não se repetem.
+
 \subsection{Ver o projeto a correr: o pipeline}
 
 \begin{lstlisting}
