@@ -6,7 +6,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`latex/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio_IAHC_DINIS_ROSA.tex`) |
+| **Relatório** | [`latex/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio_pt.tex`) |
 | **Reproduzir os resultados** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
 | Código e testes | [`src/ais/`](src/ais/), [`tests/`](tests/) |
@@ -224,7 +224,7 @@ Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com 
 A partir de `latex/`:
 
 ```bash
-pdflatex -interaction=nonstopmode -output-directory=build relatorio_IAHC_DINIS_ROSA.tex
+pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAHC_DINIS_ROSA relatorio_pt.tex
 ```
 
 ```bash

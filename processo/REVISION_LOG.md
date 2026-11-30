@@ -1337,3 +1337,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (nome do ficheiro; conteúdo do relatório igual).
 - **Validação:** `watch_latex.sh --once`: 10 páginas, sem `??`, texto extraído idêntico ao do PDF anterior; galeria gerada de novo; guia compilado (13 páginas, sem avisos); 265 testes. As entradas antigas dos registos mantêm o nome antigo.
 - **Pendentes:** nenhum.
+
+### REV-093 — O `.tex` volta a `relatorio_pt.tex`; o PDF mantém `relatorio_IAHC_DINIS_ROSA.pdf`
+
+- **Data:** 2026-11-30, 16:00 a 16:01 WET.
+- **Cor:** Bordô `#8E3B46`, RGB (142, 59, 70). Marcador no `PROGRESS.md`; no relatório muda só o comentário do topo, sem texto para colorir; no guia o texto fica a preto (regra do guia).
+- **O quê:** `latex/relatorio_IAHC_DINIS_ROSA.tex` volta a `latex/relatorio_pt.tex` (`git mv`), com um comentário no topo a indicar o nome do PDF. O nome do PDF passa a vir da opção `-jobname=relatorio_IAHC_DINIS_ROSA` do `pdflatex`, usada pelo vigilante `latex/watch_latex.sh` (local) e pelos comandos do `README.md` (o `bibtex` usa o mesmo nome). Referências ao `.tex` em `README.md`, `AGENTS.md`, `docs/00`, `docs/01`, guia, handoff, `PROGRESS.md`, `build_trip_gallery.py` e `viagens/README.md` (ligação); galeria gerada de novo.
+- **Porquê:** pedido do utilizador: o `.tex` deve manter o nome `relatorio_pt.tex`; só o PDF muda de nome (REV-092).
+- **Limitação:** compilar o `.tex` sem `-jobname` (por exemplo, num editor com a configuração por omissão) gera `relatorio_pt.pdf`. O `latexmk` não está instalado, por isso não se acrescentou um `latexmkrc`.
+- **Correspondência no LaTeX:** **atualizado** (nome do ficheiro e comentário; conteúdo do relatório igual).
+- **Validação:** `watch_latex.sh --once`: `latex/build/` só com `relatorio_IAHC_DINIS_ROSA.pdf`, 10 páginas, sem `??`, texto igual ao anterior; galeria gerada de novo; guia com 13 páginas sem avisos; 265 testes.
+- **Pendentes:** envio para o GitHub, só a pedido.
