@@ -1821,6 +1821,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 **Validado**
 - Relatório (`watch_latex.sh --once`): 32 páginas, sem `??`; páginas 1 a 9 iguais píxel a píxel às do PDF de entrega de antes da REV-101, salvo as duas referências «Anexo C» das páginas 3 e 5; revisto em imagem (B nas páginas 10 a 19, C de 19 a 32).
 - Guia (9 páginas) e estudo (10) sem avisos; galeria regenerada; 276 testes.
+- Enviado a pedido (22:20 WET): `origin/main` em `265d43a`, confirmado com `git ls-remote`.
 
 **Pendentes**
-- Leitura do utilizador; envio só a pedido.
+- Leitura do utilizador.
