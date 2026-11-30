@@ -1858,7 +1858,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Anexo B na terceira pessoa, por decisão do utilizador: «Nota sobre a autoria» no início do estudo (escrito inteiramente pelo agente, sem texto do utilizador), frase na declaração do estudo e na do relatório. Relatório 26 páginas sem `??`; estudo 10 sem erros.
 
 - Declaração do guia alinhada com a nota do Anexo B («parte do texto é minha»).
+- Enviado a pedido (23:26 WET): `origin/main` em `5fc7550`, confirmado com `git ls-remote`.
 
 **Pendentes**
-- Push a pedido. Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
+- Começar os restantes pontos só quando o utilizador aceitar. Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
 - Restantes pontos da revisão: Figura 3 e 8, legenda da Tabela 4, metadados do PDF, enunciado, sigla IACH/IAHC, acesso ao GitHub, etiqueta `antes-reorganizacao-pastas` só local, LICENSE, REV no README, instalação do zero.
