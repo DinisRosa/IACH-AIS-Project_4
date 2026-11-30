@@ -1315,3 +1315,15 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda.
 - **Validação:** exemplo em Python do README executado (só treino); comando `nbconvert --to html` executado, com «RESULTADOS REPRODUZIDOS»; ligações relativas do README existentes; 265 testes; `pdflatex` sem erros nem linhas fora da margem, páginas novas revistas em imagem. Não testados: instalação num ambiente novo, Windows, macOS, VS Code.
 - **Pendentes:** nenhum; envio das REV-088 a REV-090 pedido a 2026-11-30, 13:47 WET.
+
+### REV-091 — Código de `src/ais/` dividido em pastas por parte do trabalho
+
+- **Data:** 2026-11-30, 15:23 a 15:32 WET.
+- **Cor:** Ameixa `#6A1B4D`, RGB (106, 27, 77). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia); no relatório muda só um comentário, sem texto para colorir.
+- **O quê:** `src/ais/phase1/`, `src/ais/cli/` e `src/ais/reproduce.py` passam a dez pastas: `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens` e `reproducao`. `run_phase1_training` passa a `train_baseline` e `run_window_training` a `train_windows`. Um `README.md` em `src/ais/` (com a tabela dos nomes antigos e novos) e um em cada pasta. Imports do código, dos testes e de `reproducao.ipynb`; `README.md` (secção «Código»), `AGENTS.md` §3, `docs/00`, `docs/01`, comentário do `relatorio_pt.tex` e guia (secção «Código», árvore, exemplo; 13 páginas).
+- **Porquê:** pedido do utilizador: perceber que ficheiro pertence a que parte do trabalho e o que faz.
+- **Decisões do utilizador (2026-11-30):** aceitou a proposta: J0 e J50 na mesma pasta (o código é o mesmo, só muda a configuração); nomes das pastas em português sem acentos; nomes dos ficheiros e funções em inglês.
+- **Fica com os nomes antigos, de propósito:** os ficheiros gerados que registam o comando usado (`latex/generated/`, `viagens/`, `configs/*protocol*.json`, `modelos/resultados_de_referencia.json`) e as entradas anteriores destes registos.
+- **Correspondência no LaTeX:** **atualizado** (guia; comentário no relatório, sem efeito no PDF).
+- **Validação:** etiqueta local `antes-reorganizacao-src` no estado anterior; `git mv` (histórico mantido); 265 testes; os 42 módulos importam; os 10 programas com argparse respondem a `--help`; exemplo do README executado (só treino); `reproducao.ipynb` executado numa cópia, com «RESULTADOS REPRODUZIDOS» (15 551 valores e 13 números; leituras do `test` e do `validation` ao abrigo de `reproducao.json`, registadas); guia compilado sem avisos e revisto em imagem. Não executados: os programas de treino e de resultados (precisam de `results/` ou de conjuntos reservados).
+- **Pendentes:** nenhum; envio só a pedido.

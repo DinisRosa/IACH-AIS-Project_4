@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-090, 2026-11-30)
+## Estado atual (REV-091, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -18,6 +18,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `processo/guia_desenvolvimento/`; falta a leitura do utilizador |
 | Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
 | Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
+| Código dividido em pastas por parte do trabalho | Feito (REV-091), `src/ais/README.md` |
 | Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `processo/investigacao_agentes/`; falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
@@ -31,12 +32,13 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-090.
+- **Registo de revisões:** REV-001 a REV-091.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Código (REV-091, 2026-11-30):** `src/ais/` dividido numa pasta por parte do trabalho, com nomes em português sem acentos; J0 e J50 juntos em `modelo_janelas/`. Os ficheiros gerados antes guardam os nomes antigos (tabela em `src/ais/README.md`).
 - **Entrega (REV-088, REV-089, 2026-11-30):** modelos congelados versionados em `modelos/`; o notebook pode voltar a ler `test` e `validation` só para reproduzir; ficheiros do trabalho com agentes em `processo/`; retirado o que não se usa, com a etiqueta `antes-da-entrega`.
 
 - **Divisão (REV-001, REV-002):** seed 42; 70/15/15 por viagem. Fuso de `t` ignorado. Viagens do mesmo navio podem estar em conjuntos diferentes; a questão dos navios partilhados foi desconsiderada (sem quantificar nem refazer). O relatório diz que não se afirma generalização a navios inéditos.
@@ -74,15 +76,15 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Ficheiro | Estado |
 |---|---|
 | `README.md` | Apresentação da entrega (REV-089) |
-| `reproducao.ipynb`, `src/ais/reproduce.py` | Reprodução dos resultados (REV-088) |
+| `reproducao.ipynb`, `src/ais/reproducao/` | Reprodução dos resultados (REV-088; pasta desde REV-091) |
 | `modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
 | `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-089 |
 | `docs/00`, `docs/01` | Vigentes; `docs/00` §9 com a verificação bibliográfica |
 | `processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-089 |
-| `processo/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-089) |
+| `processo/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-091, 13 páginas) |
 | `processo/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
-| `src/ais/`, `pyproject.toml`, `tests/` | Código e 265 testes |
+| `src/ais/`, `pyproject.toml`, `tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 265 testes |
 | `configs/`, `configs/authorizations/` | Configurações, protocolos e autorizações |
 | `latex/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `latex/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
@@ -1646,3 +1648,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - O utilizador pediu o envio (13:47 WET). Antes de enviar: ramo `main` sem atraso em relação ao `origin`; sem dados, resultados, ambientes nem padrões de segredos nos commits; sem caminhos pessoais nos modelos e no notebook.
 - Enviar o `main` e a etiqueta `antes-da-entrega`, sem `--force`.
 
+
+### 2026-11-30d — Código dividido em pastas [REV-091 | cor #6A1B4D]
+
+**Feito**
+- `src/ais/` passa a dez pastas, uma por parte do trabalho (divisão, limpeza, partes comuns da CNN, baseline, janelas, avaliação, medição final, pós-processamento, galeria, reprodução), com um `README.md` em cada uma e outro em `src/ais/` com os nomes antigos e novos.
+- Imports do código, dos testes e do notebook; README, AGENTS, `docs/00`, `docs/01` e guia atualizados. Etiqueta local `antes-reorganizacao-src`.
+
+**Validado**
+- 265 testes; os 42 módulos importam; `--help` dos 10 programas com argparse; exemplo do README; `reproducao.ipynb` numa cópia com «RESULTADOS REPRODUZIDOS»; guia compilado (13 páginas) e revisto em imagem.
+
+**Não testado**
+- Os programas de treino e de resultados (precisam de `results/` ou de conjuntos reservados).
+
+**Pendentes**
+- Envio para o GitHub, só a pedido.

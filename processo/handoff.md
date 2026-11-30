@@ -1,14 +1,15 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 13:40 WET (UTC+00:00)** (REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 15:33 WET (UTC+00:00)** (REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_pt.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
-- O `README.md` e o guia (12 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
-- O utilizador pediu o envio das REV-088 a REV-090 e da etiqueta `antes-da-entrega` (2026-11-30, 13:47 WET). Confirmar com `git status -sb` e `git ls-remote origin` que o remoto está igual.
+- O `README.md` e o guia (13 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
+- **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` **não** foram enviados: só a pedido.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/handoff.md e diz-me o ponto de situação.»
@@ -33,6 +34,10 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 | Relatório (`watch_latex.sh --once`) | 10 páginas, sem `??`, 662 números de linha nas margens | 13:38 |
 | Guia (`pdflatex`) | 12 páginas, sem erros | 13:43 |
 | Exemplo do README, `nbconvert --to html` e `pytest` | correram; 265 passaram | 13:44 |
+| Depois da REV-091: `pytest tests/` | 265 passaram | 15:26 |
+| Depois da REV-091: import dos 42 módulos e `--help` dos 10 programas com argparse | sem erros | 15:27 |
+| Depois da REV-091: `reproducao.ipynb` (cópia na pasta temporária) | «RESULTADOS REPRODUZIDOS» (15 551 e 13) | 15:28 |
+| Depois da REV-091: exemplo do README; guia (`pdflatex`) | correu; 13 páginas sem avisos, revisto em imagem | 15:29 a 15:30 |
 
 Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
@@ -40,11 +45,15 @@ Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, tre
 
 | Commit | Data e hora | Assunto |
 |---|---|---|
+| `ad474ef` | 2026-11-30 15:30 | Atualiza o guia para as novas pastas de src/ais (REV-091) |
+| `4804ca3` | 2026-11-30 15:29 | Explica a nova organização de src/ais em cada pasta (REV-091) |
+| `210262a` | 2026-11-30 15:27 | Organiza src/ais em pastas por parte do trabalho (REV-091) |
+| `7870a44` | 2026-11-30 13:47 | Regista o pedido de envio das REV-088 a REV-090 |
 | `abc2a12` | 2026-11-30 13:40 | Atualiza os registos da preparação para entrega (REV-088, REV-089) |
 | `3260805` | 2026-11-30 13:39 | Arruma o repositório para a entrega (REV-089) |
 | `cbcea31` | 2026-11-30 13:39 | Acrescenta o notebook de reprodução e os modelos congelados (REV-088) |
 
-Os commits da REV-090 e do registo do envio vêm a seguir. Os anteriores veem-se com `git log`.
+O commit dos registos da REV-091 vem a seguir. Os anteriores veem-se com `git log`.
 
 ## Estado e resultados
 
@@ -78,7 +87,7 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 
 **Números e figuras** (nunca escrever à mão um número empírico):
 
-| Ficheiro em `latex/` | Gerado por (`ais.cli.…`) |
+| Ficheiro em `latex/` | Gerado por (programa em `src/ais/<pasta>/`; ver `src/ais/README.md`) |
 |---|---|
 | `generated/resultados.tex` | `build_final_results` |
 | `generated/resultados_janelas.tex` | `build_window_results` |
@@ -121,7 +130,7 @@ As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que le
 
 ## Reprodução
 
-- `reproducao.ipynb` chama `src/ais/reproduce.py`. `modelos/` é gerado por `ais.cli.export_reference` a partir de `results/` (não editar à mão).
+- `reproducao.ipynb` chama `src/ais/reproducao/reproduce.py`. `modelos/` é gerado por `ais.reproducao.export_reference` a partir de `results/` (não editar à mão).
 - Se se mudar o código de avaliação, correr de novo o notebook e confirmar «RESULTADOS REPRODUZIDOS»:
 
 ```bash
@@ -144,7 +153,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `docs/00` e `docs/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-091.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-092.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -165,7 +174,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 | Entrega | `reproducao.ipynb`, `modelos/`, `latex/relatorio_pt.pdf`, `viagens/` |
 | Relatório | `latex/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` |
 | Documentação | `docs/00`, `docs/01`; arquivo na etiqueta `docs-historico-v1` (`docs/00` §11) |
-| Código | `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas, tabela no `README.md`), `src/ais/reproduce.py` |
+| Código | `src/ais/`, uma pasta por parte do trabalho, cada uma com `README.md`; resumo e nomes antigos em `src/ais/README.md` |
 | Configuração | `configs/` e `configs/authorizations/` |
 | Só nesta máquina (não vão para o git) | `data/`, `results/` (modelos, previsões, `access_log.jsonl`), `iach-ais-venv-4/`, `docs/bibliografia/`, `latex/build/`, `latex/watch_latex.sh` |
 
@@ -184,7 +193,7 @@ bash latex/watch_latex.sh
 ```
 
 ```bash
-iach-ais-venv-4/bin/python -m ais.cli.build_trip_gallery_pdf
+iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 ```
 
 ## O que falhou ou exigiu correção (nesta conversa)
@@ -198,7 +207,7 @@ iach-ais-venv-4/bin/python -m ais.cli.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-091).
+1. Os ajustes que vierem da leitura do utilizador (REV-092).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
