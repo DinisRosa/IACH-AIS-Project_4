@@ -1870,6 +1870,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 **Feito**
 - Pedido do utilizador: o guia volta ao relatório como último anexo (D), depois da galeria. Texto em `guia_corpo.tex`, lido pelo PDF do guia e pelo relatório; galeria num grupo; `README.md`, `AGENTS.md` §8, `processo/00` e READMEs atualizados. Texto novo a laranja `#E8590C`.
 - Correção da REV-104 (23:46 WET), a pedido: no Anexo B sai a «Nota sobre a autoria» do início, que repetia a declaração de uso de IA; a declaração, no fim, fica com o que só a nota dizia. Relatório 34 páginas sem `??`; estudo 10 sem erros.
+- Correção da REV-104 (23:53 WET), a pedido: declaração do relatório começa por «Este trabalho foi realizado com a ajuda de agentes de programação de IA»; sem a frase da Abacus.AI; lista dos outros agentes das várias tentativas (GitHub Copilot, Cline, Antigravity, Abacus.AI, opencode).
 
 **Validado**
 - Relatório com 34 páginas, sem `??`, Anexo D (p. 26 a 34) revisto em imagem; páginas 1 a 10 com o mesmo texto salvo «(Anexo D)» na 5; guia 9 páginas sem erros; 276 testes.
