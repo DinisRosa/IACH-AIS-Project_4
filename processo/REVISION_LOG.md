@@ -1358,4 +1358,15 @@ Regras:
 - **Decisões do utilizador (2026-11-30):** manter os dois notebooks; o pipeline fica em `src/`; o pipeline pode ler `test` e `validation` nas mesmas condições do `reproducao.json` («Sim, mesmas condições»); a viagem escolhe-se numa variável; interruptor de treino desligado por omissão.
 - **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda (continua sem mencionar os notebooks).
 - **Validação:** pipeline executado do princípio ao fim (24 s): números iguais aos do relatório (teste 94,68 %, validação 94,42 %, filtro 94,84 %, segmentos de pesca 486 → 32); figuras revistas; caminho `TREINAR = True` experimentado no J50 (1 min; pesos iguais aos guardados; o modelo novo passa a ser o usado); `reproducao.ipynb` executado de novo numa cópia; 272 testes; guia com 13 páginas sem avisos, revisto em imagem. Leituras do `test` e do `validation` registadas com as autorizações do pipeline e da reprodução. Não testado: `TREINAR = True` na baseline (10 a 25 min) e o notebook noutro editor que não o `nbconvert`.
+- **Pendentes:** nenhum. Enviado a pedido do utilizador (2026-11-30, 16:32 WET; `6667dcf`).
+
+### REV-095 — Testes divididos nas mesmas pastas que o código
+
+- **Data:** 2026-11-30, 16:40 a 16:50 WET.
+- **Cor:** Laranja-queimado `#BF5B04`, RGB (191, 91, 4). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia); o relatório não muda.
+- **O quê:** os 26 ficheiros de `tests/` passam a dez subpastas com os nomes das de `src/ais/` (`divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas`, `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`), cada teste na pasta do código que testa (`git mv`). `test_integration_phase1.py` passa a `cnn_comum/test_integration.py`. Seis testes sobem mais uma pasta para encontrar a raiz (`parents[2]`). Novo `tests/README.md` com o que testa cada ficheiro; guia (secção «Testes» e árvore) e `README.md` (estrutura e etiqueta) atualizados. Sem `__init__.py` nas pastas (nomes de ficheiro únicos).
+- **Porquê:** pedido do utilizador: fazer em `tests/` o mesmo que em `src/ais/` (REV-091).
+- **Decisões do utilizador (2026-11-30):** aceitou a proposta, incluindo `test_access_policy` em `cnn_comum/` (testa `load_training_data`) e `test_reserved_access` em `avaliacao/` (seis dos nove testes são sobre acesso e regras de escolha).
+- **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda.
+- **Validação:** etiqueta local `antes-reorganizacao-tests`; pytest recolhe os mesmos 272 testes antes e depois e todos passam, sem nenhum saltado (o que lê três viagens de treino correu com o caminho novo); guia com 13 páginas sem avisos, revisto em imagem.
 - **Pendentes:** envio para o GitHub, só a pedido.

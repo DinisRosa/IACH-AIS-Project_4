@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-094, 2026-11-30)
+## Estado atual (REV-095, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -18,6 +18,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `processo/guia_desenvolvimento/`; falta a leitura do utilizador |
 | Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
 | Pipeline passo a passo (`src/pipeline.ipynb`) | Feito (REV-094) |
+| Testes divididos nas pastas do código | Feito (REV-095), `tests/README.md` |
 | Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
 | Código dividido em pastas por parte do trabalho | Feito (REV-091), `src/ais/README.md` |
 | Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `processo/investigacao_agentes/`; falta a leitura do utilizador |
@@ -33,12 +34,13 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-094.
+- **Registo de revisões:** REV-001 a REV-095.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Testes (REV-095, 2026-11-30):** `tests/` dividido nas mesmas pastas que `src/ais/`, cada teste na pasta do código que testa.
 - **Pipeline (REV-094, 2026-11-30):** `src/pipeline.ipynb` mostra o projeto passo a passo; mantém-se o `reproducao.ipynb`; pode ler `test` e `validation` nas mesmas condições (`configs/authorizations/pipeline.json`); viagem escolhida numa variável; `TREINAR = False` por omissão.
 - **Nome do relatório (REV-092, REV-093, 2026-11-30):** o `.tex` mantém o nome `latex/relatorio_pt.tex`; o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf` (sem acento), com `-jobname` no vigilante e nos comandos do README.
 - **Código (REV-091, 2026-11-30):** `src/ais/` dividido numa pasta por parte do trabalho, com nomes em português sem acentos; J0 e J50 juntos em `modelo_janelas/`. Os ficheiros gerados antes guardam os nomes antigos (tabela em `src/ais/README.md`).
@@ -1699,6 +1701,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Não testado**
 - `TREINAR = True` na baseline; outros editores.
+
+**Pendentes**
+- Nenhum; enviado a pedido (16:32 WET).
+
+### 2026-11-30h — Testes divididos em pastas [REV-095 | cor #BF5B04]
+
+**Feito**
+- `tests/` com as dez pastas de `src/ais/`; `test_integration_phase1` passa a `cnn_comum/test_integration`; `tests/README.md`; guia e README.
+
+**Validado**
+- 272 testes recolhidos e a passar antes e depois, nenhum saltado; guia (13 páginas, sem avisos).
 
 **Pendentes**
 - Envio para o GitHub, só a pedido.

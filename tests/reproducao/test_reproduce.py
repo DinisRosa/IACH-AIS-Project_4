@@ -8,7 +8,7 @@ import pytest
 from ais.reproducao import reproduce as rp
 from ais.avaliacao.reserved import read_log
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def _authorize(root: Path, **changes) -> None:

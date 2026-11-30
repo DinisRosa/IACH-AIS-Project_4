@@ -8,8 +8,8 @@ import pytest
 from ais.cnn_comum.data import (FEATURE_COLS, apply_scaler, build_full_sequences, fit_scaler,
                          load_training_data, validate_training_data)
 
-REAL_TRAIN = Path(__file__).resolve().parents[1] / "data" / "123_fishing_trajs_clean_train.parquet"
-REAL_MANIFEST = Path(__file__).resolve().parents[1] / "manifests" / "split_manifest_seed42.csv"
+REAL_TRAIN = Path(__file__).resolve().parents[2] / "data" / "123_fishing_trajs_clean_train.parquet"
+REAL_MANIFEST = Path(__file__).resolve().parents[2] / "manifests" / "split_manifest_seed42.csv"
 
 
 def _manifest(tmp_path, mapping):

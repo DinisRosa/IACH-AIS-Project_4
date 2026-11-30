@@ -10,7 +10,7 @@ from ais.avaliacao.reserved import read_log
 from ais.reproducao import pipeline as pl
 from ais.reproducao import reproduce as rp
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_find_root_from_a_subfolder():

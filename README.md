@@ -205,7 +205,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | `reproducao.ipynb` | Repete e confere os resultados |
 | `src/pipeline.ipynb` | O projeto a correr, passo a passo |
 | `src/ais/` | Pacote `ais`, uma pasta por parte do trabalho (ver [Código](#código-srcais)) |
-| `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino) |
+| `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino), nas mesmas pastas que `src/ais/`; ver [`tests/README.md`](tests/README.md) |
 | `modelos/` | Os três modelos congelados e os valores de referência |
 | `configs/` | Configurações de treino, protocolos de seleção e autorizações de acesso (`authorizations/`) |
 | `manifests/` | Divisão por viagem |
@@ -263,6 +263,7 @@ Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar 
 
 | Etiqueta | O que guarda |
 |---|---|
+| `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas (REV-095) |
 | `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas (REV-091) |
 | `antes-da-entrega` | O repositório antes desta arrumação (com os ficheiros retirados) |
 | `proposta-pt-v1` | A proposta em LaTeX, antes de ser substituída pelo relatório |

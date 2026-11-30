@@ -16,7 +16,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 _spec = importlib.util.spec_from_file_location(
     "build_clean_dataset", ROOT / "src" / "ais" / "limpeza_dados" / "build_clean_dataset.py"
 )
