@@ -40,7 +40,7 @@ Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, tre
 
 | Commit | Data e hora | Assunto |
 |---|---|---|
-| `abc2a12` | 2026-11-30 13:41 | Atualiza os registos da preparação para entrega (REV-088, REV-089) |
+| `abc2a12` | 2026-11-30 13:40 | Atualiza os registos da preparação para entrega (REV-088, REV-089) |
 | `3260805` | 2026-11-30 13:39 | Arruma o repositório para a entrega (REV-089) |
 | `cbcea31` | 2026-11-30 13:39 | Acrescenta o notebook de reprodução e os modelos congelados (REV-088) |
 
