@@ -102,9 +102,17 @@ projeto/
 |   `-- bibliografia/          (local) artigos em PDF
 |-- data/                      (local) dataset original e bases limpas
 |-- manifests/                 divisão dos dados por viagem
-|-- src/ais/                   pacote Python
-|   |-- phase1/                biblioteca: dados, modelo, treino, métricas
-|   `-- cli/                   programas executáveis
+|-- src/ais/                   pacote Python, uma pasta por parte do trabalho
+|   |-- divisao_dados/         divisão por viagem e verificações dos IDs
+|   |-- limpeza_dados/         base limpa e verificações no treino
+|   |-- cnn_comum/             sequências, CNN 1D, treino e inferência
+|   |-- modelo_baseline/       CNN sobre a viagem completa
+|   |-- modelo_janelas/        CNN sobre janelas (J0 e J50)
+|   |-- avaliacao/             métricas, seleção e acesso reservado
+|   |-- medicao_final/         medição única no validation
+|   |-- pos_processamento/     filtro temporal
+|   |-- galeria_viagens/       imagens por viagem
+|   `-- reproducao/            funções do notebook
 |-- configs/                   configurações, protocolos e autorizações
 |-- tests/                     testes com dados sintéticos
 |-- results/                   (local) saídas das execuções
@@ -247,7 +255,7 @@ Instalar o pacote (uma vez) com
 \f{iach-ais-venv-4/bin/python -m pip install -e . --no-deps}; depois:
 
 \begin{lstlisting}
-from ais import reproduce as rp
+from ais.reproducao import reproduce as rp
 
 modelos = rp.load_models()                    # os três modelos congelados
 csv = rp.get_dataset()                        # descarrega o CSV, se faltar
@@ -348,118 +356,137 @@ Contém o dataset e as bases derivadas; nada desta pasta está no git. O CSV é 
 \section{Código (\f{src/ais/})}\label{sec:codigo}
 
 O código está organizado como um pacote Python, \f{ais}, instalado em modo editável no ambiente do
-projeto. Divide-se numa biblioteca (\f{phase1/}), com as funções reutilizáveis e testadas, e num
-conjunto de programas (\f{cli/}), que as combinam para executar cada passo do fluxo. Os ficheiros
-\f{\_\_init\_\_.py} existem apenas para que as pastas sejam reconhecidas como pacotes. O nome
-\f{phase1} é histórico: a biblioteca cobre hoje todas as fases do projeto.
+projeto. Divide-se em dez pastas, uma por parte do trabalho, pela ordem em que as partes se fizeram.
+Cada pasta tem um \f{README.md} com uma tabela do que faz cada ficheiro, e \f{src/ais/README.md}
+reúne as pastas e a correspondência com os nomes antigos. Os ficheiros \f{\_\_init\_\_.py} existem
+apenas para que as pastas sejam reconhecidas como pacotes.
 
-\subsection{Biblioteca (\f{src/ais/phase1/})}
+Há dois tipos de ficheiros. Os \emph{programas} executam um passo do fluxo e correm-se a partir da
+raiz com \f{iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>}, por exemplo
+\f{python -m ais.limpeza\_dados.build\_clean\_dataset}. A \emph{biblioteca} são as funções
+reutilizáveis e testadas que os programas, os testes e o notebook importam. Os programas que abriram
+ou mediram um conjunto reservado não devem voltar a ser executados sem nova autorização; os
+\f{README.md} das pastas assinalam-nos.
 
+Até à revisão REV-091 o código estava em \f{src/ais/phase1/} (biblioteca), \f{src/ais/cli/}
+(programas) e \f{src/ais/reproduce.py}; os ficheiros gerados antes disso registam o comando com o
+nome antigo. O código das funções não mudou, só o lugar, e a versão anterior está na etiqueta git
+\f{antes-reorganizacao-src}.
+
+\subsection{Divisão dos dados (\f{divisao\_dados/})}
+\begin{description}
+\item[create\_split\_manifest] Cria o manifesto da divisão por viagem. Já foi executado e não deve
+  ser refeito.
+\item[verify\_trip\_count] Confirma o número de viagens do ficheiro original.
+\item[count\_shared\_vessels] Conta navios com viagens em mais de um conjunto, usando só o
+  manifesto.
+\end{description}
+
+\subsection{Limpeza dos dados (\f{limpeza\_dados/})}
+\begin{description}
+\item[build\_clean\_dataset] Constrói a base limpa de um conjunto, recalculando distância, tempo,
+  velocidade e rumo entre pontos consecutivos da mesma viagem.
+\item[check\_units\_train] Verifica unidades e convenções (distâncias, velocidades, rumos) usando
+  apenas o treino.
+\item[count\_anomalies\_train] Conta saltos e inversões de rumo por viagem no treino.
+\end{description}
+
+\subsection{Partes comuns da CNN (\f{cnn\_comum/})}
+Biblioteca partilhada pela \emph{baseline} e pelas janelas.
 \begin{description}
 \item[data.py] Preparação comum: leitura segura do treino (recusa ficheiros que não correspondam ao
   treino no manifesto), validação das colunas, construção de uma sequência completa por viagem,
   normalização ajustada só no treino e carregamento dos dados para a CNN.
-\item[model.py] A CNN~1D de referência (\emph{baseline}) que recebe uma viagem completa e devolve
-  um valor por ponto, o cálculo do campo recetivo e a contagem de parâmetros.
+\item[model.py] A CNN~1D que recebe uma sequência e devolve um valor por ponto, o cálculo do campo
+  recetivo e a contagem de parâmetros.
 \item[training.py] Função de perda (entropia cruzada binária sobre \emph{logits}), otimizador,
   ciclo de treino por época, avaliação de diagnóstico e treino completo com paragem.
-\item[windows.py] Janelamento da mesma CNN (variantes J0 e J50): posições das janelas,
-  verificação de cobertura, perda com máscara e reconstrução das probabilidades por ponto a partir
-  de janelas sobrepostas.
 \item[inference.py] Previsão por ponto com um modelo treinado e tabelas de métricas.
+\item[artifacts.py] Gravação e leitura de \emph{checkpoints} com tipos simples.
+\item[config.py] Leitura e validação dos ficheiros de configuração de treino.
+\item[utils.py] Reprodutibilidade (sementes) e escolha do dispositivo (CPU).
+\item[checks.py] Teste rápido de treino sobre uma cópia do modelo, para detetar erros antes de uma
+  execução longa.
+\end{description}
+
+\subsection{Modelo \emph{baseline} (\f{modelo\_baseline/})}
+A CNN sobre a viagem completa, pela ordem de execução.
+\begin{description}
+\item[train\_baseline] Treina a CNN sobre a viagem completa com uma configuração de \f{configs/}.
+\item[select\_on\_test] Escolhe a época e o limiar da \emph{baseline} no \f{test}, numa única
+  ronda e segundo um protocolo declarado antes.
+\item[freeze\_baseline] Congela o modelo escolhido e verifica que não foi alterado.
+\item[build\_final\_results] Macros \f{resultados.tex} com os números da \emph{baseline} e dos
+  dados; tem também o estilo dos gráficos usado pelos outros programas de figuras.
+\end{description}
+
+\subsection{Modelos com janelas (\f{modelo\_janelas/})}
+J0 e J50 usam o mesmo código; só muda a configuração (\f{configs/windows\_j0.json} e
+\f{windows\_j50.json}).
+\begin{description}
+\item[windows.py] Janelamento da mesma CNN: posições das janelas, verificação de cobertura, perda
+  com máscara e reconstrução das probabilidades por ponto a partir de janelas sobrepostas.
+\item[train\_windows] Treina a CNN sobre janelas (J0 ou J50).
+\item[select\_windows\_on\_test] Escolhe a época e o limiar de J0 e J50 no \f{test} e mede-os por
+  segmento.
+\item[build\_window\_results] Macros \f{resultados\_janelas.tex} e figuras das janelas.
+\end{description}
+
+\subsection{Avaliação (\f{avaliacao/})}
+\begin{description}
 \item[metrics.py] Métricas por ponto, globais e por classe.
 \item[segments.py] Extração de segmentos contínuos de pesca e navegação e métricas por segmento,
   com emparelhamento por sobreposição temporal.
-\item[postprocessing.py] Filtro gaussiano sobre as probabilidades previstas (pós-processamento) e
-  análise dos blocos de erro usada para escolher o tamanho da janela.
+\item[segment\_metrics] Programa: métricas por segmento a partir de um ficheiro de previsões.
 \item[selection.py] Critérios de seleção declarados no protocolo: escolha da época (menor perda) e
   do limiar (maior F1 macro).
 \item[reserved.py] Acesso controlado ao \f{test} e ao \f{validation}: verifica a autorização e o
   protocolo, recusa uma segunda ronda não autorizada e regista cada acesso em
   \f{results/access\_log.jsonl}.
-\item[config.py] Leitura e validação dos ficheiros de configuração de treino.
-\item[artifacts.py] Gravação e leitura de \emph{checkpoints} com tipos simples.
-\item[checks.py] Teste rápido de treino sobre uma cópia do modelo, para detetar erros antes de uma
-  execução longa.
-\item[utils.py] Reprodutibilidade (sementes) e escolha do dispositivo (CPU).
 \end{description}
 
-\subsection{Programas (\f{src/ais/cli/})}
-
-Cada programa executa-se a partir da raiz com o comando
-\f{iach-ais-venv-4/bin/python -m ais.cli.<nome>}. Agrupam-se aqui pelo passo do fluxo. Os
-programas que abriram ou mediram um conjunto reservado não devem voltar a ser executados sem nova
-autorização; o \f{README.md} assinala-os.
-
-\paragraph{Divisão e preparação dos dados.}
+\subsection{Medição final (\f{medicao\_final/})}
 \begin{description}
-\item[create\_split\_manifest] Cria o manifesto da divisão por viagem. Já foi executado e não deve
-  ser refeito.
-\item[verify\_trip\_count] Confirma o número de viagens do ficheiro original.
-\item[check\_units\_train] Verifica unidades e convenções (distâncias, velocidades, rumos) usando
-  apenas o treino.
-\item[build\_clean\_dataset] Constrói a base limpa de um conjunto, recalculando distância, tempo,
-  velocidade e rumo entre pontos consecutivos da mesma viagem.
-\item[count\_anomalies\_train] Conta saltos e inversões de rumo por viagem no treino.
-\item[count\_shared\_vessels] Conta navios com viagens em mais de um conjunto, usando só o
-  manifesto.
-\end{description}
-
-\paragraph{Treino, seleção e congelação.}
-\begin{description}
-\item[run\_phase1\_training] Treina a CNN sobre a viagem completa com uma configuração de
-  \f{configs/}.
-\item[select\_on\_test] Escolhe a época e o limiar da \emph{baseline} no \f{test}, numa única
-  ronda e segundo um protocolo declarado antes.
-\item[freeze\_baseline] Congela o modelo escolhido e verifica que não foi alterado.
-\item[run\_window\_training] Treina a CNN sobre janelas (J0 ou J50).
-\item[select\_windows\_on\_test] Escolhe a época e o limiar de J0 e J50 no \f{test} e mede-os por
-  segmento.
 \item[final\_validation] Medição final, única, do modelo escolhido no \f{validation}.
+\item[build\_validation\_results] Macros e figuras da medição final.
 \end{description}
 
-\paragraph{Pós-processamento.}
+\subsection{Pós-processamento (\f{pos\_processamento/})}
 \begin{description}
+\item[postprocessing.py] Filtro gaussiano sobre as probabilidades previstas e janela gaussiana.
 \item[analyze\_error\_runs] Mede o comprimento dos blocos de erro nas previsões, para escolher a
   janela do filtro.
+\item[build\_window\_analysis\_macros] Macros da análise dos blocos de erro.
 \item[eval\_postproc\_test] Efeito de várias janelas do filtro sobre as previsões guardadas do
   \f{test}.
 \item[postproc\_validation] Aplica o filtro às previsões guardadas do \f{validation}, segundo um
   protocolo declarado.
 \item[verify\_postproc\_independent] Segunda implementação, independente, das métricas do filtro,
   para confirmar os resultados.
-\item[segment\_metrics] Métricas por segmento a partir de um ficheiro de previsões.
+\item[build\_postproc\_results] Macros e figuras do pós-processamento.
+\item[plot\_postprocessing\_kernel] Figura da janela gaussiana, com dados sintéticos.
 \end{description}
 
-\paragraph{Resultados para o relatório e para a galeria.}
+\subsection{Galeria de viagens (\f{galeria\_viagens/})}
 \begin{description}
-\item[build\_final\_results] Macros \f{resultados.tex} com os números da \emph{baseline} e dos
-  dados.
-\item[build\_window\_results] Macros \f{resultados\_janelas.tex} e figuras das janelas.
-\item[build\_validation\_results] Macros e figuras da medição final.
-\item[build\_postproc\_results] Macros e figuras do pós-processamento.
-\item[build\_window\_analysis\_macros] Macros da análise dos blocos de erro.
-\item[plot\_postprocessing\_kernel] Figura da janela gaussiana, com dados sintéticos.
 \item[build\_trip\_gallery] Gera a galeria \f{viagens/}: uma imagem por viagem do \f{test} e do
   \f{validation}, a página Markdown e a proveniência. Exige autorização e regista as leituras.
 \item[build\_trip\_gallery\_pdf] Converte a página da galeria em LaTeX e PDF.
+\item[plot\_trip\_diagnostic] Gráfico de diagnóstico de uma viagem (classe real e previsões).
 \end{description}
 
-\paragraph{Reprodução e diagnóstico.}
+\subsection{Reprodução (\f{reproducao/})}
 \begin{description}
+\item[reproduce.py] As funções chamadas pelo notebook: obtenção e confirmação do CSV, preparação
+  dos três conjuntos, previsão com os modelos congelados, filtro, blocos de erro, repetição opcional
+  do treino e comparação com os valores de referência. Usa as mesmas funções das execuções
+  originais. A leitura do \f{test} e do \f{validation} exige
+  \f{configs/authorizations/reproducao.json} e fica registada.
 \item[export\_reference] Copia os modelos congelados para \f{modelos/} e grava, a partir de
   \f{results/}, os valores originais com que o notebook se compara.
-\item[plot\_trip\_diagnostic] Gráfico de diagnóstico de uma viagem (classe real e previsões).
 \end{description}
 \noindent Quatro programas de ensaios antigos foram retirados; estão na etiqueta git
 \f{antes-da-entrega}.
-
-\subsection{Reprodução (\f{src/ais/reproduce.py})}
-
-Reúne as funções chamadas pelo notebook: obtenção e confirmação do CSV, preparação dos três
-conjuntos, previsão com os modelos congelados, filtro, blocos de erro, repetição opcional do treino
-e comparação com os valores de referência. Usa as mesmas funções das execuções originais. A leitura
-do \f{test} e do \f{validation} exige \f{configs/authorizations/reproducao.json} e fica registada.
 
 \section{Modelos (\f{modelos/})}\label{sec:modelos}
 
@@ -556,7 +583,7 @@ os números que interessam chegam ao relatório através das macros geradas.
 \item[relatorio\_pt.tex] O relatório do trabalho, no modelo IJCAI--ECAI 26 (10 páginas). Os números
   não estão escritos à mão: vêm das macros de \f{generated/}.
 \item[references.bib] As referências bibliográficas do relatório.
-\item[generated/] Seis ficheiros de macros gerados por programas de \f{src/ais/cli/}, cada um com
+\item[generated/] Seis ficheiros de macros gerados por programas de \f{src/ais/}, cada um com
   um cabeçalho que indica o programa, a fonte e o commit: \f{resultados.tex}
   (\f{build\_final\_results}), \f{resultados\_janelas.tex} (\f{build\_window\_results}),
   \f{resultados\_validacao.tex} (\f{build\_validation\_results}), \f{resultados\_posproc.tex} e
