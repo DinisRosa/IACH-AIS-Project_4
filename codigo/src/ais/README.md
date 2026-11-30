@@ -1,4 +1,4 @@
-# Código do projeto (`src/ais/`)
+# Código do projeto (`codigo/src/ais/`)
 
 O pacote `ais` está dividido numa pasta por parte do trabalho, pela ordem em que as partes se fizeram. Cada pasta tem um `README.md` com o que faz cada ficheiro.
 
@@ -13,7 +13,7 @@ O pacote `ais` está dividido numa pasta por parte do trabalho, pela ordem em qu
 | 7 | [`medicao_final/`](medicao_final/) | A medição única no `validation` e os seus números e figuras |
 | 8 | [`pos_processamento/`](pos_processamento/) | O filtro temporal sobre as probabilidades, a escolha da janela e os seus resultados |
 | 9 | [`galeria_viagens/`](galeria_viagens/) | As imagens viagem a viagem (`viagens/`) e o PDF da galeria |
-| 10 | [`reproducao/`](reproducao/) | As funções dos notebooks `src/pipeline.ipynb` (o projeto passo a passo) e `reproducao.ipynb` (conferência), e a exportação dos modelos congelados |
+| 10 | [`reproducao/`](reproducao/) | As funções dos notebooks `codigo/src/pipeline.ipynb` (o projeto passo a passo) e `reproducao.ipynb` (conferência), e a exportação dos modelos congelados |
 
 ## Como correr um programa
 
@@ -29,7 +29,9 @@ Os outros ficheiros são biblioteca: não se correm, são importados pelos progr
 
 ## Nomes antigos (até à REV-090)
 
-Até à REV-091 o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa data (cabeçalhos de `latex/relatorio/generated/`, `viagens/proveniencia.json`, `configs/*protocol*.json`, `modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
+Até à REV-091 o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa data (cabeçalhos de `documentacao/latex/relatorio/generated/`, `viagens/proveniencia.json`, `codigo/configs/*protocol*.json`, `codigo/modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
+
+Na REV-097, `src/` passou para dentro de `codigo/` (com `tests/`, `configs/`, `manifests/` e `modelos/`); os ficheiros gerados antes registam os caminhos sem `codigo/`. A versão anterior está na etiqueta `antes-reorganizacao-pastas`.
 
 | Nome antigo (`ais.…`) | Nome novo (`ais.…`) |
 |---|---|

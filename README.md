@@ -6,13 +6,13 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio/relatorio_pt.tex`) |
-| **Ver o projeto a correr, passo a passo** | [`src/pipeline.ipynb`](src/pipeline.ipynb) (já vem executado, com as saídas) |
+| **Relatório** | [`documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `documentacao/latex/relatorio/relatorio_pt.tex`) |
+| **Ver o projeto a correr, passo a passo** | [`codigo/src/pipeline.ipynb`](codigo/src/pipeline.ipynb) (já vem executado, com as saídas) |
 | **Conferir os resultados do relatório** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
-| Código e testes | [`src/ais/`](src/ais/), [`tests/`](tests/) |
-| Modelos treinados (congelados) | [`modelos/`](modelos/) |
-| Proposta entregue no início | [`latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf`](latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf) |
+| Código e testes | [`codigo/src/ais/`](codigo/src/ais/), [`codigo/tests/`](codigo/tests/) |
+| Modelos treinados (congelados) | [`codigo/modelos/`](codigo/modelos/) |
+| Proposta entregue no início | [`documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf) |
 
 ## Como o projeto funciona
 
@@ -22,7 +22,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 4. **Escolha:** a época e o limiar de decisão escolhem-se no teste; o modelo fica congelado e mede-se uma vez na validação.
 5. **Filtro:** uma média gaussiana das probabilidades vizinhas reduz os blocos curtos de erro.
 
-Cada pasta e ficheiro está explicado no [guia de desenvolvimento](latex/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf).
+Cada pasta e ficheiro está explicado no [guia de desenvolvimento](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf).
 
 ## Instalação
 
@@ -62,10 +62,10 @@ Nos comandos seguintes, escritos para Linux e macOS, em Windows trocar `iach-ais
 
 ## Ver o projeto a correr: o pipeline
 
-O notebook [`src/pipeline.ipynb`](src/pipeline.ipynb) percorre o projeto pela ordem em que foi feito, chamando as funções de cada pasta de `src/ais/`. A partir da pasta do projeto:
+O notebook [`codigo/src/pipeline.ipynb`](codigo/src/pipeline.ipynb) percorre o projeto pela ordem em que foi feito, chamando as funções de cada pasta de `codigo/src/ais/`. A partir da pasta do projeto:
 
 ```bash
-iach-ais-venv-4/bin/jupyter lab src/pipeline.ipynb
+iach-ais-venv-4/bin/jupyter lab codigo/src/pipeline.ipynb
 ```
 
 No menu, **Run → Run All Cells**. Demora menos de um minuto (mais a descarga do CSV na primeira vez).
@@ -80,9 +80,9 @@ No menu, **Run → Run All Cells**. Demora menos de um minuto (mais a descarga d
 | 10 | Cria a janela gaussiana e aplica o pós-processamento |
 | 11 | Desenha uma viagem à escolha: real, baseline, J0, J50 e baseline + filtro |
 
-- **Treino:** por omissão (`TREINAR = False`), os passos 5 a 7 mostram a função e o programa de treino, dizem que o treino não corre ali e usam os modelos já treinados de `modelos/`. Com `TREINAR = True` treinam de verdade, só com o treino (J0 e J50 cerca de um minuto cada; a baseline 10 a 25 minutos).
+- **Treino:** por omissão (`TREINAR = False`), os passos 5 a 7 mostram a função e o programa de treino, dizem que o treino não corre ali e usam os modelos já treinados de `codigo/modelos/`. Com `TREINAR = True` treinam de verdade, só com o treino (J0 e J50 cerca de um minuto cada; a baseline 10 a 25 minutos).
 - **Viagem do gráfico:** mudar o ID em `VIAGEM` (a célula anterior lista os IDs de cada conjunto) e correr de novo essa célula.
-- O teste e a validação são lidos com a autorização `configs/authorizations/pipeline.json`; cada leitura fica registada.
+- O teste e a validação são lidos com a autorização `codigo/configs/authorizations/pipeline.json`; cada leitura fica registada.
 
 ## Conferir os resultados: o notebook de reprodução
 
@@ -129,14 +129,14 @@ O notebook não repete a escolha da época (precisava dos 300 modelos intermédi
 
 ### Repetir o treino (opcional)
 
-Na secção 12, mudar `REPETIR_TREINO = False` para `True` e correr de novo. Treina cada modelo até à sua época, só com o treino, e compara os pesos com os de `modelos/`. J0 e J50 demoram cerca de um minuto cada; a baseline (162 épocas), bastante mais (conte com 10 a 25 minutos). Para repetir só alguns, editar `MODELOS_A_REPETIR`.
+Na secção 12, mudar `REPETIR_TREINO = False` para `True` e correr de novo. Treina cada modelo até à sua época, só com o treino, e compara os pesos com os de `codigo/modelos/`. J0 e J50 demoram cerca de um minuto cada; a baseline (162 épocas), bastante mais (conte com 10 a 25 minutos). Para repetir só alguns, editar `MODELOS_A_REPETIR`.
 
 ## Testes automáticos
 
 Verificam o código (não a qualidade do modelo), quase todos com dados inventados:
 
 ```bash
-iach-ais-venv-4/bin/python -m pytest tests/
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
 Esperado: `272 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
@@ -176,9 +176,9 @@ iach-ais-venv-4/bin/python exemplo.py
 | `python3 -m venv` falha em Debian ou Ubuntu | Instalar o pacote `python3-venv` do sistema |
 | A descarga dos dados falha | Descarregar `128_fishing_trajs.csv` de [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281) e gravá-lo como `data/123_fishing_trajs.csv` |
 | Erro de MD5 | O ficheiro em `data/` não é o do Zenodo ou ficou incompleto: apagá-lo e correr de novo |
-| `Abrir o notebook a partir da pasta do projeto` | Iniciar o Jupyter na pasta que contém `src/` e `modelos/` |
+| `Abrir o notebook a partir da pasta do projeto` | Iniciar o Jupyter na pasta que contém `codigo/src/` e `codigo/modelos/` |
 | `ModuleNotFoundError` no notebook | O kernel não é o do ambiente `iach-ais-venv-4` |
-| `PermissionError` ao ler `test` ou `validation` | Falta `configs/authorizations/reproducao.json` ou `pipeline.json` (vêm no repositório) |
+| `PermissionError` ao ler `test` ou `validation` | Falta `codigo/configs/authorizations/reproducao.json` ou `pipeline.json` (vêm no repositório) |
 
 ## Resultados em resumo
 
@@ -196,64 +196,73 @@ As janelas não superam a viagem completa (RQ1). O filtro reduz muito a fragment
 
 ## Dados
 
-Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 123 viagens e 1 026 279 pontos (o nome do ficheiro e a página dizem 128). Os dados não estão neste repositório. Divisão 70/15/15 por viagem, seed 42, em [`manifests/split_manifest_seed42.csv`](manifests/split_manifest_seed42.csv).
+Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): 123 viagens e 1 026 279 pontos (o nome do ficheiro e a página dizem 128). Os dados não estão neste repositório. Divisão 70/15/15 por viagem, seed 42, em [`codigo/manifests/split_manifest_seed42.csv`](codigo/manifests/split_manifest_seed42.csv).
 
 ## Estrutura
 
 | Pasta ou ficheiro | O que é |
 |---|---|
 | `reproducao.ipynb` | Repete e confere os resultados |
+| `codigo/` | Código, testes e o que o código lê (tabela abaixo) |
+| `documentacao/` | Documentos do projeto: LaTeX e registos do processo (tabelas abaixo) |
+| `viagens/` | Galeria gerada por código: uma imagem por viagem de teste e de validação |
+| `AGENTS.md`, `CLAUDE.md` | Regras seguidas pelos agentes de IA que ajudaram no projeto |
+| `pyproject.toml`, `requirements.txt` | Instalação do pacote `ais` e versões das dependências |
+| `data/`, `results/` | Criados localmente; não versionados |
+
+### A pasta `codigo/`
+
+| Pasta | O que é |
+|---|---|
 | `src/pipeline.ipynb` | O projeto a correr, passo a passo |
-| `src/ais/` | Pacote `ais`, uma pasta por parte do trabalho (ver [Código](#código-srcais)) |
-| `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino), nas mesmas pastas que `src/ais/`; ver [`tests/README.md`](tests/README.md) |
+| `src/ais/` | Pacote `ais`, uma pasta por parte do trabalho (ver [Código](#código-codigosrcais)) |
+| `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino), nas mesmas pastas que `src/ais/`; ver [`codigo/tests/README.md`](codigo/tests/README.md) |
 | `modelos/` | Os três modelos congelados e os valores de referência |
 | `configs/` | Configurações de treino, protocolos de seleção e autorizações de acesso (`authorizations/`) |
 | `manifests/` | Divisão por viagem |
-| `latex/` | Os três documentos em LaTeX, um por subpasta: `relatorio/` (relatório, figuras e números gerados por código, modelo IJCAI e proposta inicial), `guia_desenvolvimento/` e `investigacao_agentes/` |
-| `viagens/` | Galeria gerada por código: uma imagem por viagem de teste e de validação |
-| `docs/` | `00` decisões, modelos, protocolos e referências verificadas; `01` dados e preparação |
-| `processo/` | Como o projeto foi conduzido: os registos do trabalho com agentes de IA |
-| `AGENTS.md`, `CLAUDE.md` | Regras seguidas pelos agentes de IA que ajudaram no projeto |
-| `data/`, `results/` | Criados localmente; não versionados |
 
-### A pasta `processo/`
+### A pasta `documentacao/processo/`
 
 | Ficheiro | O que é |
 |---|---|
-| [`PROGRESS.md`](processo/PROGRESS.md) | Estado, decisões, pendências e registo das sessões |
-| [`REVISION_LOG.md`](processo/REVISION_LOG.md) | Revisões dos documentos, com ID e cor |
-| [`handoff.md`](processo/handoff.md) | Ponto de situação para retomar o trabalho |
+| [`PROGRESS.md`](documentacao/processo/PROGRESS.md) | Estado, decisões, pendências e registo das sessões |
+| [`REVISION_LOG.md`](documentacao/processo/REVISION_LOG.md) | Revisões dos documentos, com ID e cor |
+| [`handoff.md`](documentacao/processo/handoff.md) | Ponto de situação para retomar o trabalho |
+| [`00_projeto_e_decisoes.md`](documentacao/processo/00_projeto_e_decisoes.md) | Decisões, modelos, protocolos e referências verificadas |
+| [`01_dados_e_preparacao.md`](documentacao/processo/01_dados_e_preparacao.md) | Dados e preparação |
 
-### A pasta `latex/`
+Os PDF dos artigos ficam só na máquina do autor, fora do git; a lista, com títulos, autores e a chave no `references.bib`, está em [`documentacao/bibliografia/README.md`](documentacao/bibliografia/README.md).
+
+### A pasta `documentacao/latex/`
 
 | Subpasta | O que é |
 |---|---|
-| [`relatorio/`](latex/relatorio/) | O relatório ([PDF](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
-| [`guia_desenvolvimento/`](latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
-| [`investigacao_agentes/`](latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas |
+| [`relatorio/`](documentacao/latex/relatorio/) | O relatório ([PDF](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
+| [`guia_desenvolvimento/`](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
+| [`investigacao_agentes/`](documentacao/latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas |
 
-## Código (`src/ais/`)
+## Código (`codigo/src/ais/`)
 
-O código está dividido numa pasta por parte do trabalho. Cada pasta tem um `README.md` com o que faz cada ficheiro; a lista completa, com os nomes antigos, está em [`src/ais/README.md`](src/ais/README.md).
+O código está dividido numa pasta por parte do trabalho. Cada pasta tem um `README.md` com o que faz cada ficheiro; a lista completa, com os nomes antigos, está em [`codigo/src/ais/README.md`](codigo/src/ais/README.md).
 
 | Pasta | Parte do trabalho |
 |---|---|
-| [`divisao_dados/`](src/ais/divisao_dados/) | Divisão das viagens em treino, teste e validação e verificações dos IDs |
-| [`limpeza_dados/`](src/ais/limpeza_dados/) | Base limpa e verificações feitas só no treino |
-| [`cnn_comum/`](src/ais/cnn_comum/) | O que a baseline e as janelas partilham: sequências, CNN 1D, treino e inferência |
-| [`modelo_baseline/`](src/ais/modelo_baseline/) | CNN sobre a viagem completa: treino, escolha, congelamento e resultados |
-| [`modelo_janelas/`](src/ais/modelo_janelas/) | CNN sobre janelas, J0 e J50 (o mesmo código, configurações diferentes) |
-| [`avaliacao/`](src/ais/avaliacao/) | Métricas por ponto e por segmento, critérios de seleção e acesso controlado ao `test` e ao `validation` |
-| [`medicao_final/`](src/ais/medicao_final/) | A medição única no `validation` |
-| [`pos_processamento/`](src/ais/pos_processamento/) | O filtro temporal e a escolha da sua janela |
-| [`galeria_viagens/`](src/ais/galeria_viagens/) | As imagens viagem a viagem e o PDF da galeria |
-| [`reproducao/`](src/ais/reproducao/) | As funções dos dois notebooks e a exportação dos modelos congelados |
+| [`divisao_dados/`](codigo/src/ais/divisao_dados/) | Divisão das viagens em treino, teste e validação e verificações dos IDs |
+| [`limpeza_dados/`](codigo/src/ais/limpeza_dados/) | Base limpa e verificações feitas só no treino |
+| [`cnn_comum/`](codigo/src/ais/cnn_comum/) | O que a baseline e as janelas partilham: sequências, CNN 1D, treino e inferência |
+| [`modelo_baseline/`](codigo/src/ais/modelo_baseline/) | CNN sobre a viagem completa: treino, escolha, congelamento e resultados |
+| [`modelo_janelas/`](codigo/src/ais/modelo_janelas/) | CNN sobre janelas, J0 e J50 (o mesmo código, configurações diferentes) |
+| [`avaliacao/`](codigo/src/ais/avaliacao/) | Métricas por ponto e por segmento, critérios de seleção e acesso controlado ao `test` e ao `validation` |
+| [`medicao_final/`](codigo/src/ais/medicao_final/) | A medição única no `validation` |
+| [`pos_processamento/`](codigo/src/ais/pos_processamento/) | O filtro temporal e a escolha da sua janela |
+| [`galeria_viagens/`](codigo/src/ais/galeria_viagens/) | As imagens viagem a viagem e o PDF da galeria |
+| [`reproducao/`](codigo/src/ais/reproducao/) | As funções dos dois notebooks e a exportação dos modelos congelados |
 
 Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>`, por exemplo `python -m ais.limpeza_dados.build_clean_dataset --split train`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
 
 ## Compilar o relatório
 
-A partir de `latex/relatorio/`:
+A partir de `documentacao/latex/relatorio/`:
 
 ```bash
 pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAHC_DINIS_ROSA relatorio_pt.tex
@@ -263,12 +272,13 @@ pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAH
 (cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IAHC_DINIS_ROSA)
 ```
 
-Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `latex/relatorio/build/`; o da raiz de `latex/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `latex/relatorio/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
+Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `documentacao/latex/relatorio/build/`; o de `documentacao/latex/relatorio/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `documentacao/latex/relatorio/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
 
 ## Versões anteriores (etiquetas git)
 
 | Etiqueta | O que guarda |
 |---|---|
+| `antes-reorganizacao-pastas` | O repositório antes de juntar as pastas em `codigo/` e `documentacao/` (REV-097) |
 | `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` (REV-096) |
 | `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas (REV-095) |
 | `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas (REV-091) |

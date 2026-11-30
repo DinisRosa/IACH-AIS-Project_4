@@ -1,12 +1,12 @@
 # 00 — Projeto, decisões, modelos e acesso aos dados
 
-[REV-067 | cor #CD5C5C] Documento de referência do projeto: junta o que continua vivo dos antigos `docs/00` e `docs/02` a `docs/06`. Os originais completos estão na etiqueta git `docs-historico-v1` (§11). Ler primeiro o `AGENTS.md` (regras fixas) e o `processo/handoff.md` (ponto de situação); os dados e a preparação estão em `01`.
+[REV-067 | cor #CD5C5C] Documento de referência do projeto: junta o que continua vivo dos antigos `docs/00` e `docs/02` a `docs/06`. Os originais completos estão na etiqueta git `docs-historico-v1` (§11). Ler primeiro o `AGENTS.md` (regras fixas) e o `documentacao/processo/handoff.md` (ponto de situação); os dados e a preparação estão em `01`.
 
 ## 1. Problema e objetivo
 
 Segmentar viagens AIS de pesca em **pesca** e **navegação**, com uma previsão por ponto, usando uma CNN 1D totalmente convolucional. A entidade operacional é a viagem (`id` completo, por exemplo `211477000-2`).
 
-Documento ativo: o relatório `latex/relatorio/relatorio_pt.tex`. [REV-083 | cor #4B6F44] Complementa-o a galeria `viagens/` (uma imagem por viagem de teste e de validação, também em PDF), ligada no Anexo B; os anexos estão depois das referências por escolha do utilizador (REV-082). Dados do Zenodo (Song Wu, DOI 10.5281/zenodo.7283281, CC BY 4.0).
+Documento ativo: o relatório `documentacao/latex/relatorio/relatorio_pt.tex`. [REV-083 | cor #4B6F44] Complementa-o a galeria `viagens/` (uma imagem por viagem de teste e de validação, também em PDF), ligada no Anexo B; os anexos estão depois das referências por escolha do utilizador (REV-082). Dados do Zenodo (Song Wu, DOI 10.5281/zenodo.7283281, CC BY 4.0).
 
 Detetar comportamento compatível com pesca não demonstra ilegalidade: o modelo não verifica licenças, quotas, zonas autorizadas ou infrações. A decisão de fiscalização continua humana.
 
@@ -58,28 +58,28 @@ Os números dos resultados não se repetem aqui: estão em `results/` e, no rela
        → Conv1D 32 (k5, same) → ReLU → Conv1D 1 (k1) → logits [1, N]
 ```
 
-- Campo recetivo de 13 pontos; 21 761 parâmetros (`src/ais/cnn_comum/model.py`). A entrada completa não dá contexto global.
+- Campo recetivo de 13 pontos; 21 761 parâmetros (`codigo/src/ais/cnn_comum/model.py`). A entrada completa não dá contexto global.
 - O modelo devolve logits; `BCEWithLogitsLoss` sem pesos de classe; a sigmoide aplica-se uma só vez, na inferência. `id`, `point_id` e `t` nunca são entradas.
-- Adam, lr 1e-3, 300 épocas sem paragem antecipada, uma viagem por passo, seed 42, CPU, um checkpoint por época (`configs/phase1_select.json`). Valores iniciais, não otimizados.
-- Seleção no `test` numa só ronda (`configs/selection_protocol.json`): época pela menor perda por ponto (162) e limiar pelo F1 médio (0,65). Congelada em `results/baseline_frozen/`.
+- Adam, lr 1e-3, 300 épocas sem paragem antecipada, uma viagem por passo, seed 42, CPU, um checkpoint por época (`codigo/configs/phase1_select.json`). Valores iniciais, não otimizados.
+- Seleção no `test` numa só ronda (`codigo/configs/selection_protocol.json`): época pela menor perda por ponto (162) e limiar pelo F1 médio (0,65). Congelada em `results/baseline_frozen/`.
 - Limitação: a perda no `test` oscila entre épocas e a época escolhida é um mínimo estreito.
 
 ### 5.2 Janelas (J0 e J50)
 
-- Janelas de L = 64 pontos; J0 com passo 64, J50 com passo 32; a mesma sobreposição no treino e na inferência. Mesma CNN, normalizador, seed e valores da baseline, mas lote de 32 janelas e limite de 45 minutos (`configs/windows_j0.json`, `windows_j50.json`; `src/ais/modelo_janelas/windows.py`).
+- Janelas de L = 64 pontos; J0 com passo 64, J50 com passo 32; a mesma sobreposição no treino e na inferência. Mesma CNN, normalizador, seed e valores da baseline, mas lote de 32 janelas e limite de 45 minutos (`codigo/configs/windows_j0.json`, `windows_j50.json`; `codigo/src/ais/modelo_janelas/windows.py`).
 - Cada viagem começa no índice 0 e pára na primeira janela que alcança o fim; a última pode ficar mais curta, sem pontos falsos. Nenhuma janela atravessa viagens; os intervalos de tempo dentro de uma viagem não cortam a sequência.
 - O enchimento serve só para empilhar: a máscara tira-o da perda e da média e a rede põe-no a zero depois de cada ReLU. Perda: média das posições reais do lote.
 - Probabilidade por ponto: média simples das janelas que o cobrem (float64); o limiar aplica-se depois.
-- Seleção no `test` numa só abertura (`configs/selection_protocol_windows.json`), com os critérios da baseline sobre a probabilidade reconstruída: J0 época 8, limiar 0,60; J50 época 4, limiar 0,75. A perda no `test` sobe com o treino.
+- Seleção no `test` numa só abertura (`codigo/configs/selection_protocol_windows.json`), com os critérios da baseline sobre a probabilidade reconstruída: J0 época 8, limiar 0,60; J50 época 4, limiar 0,75. A perda no `test` sobe com o treino.
 
 ### 5.3 Filtro temporal
 
-- Média pesada gaussiana das probabilidades de pesca, ponto a ponto, dentro de cada viagem; σ = tamanho/6; nas pontas usam-se só os pontos existentes, com pesos reajustados; depois o limiar 0,65 (`src/ais/pos_processamento/postprocessing.py`). Só a baseline.
+- Média pesada gaussiana das probabilidades de pesca, ponto a ponto, dentro de cada viagem; σ = tamanho/6; nas pontas usam-se só os pontos existentes, com pesos reajustados; depois o limiar 0,65 (`codigo/src/ais/pos_processamento/postprocessing.py`). Só a baseline.
 - Aplicado às previsões **já guardadas** da medição final: não se reabriu o parquet nem se correu a CNN; as anotações foram reutilizadas para medir.
 - **Registo de integridade.** A v1 (13 pontos, protocolo `posproc_validation_v1`) foi aplicada primeiro ao `validation`: exatidão 94,4 % → 94,5 %; segmentos de pesca previstos 486 → 255 (reais 18); F1 de segmentos de pesca 0,028 → 0,066. Por ter ficado aquém, decidiu-se procurar outra janela **depois de ver esse resultado**.
 - [REV-069 | cor #7B68EE] O relatório conta as duas janelas, com os valores da v1 em macros (`build_postproc_results --first-version-only`).
 - Escolha dos 301 pontos: a partir dos blocos de erro no `test` e do cálculo com probabilidades ideais (o limiar 0,65 torna o filtro assimétrico); o efeito no `test` (13, 201, 301 e 401 pontos) só se mediu **depois** da escolha. No `test`, 301 levou a exatidão de 94,7 % a 95,7 % e piorou 8 de 18 viagens.
-- A v2 (301 pontos, `configs/postproc_protocol_v2.json`) correu uma vez no `validation`, com uma segunda implementação a confirmar 19 de 19 valores (`verify_postproc_independent --size 301 results/final_validation/predictions_validation.csv`). **O resultado não é uma medição independente** e o relatório declara-o (decisão do utilizador, REV-065, que substitui a de omitir a v1).
+- A v2 (301 pontos, `codigo/configs/postproc_protocol_v2.json`) correu uma vez no `validation`, com uma segunda implementação a confirmar 19 de 19 valores (`verify_postproc_independent --size 301 results/final_validation/predictions_validation.csv`). **O resultado não é uma medição independente** e o relatório declara-o (decisão do utilizador, REV-065, que substitui a de omitir a v1).
 
 ## 6. Política de acesso aos dados
 
@@ -92,21 +92,21 @@ As regras completas estão no `AGENTS.md` §3. Resumo operacional:
 | C — Medição final | `validation` | Só com nova autorização, uma só vez, com tudo congelado. **Feita em REV-053 (2026-11-24 00:32 UTC); o `validation` está gasto** |
 
 - **Nomes e papéis (REV-036):** os ficheiros mantêm os nomes `validation` e `test`, mas os papéis estão trocados face ao habitual. Os resultados no `test` são otimistas por terem servido a escolher; o número final do relatório é o do `validation`.
-- A divisão foi feita antes de qualquer exploração, só com IDs e contagens; `manifests/split_manifest_seed42.csv` não se refaz.
+- A divisão foi feita antes de qualquer exploração, só com IDs e contagens; `codigo/manifests/split_manifest_seed42.csv` não se refaz.
 - Normalizadores e qualquer objeto aprendido ajustam-se só no treino (ou no treino interno, separado por ID antes de transformações e janelas).
-- **Mecanismo (REV-038):** autorização em `configs/authorizations/` a partir de uma instrução do utilizador, protocolo declarado antes e registo em `results/access_log.jsonl`; `ais.avaliacao.reserved` recusa uma segunda ronda e o `validation` sem autorização própria. É uma salvaguarda do código, não uma garantia.
+- **Mecanismo (REV-038):** autorização em `codigo/configs/authorizations/` a partir de uma instrução do utilizador, protocolo declarado antes e registo em `results/access_log.jsonl`; `ais.avaliacao.reserved` recusa uma segunda ronda e o `validation` sem autorização própria. É uma salvaguarda do código, não uma garantia.
 - Uma flag no código ou uma decisão do agente nunca é autorização.
 - **Não voltar a correr** `select_on_test`, `select_windows_on_test`, `final_validation` nem `postproc_validation`.
 - Exposição já ocorrida (REV-015): validação e teste foram lidos por inteiro só para construir as bases limpas e contar linhas e viagens.
 - [REV-073 | cor #006400] Galeria `viagens/`: as previsões guardadas do `test` e do `validation` foram lidas para desenhar uma imagem por viagem (`build_trip_gallery`, autorizações `*_trip_gallery.json`). Não é uma medição nova e nada se escolhe com ela.
 - [REV-083 | cor #4B6F44] Figuras do relatório com o nome «baseline» refeitas a partir de ficheiros guardados: três do `test` (REV-072, `test_report_figures_baseline.json`) e uma do `validation` (REV-074, `validation_report_figure_baseline.json`). Leituras registadas; sem parquets nem CNN. A galeria foi gerada duas vezes (REV-073 e REV-072).
-- [REV-088 | cor #006D77] Reprodução: `reproducao.ipynb` volta a ler o `test` e o `validation` para repetir os resultados com os modelos congelados (`modelos/`), por autorização do utilizador (`reproducao.json`, 2026-11-30). Constrói as bases em memória a partir do CSV, regista cada leitura (`reproducao_read`) e nada escolhe nem ajusta. Não é uma medição nova.
+- [REV-088 | cor #006D77] Reprodução: `reproducao.ipynb` volta a ler o `test` e o `validation` para repetir os resultados com os modelos congelados (`codigo/modelos/`), por autorização do utilizador (`reproducao.json`, 2026-11-30). Constrói as bases em memória a partir do CSV, regista cada leitura (`reproducao_read`) e nada escolhe nem ajusta. Não é uma medição nova.
 - Nenhum valor empírico usado como evidência pode depender só de um cálculo informal do agente (`AGENTS.md` §10).
 
 ## 7. Avaliação (como foi implementada)
 
 - **Por ponto:** exatidão, precisão, sensibilidade, F1, IoU e matriz de confusão; comparação com a classe maioritária.
-- **Por segmento** (`src/ais/avaliacao/segments.py`): blocos máximos da mesma classe por viagem, sem suavizar; IoU temporal em segundos; correspondência um-para-um, gulosa, com IoU ≥ 0,5; F1 de segmentos; fragmentação (previstos/reais); erro de fronteira (mediana do desvio absoluto nos pares).
+- **Por segmento** (`codigo/src/ais/avaliacao/segments.py`): blocos máximos da mesma classe por viagem, sem suavizar; IoU temporal em segundos; correspondência um-para-um, gulosa, com IoU ≥ 0,5; F1 de segmentos; fragmentação (previstos/reais); erro de fronteira (mediana do desvio absoluto nos pares).
 - A estabilidade perante pequenas alterações de parâmetros **não foi medida**.
 
 ## 8. Dimensão humana e limites
@@ -115,7 +115,7 @@ O objetivo previa apoiar o inspetor. Uma probabilidade bruta não é confiança 
 
 ## 9. Referências verificadas
 
-Confirmação das frases do relatório nos PDF de `docs/bibliografia/` (pasta local, não versionada) e, para Agnew, na página da PLOS ONE (2026-11-25). O relatório usa a entrada `ferreira2022full` (quatro autores).
+Confirmação das frases do relatório nos PDF de `documentacao/bibliografia/` (pasta local, não versionada) e, para Agnew, na página da PLOS ONE (2026-11-25). O relatório usa a entrada `ferreira2022full` (quatro autores).
 
 | Fonte | O que o artigo diz | Consequência |
 |---|---|---|
@@ -141,7 +141,7 @@ Python com `venv` + `pip` (`iach-ais-venv-4/`, ignorado pelo git); versões fixa
 
 ## 11. Documentos arquivados
 
-Retirados da pasta em REV-067, por estarem concluídos ou desatualizados. Continuam na etiqueta git `docs-historico-v1`; os registos (`PROGRESS.md`, `REVISION_LOG.md`), os protocolos em `configs/` e comentários antigos podem citá-los pelo nome.
+Retirados da pasta em REV-067, por estarem concluídos ou desatualizados. Continuam na etiqueta git `docs-historico-v1`; os registos (`PROGRESS.md`, `REVISION_LOG.md`), os protocolos em `codigo/configs/` e comentários antigos podem citá-los pelo nome.
 
 | Documento | Conteúdo | O essencial passou para |
 |---|---|---|

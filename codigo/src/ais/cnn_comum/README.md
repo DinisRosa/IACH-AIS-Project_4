@@ -9,6 +9,6 @@ O que a baseline (`modelo_baseline/`) e as janelas (`modelo_janelas/`) partilham
 | `training.py` | Perda (BCE com logits), otimizador Adam, uma época de treino e o ciclo de treino completo. |
 | `inference.py` | Probabilidade de pesca por ponto (sigmoide aplicada aqui, uma vez) e a classe prevista com um limiar. |
 | `artifacts.py` | Guarda e carrega checkpoints (pesos, configuração, ordem dos canais, normalizador, época). |
-| `config.py` | Lê e valida a configuração JSON do treino (`configs/phase1_select.json`). |
+| `config.py` | Lê e valida a configuração JSON do treino (`codigo/configs/phase1_select.json`). |
 | `utils.py` | Seed e determinismo, e escolha do dispositivo (CPU). |
 | `checks.py` | Teste rápido: o modelo faz um passo de treino numa cópia, com gradientes finitos. |

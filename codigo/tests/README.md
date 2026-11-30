@@ -1,12 +1,12 @@
-# Testes (`tests/`)
+# Testes (`codigo/tests/`)
 
-Os testes estão divididos nas mesmas pastas que o código em [`src/ais/`](../src/ais/): cada teste fica na pasta do código que testa. Quase todos usam dados sintéticos, inventados dentro do próprio teste; um (`cnn_comum/test_access_policy.py`) lê três viagens reais do treino e é saltado se `data/` ainda não existir.
+Os testes estão divididos nas mesmas pastas que o código em [`codigo/src/ais/`](../src/ais/): cada teste fica na pasta do código que testa. Quase todos usam dados sintéticos, inventados dentro do próprio teste; um (`cnn_comum/test_access_policy.py`) lê três viagens reais do treino e é saltado se `data/` ainda não existir.
 
 ```bash
-iach-ais-venv-4/bin/python -m pytest tests/
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
-O pytest procura também dentro das subpastas. Para correr só uma parte, por exemplo: `pytest tests/pos_processamento/`.
+O pytest procura também dentro das subpastas. Para correr só uma parte, por exemplo: `pytest codigo/tests/pos_processamento/`.
 
 | Pasta | Ficheiro | O que testa |
 |---|---|---|
@@ -35,6 +35,6 @@ O pytest procura também dentro das subpastas. Para correr só uma parte, por ex
 | [`galeria_viagens/`](galeria_viagens/) | `test_trip_gallery.py` | Geração da galeria de viagens |
 | | `test_trip_gallery_pdf.py` | Conversão da página da galeria para LaTeX |
 | [`reproducao/`](reproducao/) | `test_reproduce.py` | Funções de `reproducao.ipynb` |
-| | `test_pipeline.py` | Funções de `src/pipeline.ipynb` |
+| | `test_pipeline.py` | Funções de `codigo/src/pipeline.ipynb` |
 
-As pastas não têm `__init__.py`: o pytest dispensa-o porque todos os ficheiros têm nomes diferentes. Até à REV-095 os testes estavam todos em `tests/`, e `cnn_comum/test_integration.py` chamava-se `test_integration_phase1.py`; essa versão está na etiqueta git `antes-reorganizacao-tests`.
+As pastas não têm `__init__.py`: o pytest dispensa-o porque todos os ficheiros têm nomes diferentes. Até à REV-095 os testes estavam todos em `tests/` (desde a REV-097, `codigo/tests/`), e `cnn_comum/test_integration.py` chamava-se `test_integration_phase1.py`; essa versão está na etiqueta git `antes-reorganizacao-tests`.

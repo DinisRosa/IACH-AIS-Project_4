@@ -97,33 +97,35 @@ A raiz do projeto tem a estrutura seguinte; as pastas marcadas com \f{(local)} n
 projeto/
 |-- README.md  reproducao.ipynb  AGENTS.md  CLAUDE.md
 |-- .gitignore  pyproject.toml  requirements.txt
-|-- modelos/                   modelos congelados e valores de referência
-|-- docs/                      documentação do projeto
-|   `-- bibliografia/          (local) artigos em PDF
-|-- data/                      (local) dataset original e bases limpas
-|-- manifests/                 divisão dos dados por viagem
-|-- src/ais/                   pacote Python, uma pasta por parte do trabalho
-|   |-- divisao_dados/         divisão por viagem e verificações dos IDs
-|   |-- limpeza_dados/         base limpa e verificações no treino
-|   |-- cnn_comum/             sequências, CNN 1D, treino e inferência
-|   |-- modelo_baseline/       CNN sobre a viagem completa
-|   |-- modelo_janelas/        CNN sobre janelas (J0 e J50)
-|   |-- avaliacao/             métricas, seleção e acesso reservado
-|   |-- medicao_final/         medição única no validation
-|   |-- pos_processamento/     filtro temporal
-|   |-- galeria_viagens/       imagens por viagem
-|   `-- reproducao/            funções dos notebooks
-|-- src/pipeline.ipynb         o projeto a correr, passo a passo
-|-- configs/                   configurações, protocolos e autorizações
-|-- tests/                     testes, nas mesmas pastas que src/ais/
-|-- results/                   (local) saídas das execuções
-|-- latex/                     os três documentos em LaTeX
-|   |-- relatorio/             relatório, figuras, macros e proposta
-|   |   `-- build/             (local) PDF compilado do relatório
-|   |-- guia_desenvolvimento/  este guia
-|   `-- investigacao_agentes/  estudo do fluxo de trabalho com agentes
+|-- codigo/                    código, testes e o que o código lê
+|   |-- src/
+|   |   |-- pipeline.ipynb     o projeto a correr, passo a passo
+|   |   `-- ais/               pacote Python, uma pasta por parte do trabalho
+|   |       |-- divisao_dados/      divisão por viagem e verificações dos IDs
+|   |       |-- limpeza_dados/      base limpa e verificações no treino
+|   |       |-- cnn_comum/          sequências, CNN 1D, treino e inferência
+|   |       |-- modelo_baseline/    CNN sobre a viagem completa
+|   |       |-- modelo_janelas/     CNN sobre janelas (J0 e J50)
+|   |       |-- avaliacao/          métricas, seleção e acesso reservado
+|   |       |-- medicao_final/      medição única no validation
+|   |       |-- pos_processamento/  filtro temporal
+|   |       |-- galeria_viagens/    imagens por viagem
+|   |       `-- reproducao/         funções dos notebooks
+|   |-- tests/                 testes, nas mesmas pastas que src/ais/
+|   |-- configs/               configurações, protocolos e autorizações
+|   |-- manifests/             divisão dos dados por viagem
+|   `-- modelos/               modelos congelados e valores de referência
+|-- documentacao/              documentos do projeto
+|   |-- latex/                 os três documentos em LaTeX
+|   |   |-- relatorio/         relatório, figuras, macros e proposta
+|   |   |   `-- build/         (local) PDF compilado do relatório
+|   |   |-- guia_desenvolvimento/  este guia
+|   |   `-- investigacao_agentes/  estudo do fluxo de trabalho com agentes
+|   |-- processo/              registos do trabalho com agentes e documentos 00 e 01
+|   `-- bibliografia/          artigos em PDF (local) e a sua lista (README.md)
 |-- viagens/                   galeria de previsões por viagem
-|-- processo/                  registos do trabalho com agentes
+|-- data/                      (local) dataset original e bases limpas
+|-- results/                   (local) saídas das execuções
 `-- iach-ais-venv-4/           (local) ambiente Python
 \end{lstlisting}
 
@@ -131,13 +133,13 @@ projeto/
 
 O projeto segue um fluxo linear, e quase todas as pastas correspondem a um passo dele. O ficheiro
 original \f{data/123\_fishing\_trajs.csv} (123 viagens) é dividido por viagem em treino, teste e
-validação (70/15/15, seed 42), e essa divisão fica registada em \f{manifests/}. A partir do original
+validação (70/15/15, seed 42), e essa divisão fica registada em \f{codigo/manifests/}. A partir do original
 constroem-se três bases limpas, uma por conjunto, com as variáveis recalculadas. A CNN é treinada
 apenas com o treino; o conjunto \f{test} serve para escolher a época e o limiar de decisão; o modelo
 escolhido é congelado; o conjunto \f{validation} é usado uma única vez para a medição final. Sobre
 as previsões guardadas aplica-se depois um filtro temporal (pós-processamento). Os resultados de
 cada passo ficam em \f{results/}, e programas próprios convertem-nos em macros e figuras para o
-relatório (\f{latex/relatorio/}) e em imagens para a galeria (\f{viagens/}).
+relatório (\f{documentacao/latex/relatorio/}) e em imagens para a galeria (\f{viagens/}).
 
 Nota sobre os papéis dos conjuntos: neste projeto, por decisão do utilizador (REV-036), o \f{test}
 é o conjunto de seleção e o \f{validation} é o conjunto da medição final, o inverso da convenção
@@ -148,10 +150,10 @@ mais habitual. Os nomes dos ficheiros mantiveram-se.
 Três regras do \f{AGENTS.md} explicam muitas escolhas de organização. Primeiro, o desenvolvimento,
 a depuração e as figuras usam apenas o treino ou dados sintéticos; abrir o \f{test} ou o
 \f{validation} exige uma autorização escrita do utilizador, guardada em
-\f{configs/authorizations/}, e cada acesso fica registado. Segundo, qualquer número usado no
+\f{codigo/configs/authorizations/}, e cada acesso fica registado. Segundo, qualquer número usado no
 relatório tem de vir de código versionado e testado; por isso existem as macros geradas em
-\f{latex/relatorio/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
-revisão (REV-NNN), registado em \f{processo/REVISION\_LOG.md}.
+\f{documentacao/latex/relatorio/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
+revisão (REV-NNN), registado em \f{documentacao/processo/REVISION\_LOG.md}.
 
 %% =====================================================================
 \section{Como o projeto funciona}\label{sec:funciona}
@@ -227,18 +229,18 @@ No Windows, criar o ambiente com \f{py -m venv iach-ais-venv-4} e trocar
 \subsection{Ver o projeto a correr: o pipeline}
 
 \begin{lstlisting}
-iach-ais-venv-4/bin/jupyter lab src/pipeline.ipynb
+iach-ais-venv-4/bin/jupyter lab codigo/src/pipeline.ipynb
 \end{lstlisting}
 
-O notebook \f{src/pipeline.ipynb} percorre o projeto pela ordem em que foi feito, chamando as
-funções de cada pasta de \f{src/ais/}: obtém o CSV e mostra os dados, refaz a divisão, limpa os
+O notebook \f{codigo/src/pipeline.ipynb} percorre o projeto pela ordem em que foi feito, chamando as
+funções de cada pasta de \f{codigo/src/ais/}: obtém o CSV e mostra os dados, refaz a divisão, limpa os
 dados e recalcula as variáveis (com um exemplo), descreve a entrada e a rede, treina a
 \emph{baseline}, o J0 e o J50, compara os três no \f{test} e escolhe o melhor pela regra do
 protocolo, mede-o no \f{validation}, cria a janela gaussiana e aplica o filtro, e desenha uma viagem
 à escolha (variável \f{VIAGEM}) com a classe real e a de cada modelo. Por omissão
 (\f{TREINAR = False}) os passos de treino mostram a função e o programa de treino e usam os modelos
-de \f{modelos/}; com \f{TREINAR = True} treinam de verdade, só com o treino. O \f{test} e o
-\f{validation} leem-se com \f{configs/authorizations/pipeline.json}.
+de \f{codigo/modelos/}; com \f{TREINAR = True} treinam de verdade, só com o treino. O \f{test} e o
+\f{validation} leem-se com \f{codigo/configs/authorizations/pipeline.json}.
 
 \subsection{Conferir os resultados: o notebook de reprodução}
 
@@ -248,7 +250,7 @@ iach-ais-venv-4/bin/jupyter lab reproducao.ipynb
 
 No menu, escolher \emph{Run}, \emph{Run All Cells}. O notebook descarrega o CSV do Zenodo se faltar,
 refaz a divisão e a preparação, aplica os três modelos congelados e compara o resultado com
-\f{modelos/resultados\_de\_referencia.json}. Correu bem se a secção de conferência final terminar
+\f{codigo/modelos/resultados\_de\_referencia.json}. Correu bem se a secção de conferência final terminar
 com \f{RESULTADOS REPRODUZIDOS}; se aparecer \f{HÁ DIFERENÇAS}, são listados os valores que
 diferem. Noutro processador ou sistema operativo não há garantia de números idênticos. A escolha da
 época, as curvas de perda e os tempos de treino não se repetem. A última secção, desligada por
@@ -261,7 +263,7 @@ iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results r
 \subsection{Testes automáticos}
 
 \begin{lstlisting}
-iach-ais-venv-4/bin/python -m pytest tests/
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
 \end{lstlisting}
 
 Verificam o código, não a qualidade do modelo. Antes de o CSV existir em \f{data/}, o teste que lê
@@ -290,7 +292,8 @@ anotadas e não inclui um programa para classificar ficheiros novos sem anotaç�
 \section{Ficheiros na raiz}\label{sec:raiz}
 
 Na raiz ficam a apresentação do projeto, o notebook de reprodução, as regras dos agentes e a
-configuração do projeto Python. Os três ficheiros de continuidade estão em \f{processo/}.
+configuração do projeto Python. Os ficheiros de continuidade estão em \f{documentacao/processo/}
+(secção~\ref{sec:docs}).
 
 \begin{description}
 \item[AGENTS.md] Regras do projeto para qualquer agente de IA (e, na prática, para qualquer
@@ -298,7 +301,31 @@ configuração do projeto Python. Os três ficheiros de continuidade estão em \
   cor, delegação em subagentes, reprodutibilidade dos cálculos e critérios de fecho. É a fonte única
   das instruções; os outros ficheiros não as repetem.
 \item[CLAUDE.md] Ficheiro-ponte lido automaticamente pelo Claude Code. Tem apenas cinco linhas:
-  manda ler o \f{AGENTS.md} e depois o \f{processo/handoff.md}, e resume as restrições essenciais.
+  manda ler o \f{AGENTS.md} e depois o \f{documentacao/processo/handoff.md}, e resume as restrições essenciais.
+\item[README.md] Página de entrada no GitHub: o que é o projeto, o que está na entrega, como
+  reproduzir os resultados, a estrutura, a lista de programas e como compilar o relatório.
+\item[reproducao.ipynb] Notebook que repete os resultados a partir do CSV público e dos modelos
+  congelados e os compara, valor a valor, com os das execuções originais. Vem executado. O projeto
+  passo a passo, sem a conferência, está em \f{codigo/src/pipeline.ipynb}.
+\item[.gitignore] Define o que não se versiona: dados (\f{data/}, \f{*.csv}, \f{*.parquet}), com
+  exceção do manifesto da divisão; ambientes; checkpoints (com exceção de \f{codigo/modelos/}) e
+  \f{results/}; auxiliares do LaTeX; bibliografia.
+\item[pyproject.toml] Metadados mínimos que tornam \f{codigo/src/ais} instalável em modo editável e
+  configuram o pytest (pasta \f{codigo/tests/} e caminho \f{codigo/src/}). Não repete as versões das dependências.
+\item[requirements.txt] Dependências com versões fixas (numpy, pandas, torch para CPU, pytest,
+  pyarrow, matplotlib e jupyterlab) e a forma de as instalar no ambiente \f{iach-ais-venv-4}.
+\end{description}
+
+%% =====================================================================
+\section{Documentação (\f{documentacao/})}\label{sec:docs}
+
+A pasta \f{documentacao/} junta os documentos do projeto: os três documentos em LaTeX em
+\f{latex/} (secções~\ref{sec:latex} e~\ref{sec:investigacao}), os registos e a documentação de
+referência em \f{processo/} e a bibliografia local em \f{bibliografia/}. Os documentos de fase já
+concluídos (\f{docs/02} a \f{docs/06}, da antiga pasta \f{docs/}) estão preservados no git, na
+etiqueta \f{docs-historico-v1}.
+
+\begin{description}
 \item[processo/handoff.md] Ponto de situação para retomar o trabalho numa nova conversa: o que está feito, o
   que ler e por que ordem, a última validação com data e hora, a cronologia dos commits recentes, o
   que falhou e as preferências do utilizador. É reescrito no fim de cada sessão.
@@ -306,40 +333,19 @@ configuração do projeto Python. Os três ficheiros de continuidade estão em \
   topo, seguido de um registo cronológico das sessões com o que foi feito, validado e decidido.
 \item[processo/REVISION\_LOG.md] Registo das revisões lógicas dos documentos, cada uma com um ID estável,
   uma cor (usada para marcar o texto no LaTeX), o motivo, os ficheiros afetados e a validação.
-\item[README.md] Página de entrada no GitHub: o que é o projeto, o que está na entrega, como
-  reproduzir os resultados, a estrutura, a lista de programas e como compilar o relatório.
-\item[reproducao.ipynb] Notebook que repete os resultados a partir do CSV público e dos modelos
-  congelados e os compara, valor a valor, com os das execuções originais. Vem executado. O projeto
-  passo a passo, sem a conferência, está em \f{src/pipeline.ipynb}.
-\item[.gitignore] Define o que não se versiona: dados (\f{data/}, \f{*.csv}, \f{*.parquet}), com
-  exceção do manifesto da divisão; ambientes; checkpoints (com exceção de \f{modelos/}) e
-  \f{results/}; auxiliares do LaTeX; bibliografia.
-\item[pyproject.toml] Metadados mínimos que tornam \f{src/ais} instalável em modo editável e
-  configuram o pytest (pasta \f{tests/} e caminho \f{src/}). Não repete as versões das dependências.
-\item[requirements.txt] Dependências com versões fixas (numpy, pandas, torch para CPU, pytest,
-  pyarrow, matplotlib e jupyterlab) e a forma de as instalar no ambiente \f{iach-ais-venv-4}.
-\end{description}
-
-%% =====================================================================
-\section{Documentação (\f{docs/})}\label{sec:docs}
-
-A pasta \f{docs/} contém a documentação de referência do projeto. Os documentos de fase já
-concluídos (\f{docs/02} a \f{docs/06}) foram retirados da pasta e estão preservados no git, na
-etiqueta \f{docs-historico-v1}.
-
-\begin{description}
-\item[00\_projeto\_e\_decisoes.md] Problema e objetivo, a proposta original e as decisões que a
+\item[processo/00\_projeto\_e\_decisoes.md] Problema e objetivo, a proposta original e as decisões que a
   alteraram, as perguntas de investigação e respetivas respostas, os marcos, os modelos e os
   protocolos de seleção e medição, a política de acesso aos dados, a avaliação, os limites do
   trabalho, as referências bibliográficas verificadas e o ambiente.
-\item[01\_dados\_e\_preparacao.md] O dataset e as suas colunas, cuidados com tipos e valores em
+\item[processo/01\_dados\_e\_preparacao.md] O dataset e as suas colunas, cuidados com tipos e valores em
   falta, rótulos, variáveis recalculadas, entradas da CNN, como é feita a preparação, as anomalias
   encontradas no treino e as dúvidas ainda abertas sobre os dados.
-\item[bibliografia/] (local) Os artigos usados no projeto, em PDF: trabalhos sobre deteção de
+\item[bibliografia/] Os artigos usados no projeto, em PDF (só locais) e, no \f{README.md}
+  versionado, a lista com título, autores, ano e chave no \f{references.bib} de cada um: trabalhos sobre deteção de
   atividade de pesca com dados AIS e VMS, segmentação semântica de trajetórias, modelos ocultos de
-  Markov aplicados a navios e classificação com aprendizagem profunda. Não se versiona por ocupar
+  Markov aplicados a navios e classificação com aprendizagem profunda. Os PDF não se versionam por ocuparem
   espaço e por os PDF terem direitos de autor; as referências usadas estão em
-  \f{latex/relatorio/references.bib} e verificadas em \f{docs/00} §9.
+  \f{documentacao/latex/relatorio/references.bib} e verificadas em \f{documentacao/processo/00} §9.
 \end{description}
 
 %% =====================================================================
@@ -362,7 +368,7 @@ Contém o dataset e as bases derivadas; nada desta pasta está no git. O CSV é 
   foi usada para essa medição.
 \end{description}
 
-\subsection{\f{manifests/}}
+\subsection{\f{codigo/manifests/}}
 
 \begin{description}
 \item[split\_manifest\_seed42.csv] O manifesto da divisão: para cada ID de viagem, o conjunto a que
@@ -372,11 +378,11 @@ Contém o dataset e as bases derivadas; nada desta pasta está no git. O CSV é 
 \end{description}
 
 %% =====================================================================
-\section{Código (\f{src/ais/})}\label{sec:codigo}
+\section{Código (\f{codigo/src/ais/})}\label{sec:codigo}
 
 O código está organizado como um pacote Python, \f{ais}, instalado em modo editável no ambiente do
 projeto. Divide-se em dez pastas, uma por parte do trabalho, pela ordem em que as partes se fizeram.
-Cada pasta tem um \f{README.md} com uma tabela do que faz cada ficheiro, e \f{src/ais/README.md}
+Cada pasta tem um \f{README.md} com uma tabela do que faz cada ficheiro, e \f{codigo/src/ais/README.md}
 reúne as pastas e a correspondência com os nomes antigos. Os ficheiros \f{\_\_init\_\_.py} existem
 apenas para que as pastas sejam reconhecidas como pacotes.
 
@@ -431,7 +437,7 @@ Biblioteca partilhada pela \emph{baseline} e pelas janelas.
 \subsection{Modelo \emph{baseline} (\f{modelo\_baseline/})}
 A CNN sobre a viagem completa, pela ordem de execução.
 \begin{description}
-\item[train\_baseline] Treina a CNN sobre a viagem completa com uma configuração de \f{configs/}.
+\item[train\_baseline] Treina a CNN sobre a viagem completa com uma configuração de \f{codigo/configs/}.
 \item[select\_on\_test] Escolhe a época e o limiar da \emph{baseline} no \f{test}, numa única
   ronda e segundo um protocolo declarado antes.
 \item[freeze\_baseline] Congela o modelo escolhido e verifica que não foi alterado.
@@ -440,7 +446,7 @@ A CNN sobre a viagem completa, pela ordem de execução.
 \end{description}
 
 \subsection{Modelos com janelas (\f{modelo\_janelas/})}
-J0 e J50 usam o mesmo código; só muda a configuração (\f{configs/windows\_j0.json} e
+J0 e J50 usam o mesmo código; só muda a configuração (\f{codigo/configs/windows\_j0.json} e
 \f{windows\_j50.json}).
 \begin{description}
 \item[windows.py] Janelamento da mesma CNN: posições das janelas, verificação de cobertura, perda
@@ -496,22 +502,22 @@ J0 e J50 usam o mesmo código; só muda a configuração (\f{configs/windows\_j0
 
 \subsection{Reprodução (\f{reproducao/})}
 \begin{description}
-\item[pipeline.py] As funções de \f{src/pipeline.ipynb}: resumo dos dados e da divisão, exemplo da
+\item[pipeline.py] As funções de \f{codigo/src/pipeline.ipynb}: resumo dos dados e da divisão, exemplo da
   limpeza, descrição da rede e das janelas, treino (ou uso dos modelos já treinados), comparação dos
   três modelos, medição final, janela gaussiana e gráfico de uma viagem. A leitura do \f{test} e do
-  \f{validation} exige \f{configs/authorizations/pipeline.json} e fica registada.
+  \f{validation} exige \f{codigo/configs/authorizations/pipeline.json} e fica registada.
 \item[reproduce.py] As funções chamadas pelo notebook: obtenção e confirmação do CSV, preparação
   dos três conjuntos, previsão com os modelos congelados, filtro, blocos de erro, repetição opcional
   do treino e comparação com os valores de referência. Usa as mesmas funções das execuções
   originais. A leitura do \f{test} e do \f{validation} exige
-  \f{configs/authorizations/reproducao.json} e fica registada.
-\item[export\_reference] Copia os modelos congelados para \f{modelos/} e grava, a partir de
+  \f{codigo/configs/authorizations/reproducao.json} e fica registada.
+\item[export\_reference] Copia os modelos congelados para \f{codigo/modelos/} e grava, a partir de
   \f{results/}, os valores originais com que o notebook se compara.
 \end{description}
 \noindent Quatro programas de ensaios antigos foram retirados; estão na etiqueta git
 \f{antes-da-entrega}.
 
-\section{Modelos (\f{modelos/})}\label{sec:modelos}
+\section{Modelos (\f{codigo/modelos/})}\label{sec:modelos}
 
 \begin{description}
 \item[baseline.pt, j0.pt, j50.pt] Os três modelos congelados.
@@ -521,7 +527,7 @@ J0 e J50 usam o mesmo código; só muda a configuração (\f{configs/windows\_j0
 \end{description}
 
 %% =====================================================================
-\section{Configurações (\f{configs/})}\label{sec:configs}
+\section{Configurações (\f{codigo/configs/})}\label{sec:configs}
 
 As configurações separam os parâmetros do código, para que cada execução fique descrita por um
 ficheiro versionado. Há três tipos.
@@ -545,12 +551,12 @@ figuras do relatório ou galeria), as decisões que cobre, a fonte de dados e o 
 rondas; \f{reproducao.json} e \f{pipeline.json} cobrem os dois notebooks. O código de \f{reserved.py} recusa qualquer acesso sem uma autorização compatível.
 
 %% =====================================================================
-\section{Testes (\f{tests/})}\label{sec:testes}
+\section{Testes (\f{codigo/tests/})}\label{sec:testes}
 
 Os testes usam dados sintéticos, inventados dentro de cada teste; só um lê três viagens reais do
-treino. Correm com \f{iach-ais-venv-4/bin/python -m pytest tests/} (272 casos a 30 de novembro).
+treino. Correm com \f{iach-ais-venv-4/bin/python -m pytest codigo/tests/} (272 casos a 30 de novembro).
 Estão divididos nas mesmas pastas que o código: cada teste fica na pasta do código que testa, e
-\f{tests/README.md} tem uma tabela com o que testa cada ficheiro. As pastas não têm
+\f{codigo/tests/README.md} tem uma tabela com o que testa cada ficheiro. As pastas não têm
 \f{\_\_init\_\_.py}, porque todos os ficheiros têm nomes diferentes. A versão anterior, com os testes
 todos em \f{tests/}, está na etiqueta git \f{antes-reorganizacao-tests}.
 
@@ -597,9 +603,9 @@ os números que interessam chegam ao relatório através das macros geradas.
 \end{itemize}
 
 %% =====================================================================
-\section{Relatório (\f{latex/relatorio/})}\label{sec:latex}
+\section{Relatório (\f{documentacao/latex/relatorio/})}\label{sec:latex}
 
-Os três documentos em LaTeX estão em \f{latex/}, um por subpasta: o relatório em \f{relatorio/},
+Os três documentos em LaTeX estão em \f{documentacao/latex/}, um por subpasta: o relatório em \f{relatorio/},
 este guia em \f{guia\_desenvolvimento/} e o estudo do trabalho com agentes em
 \f{investigacao\_agentes/} (Secção~\ref{sec:investigacao}). Cada um compila-se na sua subpasta. A
 versão anterior, com o relatório solto em \f{latex/} e os outros dois em \f{processo/}, está na
@@ -611,7 +617,7 @@ etiqueta git \f{antes-reorganizacao-latex}. A subpasta do relatório contém:
   \f{-jobname=relatorio\_IAHC\_DINIS\_ROSA}, para o PDF se chamar \f{relatorio\_IAHC\_DINIS\_ROSA.pdf}
   (o vigilante e os comandos do \f{README.md} já a usam).
 \item[references.bib] As referências bibliográficas do relatório.
-\item[generated/] Seis ficheiros de macros gerados por programas de \f{src/ais/}, cada um com
+\item[generated/] Seis ficheiros de macros gerados por programas de \f{codigo/src/ais/}, cada um com
   um cabeçalho que indica o programa, a fonte e o commit: \f{resultados.tex}
   (\f{build\_final\_results}), \f{resultados\_janelas.tex} (\f{build\_window\_results}),
   \f{resultados\_validacao.tex} (\f{build\_validation\_results}), \f{resultados\_posproc.tex} e
@@ -648,7 +654,7 @@ cada modelo, e é referida no Anexo~B do relatório. Tudo nesta pasta é gerado 
 \end{description}
 
 %% =====================================================================
-\section{Investigação de agentes (\f{latex/investigacao\_agentes/})}\label{sec:investigacao}
+\section{Investigação de agentes (\f{documentacao/latex/investigacao\_agentes/})}\label{sec:investigacao}
 
 Esta pasta contém um estudo à parte do trabalho técnico: a comparação do fluxo de trabalho com
 agentes de IA nas quatro tentativas do projeto.
@@ -667,20 +673,22 @@ agentes de IA nas quatro tentativas do projeto.
 %% =====================================================================
 \section{Ficheiros locais e automáticos}\label{sec:locais}
 
-Além das pastas locais já descritas (\f{data/}, \f{results/}, \f{docs/bibliografia/},
-\f{latex/relatorio/build/}), existem na raiz outros elementos que não fazem parte do trabalho em si.
+Além das pastas locais já descritas (\f{data/}, \f{results/}, \f{documentacao/bibliografia/},
+\f{documentacao/latex/relatorio/build/}), existem na raiz outros elementos que não fazem parte do trabalho em si.
 \f{iach-ais-venv-4/} é o ambiente virtual Python do projeto, criado com \f{venv} e as dependências
 de \f{requirements.txt}; não se versiona e pode ser recriado. \f{.pytest\_cache/} e as pastas
 \f{\_\_pycache\_\_/} são criadas automaticamente pelo pytest e pelo Python e podem ser apagadas sem
 consequências. \f{.git/} contém o histórico do repositório, incluindo as etiquetas
-\f{proposta-pt-v1}, \f{docs-historico-v1} e \f{antes-da-entrega}. Por fim, a pasta
-\f{latex/guia\_desenvolvimento/} contém este guia, que se compila nessa pasta com \f{pdflatex}.
+\f{proposta-pt-v1}, \f{docs-historico-v1}, \f{antes-da-entrega} e
+\f{antes-reorganizacao-pastas} (o repositório antes de as pastas se juntarem em \f{codigo/} e
+\f{documentacao/}, REV-097). Por fim, a pasta
+\f{documentacao/latex/guia\_desenvolvimento/} contém este guia, que se compila nessa pasta com \f{pdflatex}.
 
 %% =====================================================================
 \section{Como retomar o desenvolvimento}\label{sec:retomar}
 
-Quem retoma o projeto deve começar por ler o \f{AGENTS.md}, o \f{processo/handoff.md} e o topo do
-\f{processo/PROGRESS.md}, por esta ordem, e confirmar o estado com \f{git status -sb} e com os testes. Numa
+Quem retoma o projeto deve começar por ler o \f{AGENTS.md}, o \f{documentacao/processo/handoff.md} e o topo do
+\f{documentacao/processo/PROGRESS.md}, por esta ordem, e confirmar o estado com \f{git status -sb} e com os testes. Numa
 máquina nova, o ambiente recria-se com os comandos abaixo; os dados e os resultados não estão no
 repositório: o notebook descarrega o CSV, e os resultados intermédios só existem na máquina do
 autor.
@@ -689,15 +697,15 @@ autor.
 python3 -m venv iach-ais-venv-4
 iach-ais-venv-4/bin/python -m pip install -r requirements.txt
 iach-ais-venv-4/bin/python -m pip install -e . --no-deps
-iach-ais-venv-4/bin/python -m pytest tests/
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
 \end{lstlisting}
 
 Qualquer trabalho novo deve respeitar três cuidados. Os conjuntos \f{test} e \f{validation} não se
 abrem sem autorização escrita do utilizador; o \f{validation} já foi usado para a medição final. Os
 números que entram no relatório têm de ser produzidos por um programa e chegar ao LaTeX como
 macros, nunca escritos à mão. E as alterações aos documentos registam-se com um novo identificador
-no \f{processo/REVISION\_LOG.md}, com uma entrada no \f{processo/PROGRESS.md} e com a
-atualização do \f{processo/handoff.md} no fim da sessão.
+no \f{documentacao/processo/REVISION\_LOG.md}, com uma entrada no \f{documentacao/processo/PROGRESS.md} e com a
+atualização do \f{documentacao/processo/handoff.md} no fim da sessão.
 
 %% =====================================================================
 \section*{Declaração de uso de inteligência artificial}
