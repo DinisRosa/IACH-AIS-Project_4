@@ -1854,8 +1854,9 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 - Aprovada pelo utilizador e enviada a pedido (23:16 WET): `origin/main` em `00015cd`, confirmado com `git ls-remote`.
 
-- Primeira pessoa, a pedido: README, `codigo/src/ais/README.md` e guia («no meu computador», «decisão minha», «a meu pedido»). Guia sem erros. Anexo B por decidir.
+- Primeira pessoa, a pedido: README, `codigo/src/ais/README.md` e guia («no meu computador», «decisão minha», «a meu pedido»). Guia sem erros.
+- Anexo B na terceira pessoa, por decisão do utilizador: «Nota sobre a autoria» no início do estudo (escrito inteiramente pelo agente, sem texto do utilizador), frase na declaração do estudo e na do relatório. Relatório 26 páginas sem `??`; estudo 10 sem erros.
 
 **Pendentes**
-- Decidir o Anexo B; push a pedido. Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
+- Push a pedido. Começar os restantes pontos só quando o utilizador aceitar. Decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
 - Restantes pontos da revisão: Figura 3 e 8, legenda da Tabela 4, metadados do PDF, enunciado, sigla IACH/IAHC, acesso ao GitHub, etiqueta `antes-reorganizacao-pastas` só local, LICENSE, REV no README, instalação do zero.
