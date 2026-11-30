@@ -58,7 +58,7 @@ Os números dos resultados não se repetem aqui: estão em `results/` e, no rela
        → Conv1D 32 (k5, same) → ReLU → Conv1D 1 (k1) → logits [1, N]
 ```
 
-- Campo recetivo de 13 pontos; 21 761 parâmetros (`src/ais/phase1/model.py`). A entrada completa não dá contexto global.
+- Campo recetivo de 13 pontos; 21 761 parâmetros (`src/ais/cnn_comum/model.py`). A entrada completa não dá contexto global.
 - O modelo devolve logits; `BCEWithLogitsLoss` sem pesos de classe; a sigmoide aplica-se uma só vez, na inferência. `id`, `point_id` e `t` nunca são entradas.
 - Adam, lr 1e-3, 300 épocas sem paragem antecipada, uma viagem por passo, seed 42, CPU, um checkpoint por época (`configs/phase1_select.json`). Valores iniciais, não otimizados.
 - Seleção no `test` numa só ronda (`configs/selection_protocol.json`): época pela menor perda por ponto (162) e limiar pelo F1 médio (0,65). Congelada em `results/baseline_frozen/`.
@@ -66,7 +66,7 @@ Os números dos resultados não se repetem aqui: estão em `results/` e, no rela
 
 ### 5.2 Janelas (J0 e J50)
 
-- Janelas de L = 64 pontos; J0 com passo 64, J50 com passo 32; a mesma sobreposição no treino e na inferência. Mesma CNN, normalizador, seed e valores da baseline, mas lote de 32 janelas e limite de 45 minutos (`configs/windows_j0.json`, `windows_j50.json`; `src/ais/phase1/windows.py`).
+- Janelas de L = 64 pontos; J0 com passo 64, J50 com passo 32; a mesma sobreposição no treino e na inferência. Mesma CNN, normalizador, seed e valores da baseline, mas lote de 32 janelas e limite de 45 minutos (`configs/windows_j0.json`, `windows_j50.json`; `src/ais/modelo_janelas/windows.py`).
 - Cada viagem começa no índice 0 e pára na primeira janela que alcança o fim; a última pode ficar mais curta, sem pontos falsos. Nenhuma janela atravessa viagens; os intervalos de tempo dentro de uma viagem não cortam a sequência.
 - O enchimento serve só para empilhar: a máscara tira-o da perda e da média e a rede põe-no a zero depois de cada ReLU. Perda: média das posições reais do lote.
 - Probabilidade por ponto: média simples das janelas que o cobrem (float64); o limiar aplica-se depois.
@@ -74,7 +74,7 @@ Os números dos resultados não se repetem aqui: estão em `results/` e, no rela
 
 ### 5.3 Filtro temporal
 
-- Média pesada gaussiana das probabilidades de pesca, ponto a ponto, dentro de cada viagem; σ = tamanho/6; nas pontas usam-se só os pontos existentes, com pesos reajustados; depois o limiar 0,65 (`src/ais/phase1/postprocessing.py`). Só a baseline.
+- Média pesada gaussiana das probabilidades de pesca, ponto a ponto, dentro de cada viagem; σ = tamanho/6; nas pontas usam-se só os pontos existentes, com pesos reajustados; depois o limiar 0,65 (`src/ais/pos_processamento/postprocessing.py`). Só a baseline.
 - Aplicado às previsões **já guardadas** da medição final: não se reabriu o parquet nem se correu a CNN; as anotações foram reutilizadas para medir.
 - **Registo de integridade.** A v1 (13 pontos, protocolo `posproc_validation_v1`) foi aplicada primeiro ao `validation`: exatidão 94,4 % → 94,5 %; segmentos de pesca previstos 486 → 255 (reais 18); F1 de segmentos de pesca 0,028 → 0,066. Por ter ficado aquém, decidiu-se procurar outra janela **depois de ver esse resultado**.
 - [REV-069 | cor #7B68EE] O relatório conta as duas janelas, com os valores da v1 em macros (`build_postproc_results --first-version-only`).
@@ -94,7 +94,7 @@ As regras completas estão no `AGENTS.md` §3. Resumo operacional:
 - **Nomes e papéis (REV-036):** os ficheiros mantêm os nomes `validation` e `test`, mas os papéis estão trocados face ao habitual. Os resultados no `test` são otimistas por terem servido a escolher; o número final do relatório é o do `validation`.
 - A divisão foi feita antes de qualquer exploração, só com IDs e contagens; `manifests/split_manifest_seed42.csv` não se refaz.
 - Normalizadores e qualquer objeto aprendido ajustam-se só no treino (ou no treino interno, separado por ID antes de transformações e janelas).
-- **Mecanismo (REV-038):** autorização em `configs/authorizations/` a partir de uma instrução do utilizador, protocolo declarado antes e registo em `results/access_log.jsonl`; `ais.phase1.reserved` recusa uma segunda ronda e o `validation` sem autorização própria. É uma salvaguarda do código, não uma garantia.
+- **Mecanismo (REV-038):** autorização em `configs/authorizations/` a partir de uma instrução do utilizador, protocolo declarado antes e registo em `results/access_log.jsonl`; `ais.avaliacao.reserved` recusa uma segunda ronda e o `validation` sem autorização própria. É uma salvaguarda do código, não uma garantia.
 - Uma flag no código ou uma decisão do agente nunca é autorização.
 - **Não voltar a correr** `select_on_test`, `select_windows_on_test`, `final_validation` nem `postproc_validation`.
 - Exposição já ocorrida (REV-015): validação e teste foram lidos por inteiro só para construir as bases limpas e contar linhas e viagens.
@@ -106,7 +106,7 @@ As regras completas estão no `AGENTS.md` §3. Resumo operacional:
 ## 7. Avaliação (como foi implementada)
 
 - **Por ponto:** exatidão, precisão, sensibilidade, F1, IoU e matriz de confusão; comparação com a classe maioritária.
-- **Por segmento** (`src/ais/phase1/segments.py`): blocos máximos da mesma classe por viagem, sem suavizar; IoU temporal em segundos; correspondência um-para-um, gulosa, com IoU ≥ 0,5; F1 de segmentos; fragmentação (previstos/reais); erro de fronteira (mediana do desvio absoluto nos pares).
+- **Por segmento** (`src/ais/avaliacao/segments.py`): blocos máximos da mesma classe por viagem, sem suavizar; IoU temporal em segundos; correspondência um-para-um, gulosa, com IoU ≥ 0,5; F1 de segmentos; fragmentação (previstos/reais); erro de fronteira (mediana do desvio absoluto nos pares).
 - A estabilidade perante pequenas alterações de parâmetros **não foi medida**.
 
 ## 8. Dimensão humana e limites

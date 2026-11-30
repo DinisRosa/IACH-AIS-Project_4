@@ -127,7 +127,7 @@ iach-ais-venv-4/bin/python -m pip install -e . --no-deps
 Exemplo: gravar o seguinte em `exemplo.py`, na pasta do projeto, para obter a previsão ponto a ponto de uma viagem de treino.
 
 ```python
-from ais import reproduce as rp
+from ais.reproducao import reproduce as rp
 
 modelos = rp.load_models()                       # os três modelos congelados
 csv = rp.get_dataset()                           # descarrega o CSV, se faltar
@@ -178,7 +178,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | Pasta ou ficheiro | O que é |
 |---|---|
 | `reproducao.ipynb` | Repete e confere os resultados |
-| `src/ais/` | Pacote `ais`: `phase1/` (biblioteca), `cli/` (programas), `reproduce.py` (funções do notebook) |
+| `src/ais/` | Pacote `ais`, uma pasta por parte do trabalho (ver [Código](#código-srcais)) |
 | `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino) |
 | `modelos/` | Os três modelos congelados e os valores de referência |
 | `configs/` | Configurações de treino, protocolos de seleção e autorizações de acesso (`authorizations/`) |
@@ -200,39 +200,24 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | [`guia_desenvolvimento/`](processo/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
 | [`investigacao_agentes/`](processo/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque |
 
-## Programas (`src/ais/cli/`)
+## Código (`src/ais/`)
 
-Com o pacote instalado (ver acima), correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.cli.<nome>`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** abriram ou mediram um conjunto reservado.
+O código está dividido numa pasta por parte do trabalho. Cada pasta tem um `README.md` com o que faz cada ficheiro; a lista completa, com os nomes antigos, está em [`src/ais/README.md`](src/ais/README.md).
 
-| Programa | O que faz |
+| Pasta | Parte do trabalho |
 |---|---|
-| `create_split_manifest` | Cria o manifesto de divisão por viagem (seed 42, 70/15/15). Não refazer. |
-| `verify_trip_count` | Confirma as 123 viagens e o manifesto. |
-| `check_units_train` | Verifica unidades e convenções no treino. |
-| `build_clean_dataset --split train\|validation\|test` | Constrói a base limpa de cada conjunto. |
-| `count_anomalies_train` | Conta saltos e inversões de rumo no treino. |
-| `run_phase1_training <config>` | Treina a CNN sobre a viagem completa. |
-| `select_on_test` | Escolhe época e limiar da baseline no `test`. **Não repetir.** |
-| `freeze_baseline` | Congela a baseline escolhida. |
-| `build_final_results` | Macros `resultados.tex` e figuras `final_*.png` (estas não entram no relatório). |
-| `run_window_training <config>` | Treina a CNN sobre janelas. |
-| `select_windows_on_test` | Escolhe J0 e J50 no `test`. **Não repetir.** |
-| `build_window_results [--report-figures-only]` | Macros `resultados_janelas.tex` e figuras `janelas_*`; com a opção, só as três figuras do relatório (exige a autorização `test_report_figures_baseline` e regista o acesso). |
-| `final_validation` | Medição final no `validation`. **Não repetir.** |
-| `build_validation_results [--worst-trip-figure-only]` | Macros e figuras da medição final, a partir de resultados guardados; com a opção, só a linha temporal da Figura 7 (exige autorização e regista a leitura). |
-| `analyze_error_runs --split test\|train` | Blocos de erro (o `test` exige autorização). |
-| `eval_postproc_test` | Efeito de várias janelas no `test` (exige autorização). |
-| `postproc_validation --version <protocolo>` | Filtro sobre as previsões guardadas do `validation`. **Não repetir.** |
-| `build_postproc_results` | Macros e figuras do filtro, a partir de resultados guardados; `--first-version-only` e `--results-figure-only` geram só uma parte. |
-| `verify_postproc_independent [--size N] <csv>` | Segunda implementação das métricas do filtro. |
-| `build_trip_gallery` | Galeria `viagens/` a partir das previsões guardadas (exige autorizações e regista as leituras). Depois, `build_trip_gallery_pdf`. |
-| `build_trip_gallery_pdf` | A galeria em LaTeX e PDF; precisa de `pdflatex`. |
-| `build_window_analysis_macros` | Macros dos blocos de erro (`resultados_buracos.tex`). |
-| `plot_postprocessing_kernel` | Figura da janela gaussiana, com dados sintéticos. |
-| `plot_trip_diagnostic <viagem>` | Diagnóstico de uma viagem do `test` (exige autorização). |
-| `segment_metrics <previsões.csv>` | Métricas por segmento. |
-| `count_shared_vessels` | Navios partilhados entre conjuntos (só o manifesto). |
-| `export_reference` | Copia os modelos congelados para `modelos/` e grava os valores de referência do notebook, a partir de `results/`. |
+| [`divisao_dados/`](src/ais/divisao_dados/) | Divisão das viagens em treino, teste e validação e verificações dos IDs |
+| [`limpeza_dados/`](src/ais/limpeza_dados/) | Base limpa e verificações feitas só no treino |
+| [`cnn_comum/`](src/ais/cnn_comum/) | O que a baseline e as janelas partilham: sequências, CNN 1D, treino e inferência |
+| [`modelo_baseline/`](src/ais/modelo_baseline/) | CNN sobre a viagem completa: treino, escolha, congelamento e resultados |
+| [`modelo_janelas/`](src/ais/modelo_janelas/) | CNN sobre janelas, J0 e J50 (o mesmo código, configurações diferentes) |
+| [`avaliacao/`](src/ais/avaliacao/) | Métricas por ponto e por segmento, critérios de seleção e acesso controlado ao `test` e ao `validation` |
+| [`medicao_final/`](src/ais/medicao_final/) | A medição única no `validation` |
+| [`pos_processamento/`](src/ais/pos_processamento/) | O filtro temporal e a escolha da sua janela |
+| [`galeria_viagens/`](src/ais/galeria_viagens/) | As imagens viagem a viagem e o PDF da galeria |
+| [`reproducao/`](src/ais/reproducao/) | As funções do notebook e a exportação dos modelos congelados |
+
+Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>`, por exemplo `python -m ais.limpeza_dados.build_clean_dataset --split train`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
 
 ## Compilar o relatório
 
@@ -252,6 +237,7 @@ Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar 
 
 | Etiqueta | O que guarda |
 |---|---|
+| `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas (REV-091) |
 | `antes-da-entrega` | O repositório antes desta arrumação (com os ficheiros retirados) |
 | `proposta-pt-v1` | A proposta em LaTeX, antes de ser substituída pelo relatório |
 | `docs-historico-v1` | Os documentos de fase já concluídos (`docs/02` a `docs/06`) |
