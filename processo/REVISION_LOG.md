@@ -1282,3 +1282,27 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (documento novo; o relatório não muda).
 - **Validação:** descrições tiradas dos ficheiros versionados (documentação, docstrings, cabeçalhos das macros, configurações) e da listagem dos nomes das pastas locais, sem abrir dados nem PDF; figuras usadas no relatório conferidas com os `\includegraphics` (8 de 20); `pdflatex` duas vezes sem erros nem linhas fora da margem; páginas revistas em imagem.
 - **Pendentes:** leitura do guia pelo utilizador.
+
+### REV-088 — Notebook de reprodução e modelos congelados
+
+- **Data:** 2026-11-30, 13:25 a 13:45 WET.
+- **Cor:** Petróleo-escuro `#006D77`, RGB (0, 109, 119). Marcador em `docs/00` §6 e no `PROGRESS.md`; no guia o texto fica a preto (regra do guia).
+- **O quê:** `reproducao.ipynb` (executado) e `src/ais/reproduce.py`; `modelos/` (três checkpoints congelados, `modelos.json`, `resultados_de_referencia.json`), preparado por `ais.cli.export_reference`; `configs/authorizations/reproducao.json`; `tests/test_reproduce.py`; `jupyterlab` e `torch` para macOS no `requirements.txt`; Python 3.12 ou mais recente.
+- **Porquê:** pedido do utilizador: o professor correr o projeto e ver os mesmos resultados.
+- **Decisões do utilizador (2026-11-30):** versionar os modelos congelados; o notebook pode voltar a ler o `test` e o `validation`.
+- **Ficheiros e secções afetados:** os acima, `AGENTS.md` §3 e §6, `docs/00` §6, `.gitignore`, `analyze_error_runs.py` (tabela de cobertura passou a função).
+- **Correspondência no LaTeX:** **pendente** no relatório (não menciona o notebook; falta decidir se se acrescenta e com que cor); **atualizado** no guia.
+- **Validação:** notebook executado no projeto e num clone limpo (com o CSV copiado): 15 551 valores e 13 números do relatório iguais aos originais. Repetição do treino: pesos idênticos em J0 e J50 (até à época congelada) e na baseline até à época 5. Testes: 265 a passar (num clone sem dados, 264 e 1 saltado). Não testados: instalação num ambiente novo, descarga pelo notebook, treino completo da baseline (162 épocas), Windows, macOS e outra máquina.
+- **Pendentes:** nenhum desta revisão.
+
+### REV-089 — Arrumação do repositório para entrega
+
+- **Data:** 2026-11-30, 13:30 a 13:45 WET.
+- **Cor:** Violeta `#5D3A9B`, RGB (93, 58, 155). Marcador no `PROGRESS.md`; no guia o texto fica a preto; no relatório muda só um comentário, sem texto para colorir.
+- **O quê:** `handoff.md`, `PROGRESS.md`, `REVISION_LOG.md`, `guia_desenvolvimento/` e `investigacao_agentes/` passam para `processo/`; saem 12 figuras sem uso, `latex/proposta_pt.pdf`, `benchmark_training_speed`, `diagnostic_fit_3_trips`, `plot_diagnostic_3trips`, `plot_phase1_run`, `configs/phase1_run1.json` e `phase1_final.json`; `run_phase1_training` usa `phase1_select.json` por omissão; README reescrito; `latex/relatorio_pt.pdf` versionado; guia atualizado.
+- **Porquê:** pedido do utilizador: repositório pronto a entregar ao professor.
+- **Decisões do utilizador (2026-11-30):** juntar os ficheiros do trabalho com agentes numa pasta; retirar o que não se usa, com etiqueta.
+- **Correspondência no LaTeX:** **atualizado** (guia; comentário no relatório).
+- **Validação:** etiqueta local `antes-da-entrega` no estado anterior; referências aos ficheiros retirados procuradas no código, testes e relatório; 265 testes; relatório recompilado (10 páginas, sem `??`); guia recompilado (10 páginas) e revisto em imagem.
+- **Pendentes:** envio para o GitHub (com a etiqueta), a pedido.
+

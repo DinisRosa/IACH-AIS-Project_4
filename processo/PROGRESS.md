@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-083, 2026-11-26 01:28 WET; refeito em REV-066)
+## Estado atual (REV-089, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -15,8 +15,10 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | 6 e 7 Congelar e medição final no `validation` | Feito (REV-053), só a baseline |
 | Relatório do trabalho feito | **Completo (REV-065, ajustes até REV-082); falta a leitura do utilizador** |
 | Galeria de viagens | Feita (REV-073, REV-077) |
-| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `guia_desenvolvimento/`; falta a leitura do utilizador |
-| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `investigacao_agentes/`; falta a leitura do utilizador |
+| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `processo/guia_desenvolvimento/`; falta a leitura do utilizador |
+| Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
+| Arrumação para entrega | Feita (REV-089); falta o envio para o GitHub |
+| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `processo/investigacao_agentes/`; falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
 - **J0 e J50:** a mesma CNN em janelas de 64 pontos, sem sobreposição e com 50 %; épocas 8 e 4, limiares 0,60 e 0,75. No `test`, 93,4 % e 93,7 %; J50 fragmenta menos. Não medidas no `validation`.
@@ -24,15 +26,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `latex/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `latex/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/build/`; e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX foi retirada (REV-066): etiqueta `proposta-pt-v1` e `latex/proposta_pt.pdf`.
-- **Testes:** 256 (sintéticos, mais um que lê 3 viagens de treino), a passar.
+- **LaTeX:** relatório `latex/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/build/`, com a cópia de entrega em `latex/relatorio_pt.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **Testes:** 265 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-087.
+- **Registo de revisões:** REV-001 a REV-089.
+- **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
+
+- **Entrega (REV-088, REV-089, 2026-11-30):** modelos congelados versionados em `modelos/`; o notebook pode voltar a ler `test` e `validation` só para reproduzir; ficheiros do trabalho com agentes em `processo/`; retirado o que não se usa, com a etiqueta `antes-da-entrega`.
 
 - **Divisão (REV-001, REV-002):** seed 42; 70/15/15 por viagem. Fuso de `t` ignorado. Viagens do mesmo navio podem estar em conjuntos diferentes; a questão dos navios partilhados foi desconsiderada (sem quantificar nem refazer). O relatório diz que não se afirma generalização a navios inéditos.
 - **Dados (REV-011, REV-012, REV-019, REV-022):** sem limpeza por IQR; anomalias mantidas; `bearing` pela grelha UTM; `distanceToShore` aceite; quatro características (`speed`, `signed_turn`, `time_gap`, `distanceToShore`); ausentes a zero depois de normalizar, com máscara.
@@ -52,31 +57,35 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 ## Pendências abertas
 
-- **Leitura do relatório pelo utilizador.** Ajustes entram numa revisão nova (REV-085 ou seguinte).
+- **Envio para o GitHub** das REV-088 e REV-089 e da etiqueta `antes-da-entrega`, a pedido.
+- **Relatório e notebook:** decidir se o relatório menciona `reproducao.ipynb` (pedir a cor).
+- **Não testado (REV-088):** instalação num ambiente novo, descarga pelo notebook, treino completo da baseline no notebook, Windows, macOS e outra máquina.
+
+- **Leitura do relatório pelo utilizador.** Ajustes entram numa revisão nova (REV-090 ou seguinte).
 - **Enunciado:** não está no projeto; confirmar se diz algo sobre a ordem dos anexos.
 - **Aspeto (sem decisão):** «50.2» e «0.65» com ponto na Figura 3; «antes»/«depois» na linha temporal da Figura 8; «(otimista)» sem explicação na legenda da Tabela 4; coluna direita vazia na página 10.
 - **Por decidir:** traduzir «Abstract» e «References»; versão final sem números de linha (quando pedida).
 - **Verificação bibliográfica (`docs/00` §9):** Shneiderman, Guo e Lundberg só pelos resumos no arXiv; a tese de Ghazizadeh não tem texto extraível (não é citada).
 - **Limitação registada:** o critério da menor perda no `test` escolheu épocas muito cedo (4 e 8); mudá-lo seria uma decisão metodológica nova.
 - **Dúvidas de dados:** CRS de longitude e latitude (hipótese WGS84); 128 trajetórias no artigo e 123 no ficheiro; fiabilidade das anotações; cálculo de `distanceToShore`.
-- **Arrumação técnica (opcional):** testes dos programas de treino, de figuras e de resultados; unificar `class_metrics`; figuras sem uso em `latex/figures/` (`diag3_*`, `final_*`, `posproc_viagens` e as `janelas_*` antigas (incluindo as `*_ref`)), que o utilizador optou por manter; execuções antigas em `results/`.
+- **Arrumação técnica (opcional):** testes dos programas de treino, de figuras e de resultados; unificar `class_metrics`; execuções antigas em `results/`.
 
 ## Artefactos do projeto
 
 | Ficheiro | Estado |
 |---|---|
-| `AGENTS.md` | Alinhado em REV-078 |
-| `CLAUDE.md` | Alinhado em REV-067 |
-| `README.md`, `handoff.md`, `docs/00` | Alinhados em REV-083 |
-| `guia_desenvolvimento/` | Guia de pastas e ficheiros (REV-087); atualizar quando a estrutura mudar |
-| `investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
-| `viagens/` | Galeria gerada por código (REV-073) e a sua versão `galeria_viagens.tex`/`.pdf` (REV-077); não editar à mão |
+| `README.md` | Apresentação da entrega (REV-089) |
+| `reproducao.ipynb`, `src/ais/reproduce.py` | Reprodução dos resultados (REV-088) |
+| `modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
+| `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-089 |
 | `docs/00`, `docs/01` | Vigentes; `docs/00` §9 com a verificação bibliográfica |
-| `docs/02` a `docs/06` | Retirados (REV-067); na etiqueta `docs-historico-v1` |
-| `src/ais/`, `pyproject.toml`, `tests/` | Código e 256 testes |
+| `processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-089 |
+| `processo/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-089) |
+| `processo/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
+| `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
+| `src/ais/`, `pyproject.toml`, `tests/` | Código e 265 testes |
 | `configs/`, `configs/authorizations/` | Configurações, protocolos e autorizações |
-| `latex/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` | Relatório e artefactos gerados por código |
-| `latex/proposta_pt.pdf` | Proposta anterior, só para consulta |
+| `latex/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `latex/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
 | `latex/build/`, `latex/watch_latex.sh`, `docs/bibliografia/` | Locais, não versionados |
 | `data/`, `results/` | Locais, não versionados |
@@ -1596,3 +1605,24 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendente**
 - Leitura do guia pelo utilizador.
+
+### 2026-11-30 — Notebook de reprodução e arrumação para entrega [REV-088 | cor #006D77] [REV-089 | cor #5D3A9B]
+
+**Feito**
+- Perguntadas e decididas quatro escolhas: modelos congelados no repositório; releitura do `test` e do `validation` autorizada; ficheiros de agentes em `processo/`; retirar o que não se usa, com etiqueta.
+- Instalado `jupyterlab 4.6.6` no `iach-ais-venv-4/`.
+- Criados `reproducao.ipynb`, `src/ais/reproduce.py`, `ais.cli.export_reference`, `modelos/`, a autorização `reproducao.json` e `tests/test_reproduce.py`.
+- Repositório arrumado: pasta `processo/`, ficheiros sem uso retirados, README reescrito, cópia do relatório em `latex/`, guia atualizado.
+
+**Validado**
+- Notebook no projeto e num clone limpo (CSV copiado): 15 551 valores e 13 números do relatório iguais.
+- Treino repetido: pesos idênticos em J0 (8 épocas), J50 (4) e baseline até à época 5 (contra o checkpoint original dessa época).
+- `pytest`: 265 passaram; no clone sem dados, 264 e 1 saltado.
+- Relatório recompilado (10 páginas, sem `??`, 662 números de linha nas margens); guia recompilado (10 páginas).
+
+**Não testado**
+- Instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline, Windows, macOS e outra máquina.
+
+**Pendentes**
+- Envio para o GitHub, a pedido; decidir se o relatório menciona o notebook.
+
