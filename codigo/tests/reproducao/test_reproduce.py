@@ -50,6 +50,22 @@ def test_wrong_dataset_is_rejected_and_kept(tmp_path):
     assert path.read_text(encoding="utf-8") == "outro ficheiro"
 
 
+def test_missing_dataset_is_downloaded_into_new_data_folder(tmp_path):
+    source = tmp_path / "fonte.csv"
+    source.write_text("id,x\n1,2\n", encoding="utf-8")
+    root = tmp_path / "projeto"  # sem data/
+    path = rp.get_dataset(root, url=source.as_uri(), md5=rp.md5_of(source))
+    assert path == root / rp.CSV_PATH and path.read_text(encoding="utf-8") == "id,x\n1,2\n"
+    assert not path.with_name(path.name + ".part").exists()
+    assert rp.get_dataset(root, url="file:///nao/existe", md5=rp.md5_of(source)) == path  # já existe: não descarrega
+
+
+def test_failed_download_explains_and_leaves_nothing(tmp_path):
+    with pytest.raises(RuntimeError, match="descarregar à mão"):
+        rp.get_dataset(tmp_path, url=(tmp_path / "nao_existe.csv").as_uri(), md5="0")
+    assert not any((tmp_path / "data").iterdir())
+
+
 def test_delivered_models_load_and_a_changed_file_is_rejected(tmp_path):
     assert set(rp.load_models(ROOT)) == set(rp.MODELS)
     shutil.copytree(ROOT / "codigo" / "modelos", tmp_path / "codigo" / "modelos")

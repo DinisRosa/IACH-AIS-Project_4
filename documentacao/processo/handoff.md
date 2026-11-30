@@ -1,6 +1,6 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 18:05 WET (UTC+00:00)** (REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 18:17 WET (UTC+00:00)** (REV-098: o pipeline descarrega sozinho o CSV do Zenodo e cria `data/` quando falta; REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
@@ -9,11 +9,12 @@
 - **`codigo/src/pipeline.ipynb`** (REV-094) mostra o projeto a correr, passo a passo (funções em `codigo/src/ais/reproducao/pipeline.py`; autorização `codigo/configs/authorizations/pipeline.json`; `TREINAR = False` por omissão; viagem do gráfico em `VIAGEM`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `codigo/modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
 - O `README.md` e o guia (14 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
+- **Dados no pipeline** (REV-098): para correr `codigo/src/pipeline.ipynb` basta o repositório e o ambiente; se faltar o CSV, cria `data/` e descarrega-o do Zenodo (MD5 confirmado). Testado num clone limpo.
 - **As pastas** (REV-097): na raiz ficam `codigo/` (código, testes, configurações, manifesto e modelos), `documentacao/` (LaTeX, `processo/` e `bibliografia/`), `viagens/`, `reproducao.ipynb` e os ficheiros de configuração; `data/` e `results/` locais. A pasta `docs/` deixou de existir (`00` e `01` estão em `documentacao/processo/`). Os PDF da bibliografia são locais; a lista vai para o git (`documentacao/bibliografia/README.md`). Etiqueta local `antes-reorganizacao-pastas`.
 - **Os LaTeX** (REV-096) estão em `documentacao/latex/`, um por subpasta: `relatorio/` (também a proposta, `build/` e o vigilante), `guia_desenvolvimento/`, `investigacao_agentes/`. Etiqueta local `antes-reorganizacao-latex`.
 - **Os testes** (REV-095) estão nas mesmas pastas que o código (`codigo/tests/README.md`; etiqueta local `antes-reorganizacao-tests`).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `codigo/src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista este envio fica por enviar. Para confirmar: `git status -sb`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista esse envio também foi enviado, a pedido (`9f59b47`). A REV-098 só a pedido. Para confirmar: `git status -sb`.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao/processo/handoff.md e diz-me o ponto de situação.»
@@ -48,8 +49,9 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao
 | REV-095: `pytest tests/` antes e depois de dividir `tests/` em pastas | 272 recolhidos e a passar, nenhum saltado | 16:41 a 16:44 |
 | REV-096: relatório, guia e investigação compilados nas pastas novas; galeria; `pytest`; `reproducao.ipynb` numa cópia | 10 páginas sem `??`, texto igual; 13 sem avisos; 17, texto igual; 272 passaram | 16:57 a 17:01 |
 | REV-097: `pytest`; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` e `codigo/src/pipeline.ipynb` numa cópia; relatório, guia, investigação e galeria | 272 passaram; sem erros; «RESULTADOS REPRODUZIDOS» (15 551 e 13), pipeline sem erros; 10 páginas sem `??`, texto igual ao PDF de entrega; 14 sem avisos; 17, texto igual; 12, muda só a ligação | 17:55 a 18:03 |
+| REV-098: `pipeline.ipynb` num clone limpo, sem `data/` nem `results/`; `pytest`; guia | descarga do Zenodo com MD5 confirmado, pastas criadas, sem erros (2 min 32 s), saídas iguais do passo 2 em diante; 274 passaram; 14 páginas sem avisos | 18:12 a 18:15 |
 
-Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
+Não testado: instalação num ambiente novo, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
 ## Cronologia dos commits desta conversa
 
@@ -164,7 +166,7 @@ A lista completa está no topo do `documentacao/processo/PROGRESS.md`. As que ma
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `documentacao/processo/00` e `documentacao/processo/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-098.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-099.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -218,9 +220,10 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-098).
-2. Se pedido: os pontos de «Em aberto».
-3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
+1. Os ajustes que vierem da leitura do utilizador (REV-099).
+2. Decidir com o utilizador os blocos de comandos do `README.md` (alteração no disco, fora dos commits).
+3. Se pedido: os pontos de «Em aberto».
+4. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
 ## Regras a não esquecer
 

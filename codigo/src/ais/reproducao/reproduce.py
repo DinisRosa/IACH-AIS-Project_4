@@ -77,14 +77,32 @@ def get_dataset(root: Path = ROOT, url: str = ZENODO_URL, md5: str = CSV_MD5) ->
     Confirma sempre o MD5; um ficheiro diferente não é usado nem substituído.
     """
     path = Path(root) / CSV_PATH
-    if not path.exists():
-        path.parent.mkdir(parents=True, exist_ok=True)
+    if path.exists():
+        print(f"CSV encontrado em {CSV_PATH}; não é preciso descarregar.")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)  # cria data/ se não existir
         part = path.with_name(path.name + ".part")
-        print(f"A descarregar {url} ...")
-        urllib.request.urlretrieve(url, part)
+        print(f"{CSV_PATH} não existe: a descarregar do Zenodo (cerca de 170 MB, só na primeira vez)...")
+        shown = set()
+
+        def progress(blocks: int, block_size: int, total: int) -> None:
+            if total > 0:
+                step = min(100, blocks * block_size * 100 // total) // 20 * 20
+                if step not in shown:
+                    shown.add(step)
+                    print(f"  {step} %")
+
+        try:
+            urllib.request.urlretrieve(url, part, reporthook=progress)
+        except OSError as error:
+            part.unlink(missing_ok=True)
+            raise RuntimeError(
+                f"A descarga falhou ({error}). Confirmar a ligação à Internet e correr de novo, ou "
+                f"descarregar à mão {url} e gravá-lo como {path}.") from error
         if md5_of(part) != md5:
             raise ValueError(f"O ficheiro descarregado não é o esperado (MD5); ficou em {part}.")
         part.rename(path)
+        print(f"Descarregado para {CSV_PATH}.")
     if md5_of(path) != md5:
         raise ValueError(f"{path} não é o ficheiro do Zenodo (MD5 diferente).")
     return path

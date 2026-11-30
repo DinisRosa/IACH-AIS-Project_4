@@ -70,6 +70,8 @@ iach-ais-venv-4/bin/jupyter lab codigo/src/pipeline.ipynb
 
 No menu, **Run → Run All Cells**. Demora menos de um minuto (mais a descarga do CSV na primeira vez).
 
+**Não é preciso descarregar os dados à mão.** Basta o repositório e o ambiente instalado (secção anterior): se `data/123_fishing_trajs.csv` já existir, é esse o usado; se não, o notebook cria `data/` e descarrega-o do Zenodo (cerca de 170 MB, sem conta nem registo) e confirma o MD5. As outras pastas locais (`results/`) também se criam sozinhas. O notebook encontra o código em `codigo/src/` sem ser preciso instalar o pacote. Usa-se o Zenodo, e não o Kaggle, porque é a fonte original e a API do Kaggle exige conta e uma chave.
+
 | Passo | O que faz |
 |---|---|
 | 1 e 2 | Obtém o CSV (Zenodo), mostra os dados e divide as viagens em treino, teste e validação |
@@ -174,7 +176,7 @@ iach-ais-venv-4/bin/python exemplo.py
 |---|---|
 | O `pip` não encontra uma versão (`No matching distribution`) | Confirmar a versão com `python3 --version`: tem de ser 3.12 ou mais recente |
 | `python3 -m venv` falha em Debian ou Ubuntu | Instalar o pacote `python3-venv` do sistema |
-| A descarga dos dados falha | Descarregar `128_fishing_trajs.csv` de [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281) e gravá-lo como `data/123_fishing_trajs.csv` |
+| A descarga dos dados falha | A mensagem diz o que fazer: confirmar a Internet e correr de novo, ou descarregar `128_fishing_trajs.csv` de [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281) e gravá-lo como `data/123_fishing_trajs.csv` |
 | Erro de MD5 | O ficheiro em `data/` não é o do Zenodo ou ficou incompleto: apagá-lo e correr de novo |
 | `Abrir o notebook a partir da pasta do projeto` | Iniciar o Jupyter na pasta que contém `codigo/src/` e `codigo/modelos/` |
 | `ModuleNotFoundError` no notebook | O kernel não é o do ambiente `iach-ais-venv-4` |

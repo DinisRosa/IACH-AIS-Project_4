@@ -1392,3 +1392,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia; comentários do relatório).
 - **Validação:** etiqueta local `antes-reorganizacao-pastas`; 272 testes; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` numa cópia («RESULTADOS REPRODUZIDOS», 15 551 e 13); `codigo/src/pipeline.ipynb` numa cópia, sem erros; relatório com `watch_latex.sh --once` (10 páginas, sem `??`, texto igual ao PDF de entrega); guia (14 páginas, sem avisos, revisto em imagem); investigação (17 páginas, texto igual; o PDF versionado manteve-se); galeria (12 páginas, texto igual salvo a ligação).
 - **Pendentes:** envio para o GitHub, só a pedido.
+
+### REV-098 — Descarga automática dos dados no pipeline
+
+- **Data:** 2026-11-30, 18:08 a 18:17 WET.
+- **Cor:** Castanho-escuro `#4E342E`, RGB (78, 52, 46). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia).
+- **O quê:** `get_dataset` em `codigo/src/ais/reproducao/reproduce.py` passa a dizer se usa o CSV existente ou o descarrega, mostra o progresso, cria `data/` e, numa falha, apaga o `.part` e explica a descarga à mão; dois testes em `codigo/tests/reproducao/test_reproduce.py`. `codigo/src/pipeline.ipynb`: a primeira célula põe `codigo/src/` no caminho do Python (não é preciso instalar o pacote) e o texto do início e do passo 1 explica que basta o repositório e o ambiente. Documentação: `README.md` (secção do pipeline e problemas frequentes), guia (subsecção do pipeline), `codigo/src/ais/reproducao/README.md`.
+- **Porquê:** pedido do utilizador: quem abre o pipeline não deve ter de procurar o CSV; se não existir, descarrega-se e criam-se as pastas.
+- **Decisões:** Zenodo em vez do Kaggle (fonte original; a API do Kaggle exige conta e chave), explicado ao utilizador.
+- **Correspondência no LaTeX:** **atualizado** (guia).
+- **Validação:** clone limpo sem `data/` nem `results/`: descarga real do Zenodo, MD5 confirmado, pastas criadas, pipeline sem erros (2 min 32 s), saídas iguais às anteriores do passo 2 em diante; 274 testes; guia (14 páginas, sem avisos).
+- **Pendentes:** envio só a pedido; o `README.md` tinha no disco uma alteração alheia (blocos de comandos juntos), deixada fora do commit.

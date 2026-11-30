@@ -233,7 +233,8 @@ iach-ais-venv-4/bin/jupyter lab codigo/src/pipeline.ipynb
 \end{lstlisting}
 
 O notebook \f{codigo/src/pipeline.ipynb} percorre o projeto pela ordem em que foi feito, chamando as
-funções de cada pasta de \f{codigo/src/ais/}: obtém o CSV e mostra os dados, refaz a divisão, limpa os
+funções de cada pasta de \f{codigo/src/ais/}: obtém o CSV (se não estiver em \f{data/}, cria a pasta e
+descarrega-o do Zenodo, com o MD5 confirmado; não é preciso conta nem descarga à mão) e mostra os dados, refaz a divisão, limpa os
 dados e recalcula as variáveis (com um exemplo), descreve a entrada e a rede, treina a
 \emph{baseline}, o J0 e o J50, compara os três no \f{test} e escolhe o melhor pela regra do
 protocolo, mede-o no \f{validation}, cria a janela gaussiana e aplica o filtro, e desenha uma viagem

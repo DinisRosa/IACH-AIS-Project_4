@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-097, 2026-11-30)
+## Estado atual (REV-098, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -31,16 +31,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
 - **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
-- **Testes:** 272 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
+- **Testes:** 274 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-097.
+- **Registo de revisões:** REV-001 a REV-098.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Dados no pipeline (REV-098, 2026-11-30):** para correr basta o repositório e o ambiente; se `data/123_fishing_trajs.csv` não existir, o notebook cria `data/` e descarrega o CSV do Zenodo (fonte original, sem conta; o Kaggle exigiria conta e chave), com o MD5 confirmado.
 - **Pastas (REV-097, 2026-11-30):** `codigo/` com `src/`, `tests/`, `configs/`, `manifests/` e `modelos/`; `documentacao/` com `latex/`, `processo/` (registos, `00` e `01`) e `bibliografia/` (PDF locais; só o `README.md` com a lista vai para o git). `viagens/`, `reproducao.ipynb`, `data/` e `results/` ficam na raiz (a ligação do Anexo B; `results/` não está no git e guarda caminhos antigos). A pasta `docs/` deixou de existir.
 - **LaTeX (REV-096, 2026-11-30):** os três documentos em `latex/`, um por subpasta: `relatorio/` (com a proposta entregue), `guia_desenvolvimento/` e `investigacao_agentes/` (a pasta inteira, com o kit e o script).
 - **Testes (REV-095, 2026-11-30):** `tests/` dividido nas mesmas pastas que `src/ais/`, cada teste na pasta do código que testa.
@@ -68,7 +69,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 ## Pendências abertas
 
 - **Relatório e notebook:** decidir se o relatório menciona `reproducao.ipynb` (pedir a cor).
-- **Não testado (REV-088):** instalação num ambiente novo, descarga pelo notebook, treino completo da baseline no notebook, Windows, macOS e outra máquina.
+- **Não testado (REV-088):** instalação num ambiente novo (a descarga pelo notebook foi testada num clone limpo em REV-098), treino completo da baseline no notebook, Windows, macOS e outra máquina.
 
 - **Leitura do relatório pelo utilizador.** Ajustes entram numa revisão nova (REV-091 ou seguinte).
 - **Enunciado:** não está no projeto; confirmar se diz algo sobre a ordem dos anexos.
@@ -93,7 +94,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097, 14 páginas) |
 | `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
-| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 272 testes |
+| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 274 testes |
 | `codigo/configs/`, `codigo/configs/authorizations/` | Configurações, protocolos e autorizações |
 | `documentacao/latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
@@ -1743,3 +1744,19 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Nenhum; enviado a pedido (18:05 WET, `origin/main` em `dd2240e`).
+
+### 2026-11-30k — Descarga automática dos dados no pipeline [REV-098 | cor #4E342E]
+
+**Feito**
+- `get_dataset` (`codigo/src/ais/reproducao/reproduce.py`): diz se usa o CSV que já existe ou se o descarrega, mostra o progresso, cria `data/` e, se a descarga falhar, apaga o `.part` e explica como obter o ficheiro à mão. Dois testes novos (descarga para uma pasta sem `data/`, com um ficheiro local no lugar do Zenodo; falha explicada).
+- `codigo/src/pipeline.ipynb`: a primeira célula encontra `codigo/src/` a partir da pasta atual (não é preciso instalar o pacote); o texto do início e do passo 1 diz que basta o repositório e o ambiente. O notebook versionado é o executado no clone limpo (mostra a descarga).
+- `README.md` (pipeline e problemas frequentes), guia e `codigo/src/ais/reproducao/README.md`.
+
+**Validado**
+- Clone limpo do repositório, sem `data/` nem `results/`: o pipeline descarregou o CSV do Zenodo (MD5 confirmado), criou `data/` e `results/` e correu até ao fim sem erros em 2 min 32 s; as saídas, do passo 2 em diante, iguais às do notebook anterior. 274 testes; guia (14 páginas, sem avisos).
+
+**Problemas**
+- O `README.md` no disco tinha, antes desta alteração, os blocos de comandos da instalação juntos (dois comandos por bloco), diferente do commit `5888227`; não foi feito nesta sessão e ficou de fora do commit, à espera do utilizador.
+
+**Pendentes**
+- Envio para o GitHub, só a pedido; decidir sobre os blocos do `README.md`.
