@@ -1423,3 +1423,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (guia).
 - **Validação:** cada notebook numa pasta só com as pastas indicadas, sem erros (reprodução com 15 551 e 13); comandos numa cópia do repositório, com os treinos a 1 época; 274 testes; guia sem avisos.
 - **Pendentes:** envio só a pedido; o treino completo pelos programas não foi repetido.
+
+### REV-101 — Galeria, guia e estudo dos agentes como anexos do relatório
+
+- **Data:** 2026-11-30, 21:44 a 22:10 WET.
+- **Cor:** Vermelho-escuro `#B71C1C`, RGB (183, 28, 28). Marcador no `PROGRESS.md`; no LaTeX o texto fica a preto, por decisão do utilizador (aprovou o plano com «texto a preto»).
+- **O quê:** a galeria de viagens passa a estar completa no Anexo B e o guia de desenvolvimento e a comparação dos fluxos com agentes entram como Anexos C e D. Os três passam ao modelo IJCAI--ECAI 26 do relatório; o texto de cada um fica num só ficheiro (`viagens/galeria_corpo.tex`, gerado por `build_trip_gallery_pdf`; `documentacao/latex/guia_desenvolvimento/guia_corpo.tex`; `documentacao/latex/investigacao_agentes/investigacao_corpo.tex`), lido pelo PDF separado e pelo relatório. Ficheiros: `relatorio_pt.tex` (preâmbulo e anexos), `guia_desenvolvimento.tex`, `comparacao_workflows.tex`, os três `*_corpo.tex`, `build_trip_gallery_pdf.py` e o seu teste, os PDF (`relatorio_IAHC_DINIS_ROSA.pdf`, `guia_desenvolvimento.pdf`, `comparacao_workflows.pdf`, `galeria_viagens.pdf`), `README.md`, `AGENTS.md` §8, `investigacao_agentes/README.md` e os registos.
+- **Porquê:** recomendação do professor: os documentos são necessários para o projeto e devem ir com o relatório.
+- **Como:** sem mudar frases (só a apresentação de cada anexo, a frase do Anexo B, a referência à árvore como Figura, as descrições do guia sobre a nova estrutura e uma frase nas declarações de IA). O limite de 15 páginas conta até às referências (decisão do utilizador). Etiqueta local `antes-anexos-b-c-d`.
+- **Correspondência no LaTeX:** **atualizado** (relatório, guia, estudo e galeria), a preto.
+- **Validação:** relatório com 40 páginas, sem `??` nem referências repetidas, páginas 1 a 9 iguais píxel a píxel às anteriores; guia (9 páginas) e estudo (10) sem avisos; galeria (13 páginas); comparação palavra a palavra com os PDF anteriores sem perdas de conteúdo; 276 testes.
+- **Pendentes:** leitura do utilizador; envio só a pedido.

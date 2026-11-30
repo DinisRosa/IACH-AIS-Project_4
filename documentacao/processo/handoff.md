@@ -1,14 +1,15 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 18:38 WET (UTC+00:00)** (REV-100: pastas obrigatórias para correr e comandos da linha de comandos no `README.md`, no pipeline e no guia; REV-099: o pipeline diz de onde vem cada função (`rp.` da reprodução, `pl.` só do pipeline); REV-098: o pipeline descarrega sozinho o CSV do Zenodo e cria `data/` quando falta; REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 22:09 WET (UTC+00:00)** (REV-101: a galeria, o guia e a comparação dos fluxos com agentes passam ao modelo IJCAI do relatório e entram nele como Anexos B, C e D, com o texto num só ficheiro; REV-100: pastas obrigatórias para correr e comandos da linha de comandos no `README.md`, no pipeline e no guia; REV-099: o pipeline diz de onde vem cada função (`rp.` da reprodução, `pl.` só do pipeline); REV-098: o pipeline descarrega sozinho o CSV do Zenodo e cria `data/` quando falta; REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
+- **Anexos** (REV-101, recomendação do professor): o relatório tem 40 páginas: as 10 do trabalho e os anexos A (janelamento), B (galeria completa, p. 10 a 22), C (guia, p. 23 a 30) e D (comparação dos fluxos com agentes, p. 31 a 40). Os três documentos seguem o modelo IJCAI e continuam como PDF separados; o texto está num só ficheiro, lido pelos dois: `viagens/galeria_corpo.tex` (gerado por `build_trip_gallery_pdf`), `documentacao/latex/guia_desenvolvimento/guia_corpo.tex` e `documentacao/latex/investigacao_agentes/investigacao_corpo.tex`. O limite de 15 páginas conta até às referências. Etiqueta local `antes-anexos-b-c-d`.
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `documentacao/processo/`, relatório em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
 - **`codigo/src/pipeline.ipynb`** (REV-094) mostra o projeto a correr, passo a passo (funções em `codigo/src/ais/reproducao/pipeline.py`; autorização `codigo/configs/authorizations/pipeline.json`; `TREINAR = False` por omissão; viagem do gráfico em `VIAGEM`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `codigo/modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
-- O `README.md` e o guia (14 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
+- O `README.md` e o guia (9 páginas no modelo IJCAI) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
 - **Para correr** (REV-100): o `README.md` (e o início do pipeline) diz que pastas são obrigatórias para cada notebook (testado numa pasta só com elas) e tem os comandos para correr tudo pela linha de comandos. `train_windows` usa `codigo/modelos/baseline.pt` quando `results/baseline_frozen/` não existe.
 - **Funções do pipeline** (REV-099): o notebook explica que as funções `rp.…` são da reprodução (`codigo/src/ais/reproducao/reproduce.py`, também de `reproducao.ipynb`) e as `pl.…` só do pipeline (`pipeline.py`); cada passo diz o que chama.
 - **Dados no pipeline** (REV-098): para correr `codigo/src/pipeline.ipynb` basta o repositório e o ambiente; se faltar o CSV, cria `data/` e descarrega-o do Zenodo (MD5 confirmado). Testado num clone limpo.
@@ -16,7 +17,7 @@
 - **Os LaTeX** (REV-096) estão em `documentacao/latex/`, um por subpasta: `relatorio/` (também a proposta, `build/` e o vigilante), `guia_desenvolvimento/`, `investigacao_agentes/`. Etiqueta local `antes-reorganizacao-latex`.
 - **Os testes** (REV-095) estão nas mesmas pastas que o código (`codigo/tests/README.md`; etiqueta local `antes-reorganizacao-tests`).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `codigo/src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista esse envio também foi enviado, a pedido (`9f59b47`). A REV-098 e os blocos de comandos do `README.md` (alteração do utilizador) foram enviados a pedido (2026-11-30, 18:17 WET; `origin/main` em `a9a3211`, confirmado com `git ls-remote`). O commit que regista esse envio também foi enviado, a pedido (`0460c03`). As REV-099 e REV-100 só a pedido. Para confirmar: `git status -sb`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista esse envio também foi enviado, a pedido (`9f59b47`). A REV-098 e os blocos de comandos do `README.md` (alteração do utilizador) foram enviados a pedido (2026-11-30, 18:17 WET; `origin/main` em `a9a3211`, confirmado com `git ls-remote`). O commit que regista esse envio também foi enviado, a pedido (`0460c03`). As REV-099 e REV-100 estão no `origin/main` (`3096439`, segundo a referência local; não confirmado com `git ls-remote`). Os commits da REV-101 e a etiqueta `antes-anexos-b-c-d` são só locais: envio só a pedido. Para confirmar: `git status -sb`.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao/processo/handoff.md e diz-me o ponto de situação.»
@@ -53,6 +54,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao
 | REV-097: `pytest`; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` e `codigo/src/pipeline.ipynb` numa cópia; relatório, guia, investigação e galeria | 272 passaram; sem erros; «RESULTADOS REPRODUZIDOS» (15 551 e 13), pipeline sem erros; 10 páginas sem `??`, texto igual ao PDF de entrega; 14 sem avisos; 17, texto igual; 12, muda só a ligação | 17:55 a 18:03 |
 | REV-098: `pipeline.ipynb` num clone limpo, sem `data/` nem `results/`; `pytest`; guia | descarga do Zenodo com MD5 confirmado, pastas criadas, sem erros (2 min 32 s), saídas iguais do passo 2 em diante; 274 passaram; 14 páginas sem avisos | 18:12 a 18:15 |
 | REV-099: notebook (`nbformat.validate`), `pytest`, guia | válido; 274 passaram; 14 páginas sem avisos | 18:23 |
+| REV-101: relatório (`watch_latex.sh --once`), guia e estudo (`pdflatex`), galeria (`build_trip_gallery_pdf`), comparação de páginas e de palavras, `pytest` | 40 páginas sem `??`, páginas 1 a 9 iguais píxel a píxel às anteriores; guia 9 e estudo 10 páginas sem avisos; galeria 13; nenhum texto perdido; 276 passaram | 21:58 a 22:07 |
 | REV-100: notebooks em pastas mínimas; `nbconvert` a partir da raiz; programas numa cópia (treinos a 1 época); `pytest`; guia | sem erros (reprodução 15 551 e 13); 23 s e 51 s; todos correram; 274 passaram; 14 páginas | 18:27 a 18:38 |
 
 Não testado: instalação num ambiente novo, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
@@ -61,15 +63,12 @@ Não testado: instalação num ambiente novo, treino completo da baseline (162 �
 
 | Commit | Data e hora | Assunto |
 |---|---|---|
-| `ad474ef` | 2026-11-30 15:30 | Atualiza o guia para as novas pastas de src/ais (REV-091) |
-| `4804ca3` | 2026-11-30 15:29 | Explica a nova organização de src/ais em cada pasta (REV-091) |
-| `210262a` | 2026-11-30 15:27 | Organiza src/ais em pastas por parte do trabalho (REV-091) |
-| `7870a44` | 2026-11-30 13:47 | Regista o pedido de envio das REV-088 a REV-090 |
-| `abc2a12` | 2026-11-30 13:40 | Atualiza os registos da preparação para entrega (REV-088, REV-089) |
-| `3260805` | 2026-11-30 13:39 | Arruma o repositório para a entrega (REV-089) |
-| `cbcea31` | 2026-11-30 13:39 | Acrescenta o notebook de reprodução e os modelos congelados (REV-088) |
+| `7c9c20b` | 2026-11-30 22:07 | Junta a galeria, o guia e o estudo ao relatório como anexos (REV-101) |
+| `53fa8ab` | 2026-11-30 22:07 | Gera a galeria no modelo IJCAI com o texto à parte (REV-101) |
+| `3afe641` | 2026-11-30 22:07 | Passa o guia e o estudo dos agentes ao modelo IJCAI (REV-101) |
+| `3096439` | 2026-11-30 18:38 | Diz que pastas são precisas e como correr tudo pela linha de comandos (REV-100) |
 
-O commit dos registos da REV-091 vem a seguir. Os anteriores veem-se com `git log`.
+O commit dos registos da REV-101 vem a seguir. Os anteriores veem-se com `git log`.
 
 ## Estado e resultados
 
@@ -86,20 +85,20 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 
 ## O relatório
 
-**Ordem:** resumo; 1 Introdução; 2 Trabalho relacionado; 3 Dados e preparação; 4 Método; 5 Protocolo experimental; 6 Resultados e discussão; 7 Limitações, ética e dimensão humana; 8 Conclusões e trabalho futuro; referências (página 9); Anexo A, pormenores do janelamento e Tabela 6; Anexo B, galeria de viagens (página 10).
+**Ordem:** resumo; 1 Introdução; 2 Trabalho relacionado; 3 Dados e preparação; 4 Método; 5 Protocolo experimental; 6 Resultados e discussão; 7 Limitações, ética e dimensão humana; 8 Conclusões e trabalho futuro; referências (página 9); Anexo A, pormenores do janelamento e Tabela 6 (página 10); Anexo B, galeria de viagens (páginas 10 a 22, as viagens numa só coluna); Anexo C, guia de desenvolvimento (23 a 30); Anexo D, comparação dos fluxos com agentes (31 a 40). C e D começam numa página nova; dentro dos anexos as secções descem um nível (`\anexoDesceNivel`) e C e D ficam num grupo.
 
 **Onde estão os elementos:** p. 3 Figura 1; p. 4 Figuras 2 e 3 e Tabela 1; p. 6 Tabela 2 e Figuras 4 e 5; p. 7 Figuras 6 e 7 e Tabelas 3 e 4; p. 8 Figura 8 e Tabela 5; p. 10 Tabela 6.
 
 **Cópia de entrega:** `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `documentacao/latex/relatorio/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
 
-**Compilar:** `bash documentacao/latex/relatorio/watch_latex.sh` (local, não versionado; recompila `relatorio_pt.tex` para `documentacao/latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf` com `-jobname`) ou os comandos do `README.md`. Compilar o `.tex` sem `-jobname` (por exemplo, num editor) dá `relatorio_pt.pdf`, com o nome errado. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, correr `bash documentacao/latex/relatorio/watch_latex.sh --once` ou reiniciá-lo. Com um vigilante a correr, **não** compilar à mão para `documentacao/latex/relatorio/build/`.
+**Compilar:** `bash documentacao/latex/relatorio/watch_latex.sh` (local, não versionado; recompila `relatorio_pt.tex` para `documentacao/latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf` com `-jobname`) ou os comandos do `README.md`. Compilar o `.tex` sem `-jobname` (por exemplo, num editor) dá `relatorio_pt.pdf`, com o nome errado. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, ou de mudar um `*_corpo.tex` dos anexos, correr `bash documentacao/latex/relatorio/watch_latex.sh --once` ou reiniciá-lo (e compilar também o PDF separado). Com um vigilante a correr, **não** compilar à mão para `documentacao/latex/relatorio/build/`.
 
 **Disposição (frágil; rever depois de mexer em texto ou figuras):**
 - No preâmbulo, `\dbltopfraction` 0,95, `\textfraction` 0,25 e contadores de flutuantes (REV-080, 081).
 - O bloco da Figura 8 está no ficheiro **antes** da subsecção que a cita, de propósito.
 - A Tabela 6 e a legenda estão numa `minipage`, para não se separarem.
 - Os anexos vêm depois de `\bibliography`, com `\clearpage`.
-- Verificar: 10 páginas, sem `??`, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `documentacao/latex/relatorio/` numa pasta temporária.
+- Verificar: 40 páginas (o Anexo B começa na 10), sem `??`, páginas 1 a 9 iguais às anteriores se só mudarem os anexos, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `documentacao/latex/relatorio/` numa pasta temporária.
 
 **Números e figuras** (nunca escrever à mão um número empírico):
 
@@ -142,6 +141,7 @@ As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que le
 
 - Teste: real, baseline, J0, J50 e baseline + pós-processamento. Validação: real, baseline e baseline + pós-processamento. O filtro aplica-se só à baseline.
 - Por ordem crescente de exatidão da baseline.
+- `build_trip_gallery_pdf` escreve também `viagens/galeria_corpo.tex`, o texto do Anexo B (REV-101).
 - O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: **não mover nem renomear** esse ficheiro.
 
 ## Reprodução
@@ -166,18 +166,18 @@ A lista completa está no topo do `documentacao/processo/PROGRESS.md`. As que ma
 
 - `test` seleciona, `validation` mede; o `validation` está gasto. **Não voltar a correr** `select_on_test`, `select_windows_on_test`, `final_validation` nem `postproc_validation`.
 - Baseline, J0 e J50 fechadas. Sem novos treinos sem decisão do utilizador.
-- Relatório: máximo 15 páginas (alvo 13 ou menos); título mantido; «Figura» e «Tabela» em português; números de linha até à versão final.
+- Relatório: máximo 15 páginas (alvo 13 ou menos), contadas até às referências: os anexos ficam de fora (REV-101); título mantido; «Figura» e «Tabela» em português; números de linha até à versão final.
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `documentacao/processo/00` e `documentacao/processo/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-101.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. A REV-101 ficou a preto, por decisão do utilizador. **Próximo ID livre: REV-102.**
 
 ## Em aberto (nada disto bloqueia)
 
 - Decidir se o relatório menciona o notebook.
 
 - **Enunciado:** não está no projeto e não foi visto; convém confirmar se diz alguma coisa sobre a ordem dos anexos.
-- Pequenas coisas de aspeto assinaladas ao utilizador ou notadas, sem decisão: a Figura 3 escreve «50.2» e «0.65» com ponto; a linha temporal da Figura 8 diz «antes» e «depois» em vez de «baseline» e «baseline + pós-processamento»; a legenda da Tabela 4 ainda diz «teste (otimista)», sem a explicação que a Tabela 6 ganhou; a página 10 fica com a coluna direita vazia.
+- Pequenas coisas de aspeto assinaladas ao utilizador ou notadas, sem decisão: a Figura 3 escreve «50.2» e «0.65» com ponto; a linha temporal da Figura 8 diz «antes» e «depois» em vez de «baseline» e «baseline + pós-processamento»; a legenda da Tabela 4 ainda diz «teste (otimista)», sem a explicação que a Tabela 6 ganhou; nas listagens do kit (Anexo D) alguns números de linha sobrepõem-se (desaparece quando se retirarem os números de linha).
 - Versão final: traduzir «Abstract» e «References» e retirar os números de linha, quando pedido.
 - Limitações dos dados: CRS (hipótese WGS84), 128 contra 123 trajetórias, fiabilidade das anotações, cálculo de `distanceToShore`.
 - Arrumação técnica opcional: testes dos programas de treino e de figuras; unificar `class_metrics`.
@@ -224,7 +224,7 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-101).
+1. Os ajustes que vierem da leitura do utilizador (REV-102).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
