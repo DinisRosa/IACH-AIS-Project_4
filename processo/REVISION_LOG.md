@@ -1306,3 +1306,12 @@ Regras:
 - **Validação:** etiqueta local `antes-da-entrega` no estado anterior; referências aos ficheiros retirados procuradas no código, testes e relatório; 265 testes; relatório recompilado (10 páginas, sem `??`); guia recompilado (10 páginas) e revisto em imagem.
 - **Pendentes:** envio para o GitHub (com a etiqueta), a pedido.
 
+### REV-090 — Instruções de uso e de teste no README e no guia
+
+- **Data:** 2026-11-30, 13:41 a 13:45 WET.
+- **Cor:** Castanho-escuro `#7B3F00`, RGB (123, 63, 0). Marcador no `PROGRESS.md`; no `.tex` do guia o texto fica a preto (regra do guia).
+- **O quê:** `README.md` passa a explicar como o projeto funciona, como instalar, como testar (notebook em Jupyter, VS Code ou linha de comandos; testes automáticos), como usar um modelo em Python e os problemas frequentes. Guia: secções novas «Como o projeto funciona» e «Como usar e testar o projeto»; os números do modelo vêm das macros de `latex/generated/resultados.tex`. PDF recompilado (12 páginas).
+- **Porquê:** pedido do utilizador.
+- **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda.
+- **Validação:** exemplo em Python do README executado (só treino); comando `nbconvert --to html` executado, com «RESULTADOS REPRODUZIDOS»; ligações relativas do README existentes; 265 testes; `pdflatex` sem erros nem linhas fora da margem, páginas novas revistas em imagem. Não testados: instalação num ambiente novo, Windows, macOS, VS Code.
+- **Pendentes:** envio para o GitHub, a pedido.

@@ -45,13 +45,16 @@
 \author{Dinis Rosa\\[2pt]\small Universidade de Coimbra, Departamento de Engenharia Informática}
 \date{30 de novembro de 2026}
 
+% Números do modelo, gerados por código (build_final_results).
+\input{../../latex/generated/resultados}
+
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent Este guia descreve a organização do repositório do projeto AIS, que segmenta viagens de
-navios de pesca em pesca e navegação com uma rede neuronal convolucional unidimensional (CNN~1D).
-Para cada pasta e ficheiro indica-se o que é, o que faz, porque existe e como se usa, distinguindo
+\noindent Este guia explica como funciona o projeto AIS, que segmenta viagens de navios de pesca em
+pesca e navegação com uma rede neuronal convolucional unidimensional (CNN~1D), como se usa e testa e
+como está organizado o repositório. Para cada pasta e ficheiro indica-se o que é, o que faz, porque existe e como se usa, distinguindo
 o que está versionado no git do que existe apenas na máquina do autor. O objetivo é que alguém que
 retome o projeto, seja uma pessoa ou um agente de IA, perceba rapidamente onde está cada coisa, que
 programas produzem que resultados e que regras protegem os conjuntos de dados reservados. O guia
@@ -77,8 +80,9 @@ não se publicam; as exceções são os três modelos congelados e uma cópia do
 as macros com os números do relatório, a galeria de viagens e as figuras são produzidas por
 programas do projeto e não devem ser editadas diretamente.
 
-A Secção~\ref{sec:visao} apresenta a estrutura geral e o fluxo de dados. As
-Secções~\ref{sec:raiz} a~\ref{sec:investigacao} descrevem cada parte do repositório. A
+A Secção~\ref{sec:visao} apresenta a estrutura geral e o fluxo de dados, a
+Secção~\ref{sec:funciona} explica o método e a Secção~\ref{sec:usar} como usar e testar o projeto.
+As Secções~\ref{sec:raiz} a~\ref{sec:investigacao} descrevem cada parte do repositório. A
 Secção~\ref{sec:locais} trata dos ficheiros locais e automáticos e a Secção~\ref{sec:retomar}
 resume como retomar o desenvolvimento.
 
@@ -138,6 +142,123 @@ a depuração e as figuras usam apenas o treino ou dados sintéticos; abrir o \f
 relatório tem de vir de código versionado e testado; por isso existem as macros geradas em
 \f{latex/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
 revisão (REV-NNN), registado em \f{processo/REVISION\_LOG.md}.
+
+%% =====================================================================
+\section{Como o projeto funciona}\label{sec:funciona}
+
+\subsection{Problema}
+
+A entrada é uma viagem de um navio de pesca: uma sequência de pontos AIS ordenados no tempo. A
+saída é uma classe por ponto, pesca (1) ou navegação (0). Os rótulos originais com
+\emph{fishing} contam como pesca e os com \emph{sailing} como navegação.
+
+\subsection{Preparação}
+
+Para cada viagem, \f{build\_clean\_dataset} recalcula a partir de \f{x}, \f{y} e \f{t} o intervalo
+de tempo, a distância, o rumo, a variação de rumo e a velocidade em relação ao ponto anterior, sem
+remover pontos. A CNN recebe quatro características, por esta ordem: velocidade, variação de rumo,
+intervalo de tempo e distância à costa. Cada uma é normalizada com a média e o desvio-padrão do
+treino. Os primeiros pontos de uma viagem não têm algumas destas grandezas: ficam a zero depois de
+normalizar e três canais adicionais, as máscaras, assinalam a ausência. São, ao todo, sete canais
+por ponto.
+
+\subsection{Modelo}
+
+\begin{lstlisting}
+[7, N] -> Conv1D 32 (k=5) -> ReLU -> Conv1D 64 (k=5) -> ReLU
+       -> Conv1D 32 (k=5) -> ReLU -> Conv1D 1 (k=1) -> logits [1, N]
+\end{lstlisting}
+
+A rede preserva o comprimento da viagem e tem \resModParametros{} parâmetros. Cada saída depende
+apenas de \resModCampo{} pontos vizinhos (o campo recetivo): receber a viagem inteira não lhe dá
+contexto de toda a viagem. A sigmoide, aplicada uma só vez na inferência, converte o logit em
+probabilidade de pesca. O treino usa a entropia cruzada binária sobre os logits, sem pesos de
+classe, e o otimizador Adam.
+
+\subsection{As três variantes}
+
+\begin{description}
+\item[baseline] Recebe a viagem completa; cada passo de treino usa uma viagem.
+\item[J0] A mesma CNN sobre janelas de 64 pontos, sem sobreposição.
+\item[J50] A mesma CNN sobre janelas de 64 pontos, com 50\,\% de sobreposição; a probabilidade de
+  cada ponto é a média das janelas que o cobrem.
+\end{description}
+
+\subsection{Escolha, filtro e medição}
+
+De cada treino guarda-se um modelo por época. No \f{test} escolhe-se a época com menor perda e,
+depois, o limiar que maximiza a média dos F1 das duas classes; o modelo fica congelado. Só a
+\emph{baseline} foi medida no \f{validation}. O filtro temporal substitui a probabilidade de cada
+ponto por uma média gaussiana das vizinhas na mesma viagem (desvio igual a um sexto do tamanho da
+janela) e aplica o mesmo limiar. Experimentaram-se 13 pontos e depois 301; como a segunda escolha
+foi feita depois de ver a primeira no \f{validation}, o resultado com 301 não é uma medição
+independente. As métricas são calculadas por ponto (exatidão, precisão, sensibilidade, F1 e IoU) e
+por segmento contínuo de pesca ou navegação, emparelhando segmentos previstos e reais pela
+sobreposição no tempo. Os resultados e a sua discussão estão no relatório.
+
+%% =====================================================================
+\section{Como usar e testar o projeto}\label{sec:usar}
+
+É preciso Python 3.12 ou mais recente (testado com 3.14.4 em Linux), cerca de 2\,GB livres e, na
+primeira vez, ligação à Internet. Não é preciso placa gráfica.
+
+\subsection{Instalar}
+
+\begin{lstlisting}
+git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git
+cd IACH-AIS-Project_4
+python3 -m venv iach-ais-venv-4
+iach-ais-venv-4/bin/python -m pip install -r requirements.txt
+\end{lstlisting}
+
+No Windows, criar o ambiente com \f{py -m venv iach-ais-venv-4} e trocar
+\f{iach-ais-venv-4/bin/} por \f{iach-ais-venv-4\textbackslash Scripts\textbackslash}.
+
+\subsection{Testar: o notebook}
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/jupyter lab reproducao.ipynb
+\end{lstlisting}
+
+No menu, escolher \emph{Run}, \emph{Run All Cells}. O notebook descarrega o CSV do Zenodo se faltar,
+refaz a divisão e a preparação, aplica os três modelos congelados e compara o resultado com
+\f{modelos/resultados\_de\_referencia.json}. Correu bem se a secção de conferência final terminar
+com \f{RESULTADOS REPRODUZIDOS}; se aparecer \f{HÁ DIFERENÇAS}, são listados os valores que
+diferem. Noutro processador ou sistema operativo não há garantia de números idênticos. A escolha da
+época, as curvas de perda e os tempos de treino não se repetem. A última secção, desligada por
+omissão (\f{REPETIR\_TREINO}), treina de novo os modelos e compara os pesos. Sem abrir o navegador:
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results reproducao.ipynb
+\end{lstlisting}
+
+\subsection{Testes automáticos}
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m pytest tests/
+\end{lstlisting}
+
+Verificam o código, não a qualidade do modelo. Antes de o CSV existir em \f{data/}, o teste que lê
+viagens reais do treino é saltado.
+
+\subsection{Usar um modelo em Python}
+
+Instalar o pacote (uma vez) com
+\f{iach-ais-venv-4/bin/python -m pip install -e . --no-deps}; depois:
+
+\begin{lstlisting}
+from ais import reproduce as rp
+
+modelos = rp.load_models()                    # os três modelos congelados
+csv = rp.get_dataset()                        # descarrega o CSV, se faltar
+treino, _ = rp.prepare_split("train", csv)    # base preparada
+viagem = treino[treino["id"] == "211477000-3"]
+previsoes = rp.predict_points(modelos, "baseline", viagem)   # ou "J0", "J50"
+print(previsoes[["id", "t", "target", "p_fishing", "predicted"]].head())
+\end{lstlisting}
+
+A preparação exige as colunas do conjunto de dados, incluindo o rótulo: o projeto avalia viagens
+anotadas e não inclui um programa para classificar ficheiros novos sem anotação.
 
 %% =====================================================================
 \section{Ficheiros na raiz}\label{sec:raiz}

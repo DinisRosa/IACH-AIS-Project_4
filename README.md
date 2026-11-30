@@ -13,9 +13,31 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 | Modelos treinados (congelados) | [`modelos/`](modelos/) |
 | Proposta entregue no início | [`latex/proposta_IAHC_DINIS_ROSA.pdf`](latex/proposta_IAHC_DINIS_ROSA.pdf) |
 
-## Reproduzir os resultados
+## Como o projeto funciona
 
-Precisa de Python 3.12 ou mais recente (testado com 3.14.4, em Linux, só CPU). A partir da pasta do projeto:
+1. **Dados:** cada linha do CSV é um ponto AIS de uma viagem, anotado como pesca ou navegação. As viagens são divididas em treino, teste e validação (70/15/15).
+2. **Preparação:** para cada ponto calculam-se velocidade, variação de rumo e intervalo de tempo; junta-se a distância à costa. O normalizador ajusta-se só no treino.
+3. **Modelo:** uma CNN 1D pequena devolve, para cada ponto, a probabilidade de pesca. Treina-se sobre a viagem completa (baseline) ou sobre janelas de 64 pontos (J0 e J50).
+4. **Escolha:** a época e o limiar de decisão escolhem-se no teste; o modelo fica congelado e mede-se uma vez na validação.
+5. **Filtro:** uma média gaussiana das probabilidades vizinhas reduz os blocos curtos de erro.
+
+Cada pasta e ficheiro está explicado no [guia de desenvolvimento](processo/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio_pt.pdf).
+
+## Instalação
+
+**É preciso:** Python 3.12 ou mais recente, ligação à Internet na primeira vez e cerca de 2 GB livres (o ambiente Python ocupa a maior parte; os dados, cerca de 170 MB). Não é preciso placa gráfica. Testado com Python 3.14.4 em Linux.
+
+Obter o projeto (ou descarregar o ZIP na página do GitHub e extraí-lo):
+
+```bash
+git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git
+```
+
+```bash
+cd IACH-AIS-Project_4
+```
+
+Em **Linux ou macOS**, criar o ambiente e instalar as dependências:
 
 ```bash
 python3 -m venv iach-ais-venv-4
@@ -25,18 +47,113 @@ python3 -m venv iach-ais-venv-4
 iach-ais-venv-4/bin/python -m pip install -r requirements.txt
 ```
 
+Em **Windows** (PowerShell ou linha de comandos):
+
+```bat
+py -m venv iach-ais-venv-4
+```
+
+```bat
+iach-ais-venv-4\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Nos comandos seguintes, escritos para Linux e macOS, em Windows trocar `iach-ais-venv-4/bin/` por `iach-ais-venv-4\Scripts\`.
+
+## Testar o projeto: correr o notebook
+
+É a forma de confirmar que os resultados são os do relatório. A partir da pasta do projeto:
+
 ```bash
 iach-ais-venv-4/bin/jupyter lab reproducao.ipynb
 ```
 
-No Windows, trocar `iach-ais-venv-4/bin/` por `iach-ais-venv-4\Scripts\`. No Jupyter, escolher **Run → Run All Cells**.
+Abre-se o navegador. No menu, escolher **Run → Run All Cells** e esperar pela última secção.
 
-- O notebook descarrega o conjunto de dados do Zenodo (cerca de 170 MB) para `data/`, se ainda não existir, e confirma o MD5.
-- Aplica os três modelos de `modelos/` e compara **15 551 valores** (por conjunto, viagem e segmento) e os principais números do relatório com os das execuções originais. Na máquina do autor coincidem todos e a execução demora cerca de um minuto, sem contar com a descarga.
-- A última secção, desligada por omissão (`REPETIR_TREINO`), treina de novo os modelos e compara os pesos.
-- Noutro processador ou sistema operativo não há garantia de números idênticos; o notebook mostra onde diferem.
+**No VS Code** (com as extensões Python e Jupyter): abrir a pasta, abrir `reproducao.ipynb`, em **Select Kernel** escolher o ambiente `iach-ais-venv-4` e carregar em **Run All**.
+
+**Sem abrir o Jupyter**, gerando uma cópia com as saídas em `results/reproducao.html`:
+
+```bash
+iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results reproducao.ipynb
+```
+
+### O que esperar
+
+- Na primeira execução descarrega o conjunto de dados do Zenodo para `data/` e confirma o MD5. Depois, na máquina do autor, a execução demora cerca de um minuto.
+- Cada secção termina com uma frase do tipo `teste: 2319 valores iguais aos originais`.
+- **Correu bem** se a secção 11 terminar com:
+
+```text
+RESULTADOS REPRODUZIDOS: 15551 valores iguais aos originais e os 13 números do relatório coincidem.
+```
+
+- Se aparecer `HÁ DIFERENÇAS`, as linhas acima dizem em que valores. Noutro processador ou sistema operativo não há garantia de números idênticos: um ponto com probabilidade junto ao limiar pode mudar de classe.
+
+| Secção do notebook | O que mostra |
+|---|---|
+| 1 a 3 | Dados (MD5), divisão por viagem e preparação |
+| 4 e 5 | Modelos congelados e resultados no treino |
+| 6 | Teste: baseline, J0 e J50 e a escolha do limiar (RQ1) |
+| 7 | Validação: a medição final da baseline |
+| 8 | Filtro temporal (RQ2) |
+| 9 e 10 | Blocos de erro e uma viagem em imagem |
+| 11 | **Conferência final** |
+| 12 | Opcional: repetir o treino |
 
 O notebook não repete a escolha da época (precisava dos 300 modelos intermédios de cada treino), nem as curvas de perda e os tempos de treino.
+
+### Repetir o treino (opcional)
+
+Na secção 12, mudar `REPETIR_TREINO = False` para `True` e correr de novo. Treina cada modelo até à sua época, só com o treino, e compara os pesos com os de `modelos/`. J0 e J50 demoram cerca de um minuto cada; a baseline (162 épocas), bastante mais (conte com 10 a 25 minutos). Para repetir só alguns, editar `MODELOS_A_REPETIR`.
+
+## Testes automáticos
+
+Verificam o código (não a qualidade do modelo), quase todos com dados inventados:
+
+```bash
+iach-ais-venv-4/bin/python -m pytest tests/
+```
+
+Esperado: `265 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr o notebook), um teste é saltado.
+
+## Usar os modelos em Python
+
+Instalar o pacote no ambiente (uma vez):
+
+```bash
+iach-ais-venv-4/bin/python -m pip install -e . --no-deps
+```
+
+Exemplo: gravar o seguinte em `exemplo.py`, na pasta do projeto, para obter a previsão ponto a ponto de uma viagem de treino.
+
+```python
+from ais import reproduce as rp
+
+modelos = rp.load_models()                       # os três modelos congelados
+csv = rp.get_dataset()                           # descarrega o CSV, se faltar
+treino, _ = rp.prepare_split("train", csv)       # base preparada
+viagem = treino[treino["id"] == "211477000-3"]
+previsoes = rp.predict_points(modelos, "baseline", viagem)   # ou "J0", "J50"
+print(previsoes[["id", "t", "target", "p_fishing", "predicted"]].head())
+```
+
+```bash
+iach-ais-venv-4/bin/python exemplo.py
+```
+
+`p_fishing` é a probabilidade de pesca, `predicted` a classe com o limiar do modelo (1 = pesca) e `target` a classe anotada. A preparação exige as colunas do conjunto de dados, incluindo o rótulo: o projeto avalia viagens anotadas e não inclui um programa para classificar ficheiros novos sem anotação.
+
+## Problemas frequentes
+
+| Sintoma | O que fazer |
+|---|---|
+| O `pip` não encontra uma versão (`No matching distribution`) | Confirmar a versão com `python3 --version`: tem de ser 3.12 ou mais recente |
+| `python3 -m venv` falha em Debian ou Ubuntu | Instalar o pacote `python3-venv` do sistema |
+| A descarga dos dados falha | Descarregar `128_fishing_trajs.csv` de [10.5281/zenodo.7283281](https://doi.org/10.5281/zenodo.7283281) e gravá-lo como `data/123_fishing_trajs.csv` |
+| Erro de MD5 | O ficheiro em `data/` não é o do Zenodo ou ficou incompleto: apagá-lo e correr de novo |
+| `Abrir o notebook a partir da pasta do projeto` | Iniciar o Jupyter na pasta que contém `src/` e `modelos/` |
+| `ModuleNotFoundError` no notebook | O kernel não é o do ambiente `iach-ais-venv-4` |
+| `PermissionError` ao ler `test` ou `validation` | Falta `configs/authorizations/reproducao.json` (vem no repositório) |
 
 ## Resultados em resumo
 
@@ -83,23 +200,9 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | [`guia_desenvolvimento/`](processo/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
 | [`investigacao_agentes/`](processo/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque |
 
-## Testes
-
-Depois da instalação acima:
-
-```bash
-iach-ais-venv-4/bin/python -m pytest tests/
-```
-
 ## Programas (`src/ais/cli/`)
 
-Para correr um programa, instalar primeiro o pacote (uma vez):
-
-```bash
-iach-ais-venv-4/bin/python -m pip install -e . --no-deps
-```
-
-Depois, a partir da raiz, `iach-ais-venv-4/bin/python -m ais.cli.<nome>`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** abriram ou mediram um conjunto reservado.
+Com o pacote instalado (ver acima), correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.cli.<nome>`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** abriram ou mediram um conjunto reservado.
 
 | Programa | O que faz |
 |---|---|

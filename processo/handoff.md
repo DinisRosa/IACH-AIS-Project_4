@@ -1,12 +1,13 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 13:40 WET (UTC+00:00)** (REV-088 e REV-089: notebook de reprodução e arrumação para entrega). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 13:40 WET (UTC+00:00)** (REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_pt.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
+- O `README.md` e o guia (12 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
 - **Nada foi enviado para o GitHub** nesta conversa. Ao enviar, incluir a etiqueta: `git push origin main antes-da-entrega` (só a pedido).
 - **Próximo passo:** o pedido de envio; a leitura do relatório pelo utilizador.
 
@@ -29,7 +30,9 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 | `reproducao.ipynb` num clone limpo (CSV copiado) | o mesmo resultado | 13:39 |
 | Treino repetido | pesos idênticos em J0, J50 e baseline até à época 5 | 13:34 |
 | `pytest tests/` | 265 passaram; no clone sem dados, 264 e 1 saltado | 13:39 |
-| Relatório (`watch_latex.sh --once`) e guia (`pdflatex`) | 10 e 10 páginas; relatório sem `??`, 662 números de linha nas margens | 13:38 |
+| Relatório (`watch_latex.sh --once`) | 10 páginas, sem `??`, 662 números de linha nas margens | 13:38 |
+| Guia (`pdflatex`) | 12 páginas, sem erros | 13:43 |
+| Exemplo do README, `nbconvert --to html` e `pytest` | correram; 265 passaram | 13:44 |
 
 Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
@@ -37,10 +40,11 @@ Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, tre
 
 | Commit | Data e hora | Assunto |
 |---|---|---|
+| `abc2a12` | 2026-11-30 13:41 | Atualiza os registos da preparação para entrega (REV-088, REV-089) |
 | `3260805` | 2026-11-30 13:39 | Arruma o repositório para a entrega (REV-089) |
 | `cbcea31` | 2026-11-30 13:39 | Acrescenta o notebook de reprodução e os modelos congelados (REV-088) |
 
-O commit desta atualização dos registos vem a seguir. Os anteriores veem-se com `git log`.
+O commit da REV-090 vem a seguir. Os anteriores veem-se com `git log`.
 
 ## Estado e resultados
 
@@ -140,7 +144,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `docs/00` e `docs/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-090.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-091.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -194,7 +198,7 @@ iach-ais-venv-4/bin/python -m ais.cli.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-090).
+1. Os ajustes que vierem da leitura do utilizador (REV-091).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 

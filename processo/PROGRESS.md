@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-089, 2026-11-30)
+## Estado atual (REV-090, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -31,7 +31,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-089.
+- **Registo de revisões:** REV-001 a REV-090.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -57,11 +57,11 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 ## Pendências abertas
 
-- **Envio para o GitHub** das REV-088 e REV-089 e da etiqueta `antes-da-entrega`, a pedido.
+- **Envio para o GitHub** das REV-088 a REV-090 e da etiqueta `antes-da-entrega`, a pedido.
 - **Relatório e notebook:** decidir se o relatório menciona `reproducao.ipynb` (pedir a cor).
 - **Não testado (REV-088):** instalação num ambiente novo, descarga pelo notebook, treino completo da baseline no notebook, Windows, macOS e outra máquina.
 
-- **Leitura do relatório pelo utilizador.** Ajustes entram numa revisão nova (REV-090 ou seguinte).
+- **Leitura do relatório pelo utilizador.** Ajustes entram numa revisão nova (REV-091 ou seguinte).
 - **Enunciado:** não está no projeto; confirmar se diz algo sobre a ordem dos anexos.
 - **Aspeto (sem decisão):** «50.2» e «0.65» com ponto na Figura 3; «antes»/«depois» na linha temporal da Figura 8; «(otimista)» sem explicação na legenda da Tabela 4; coluna direita vazia na página 10.
 - **Por decidir:** traduzir «Abstract» e «References»; versão final sem números de linha (quando pedida).
@@ -1626,3 +1626,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 **Pendentes**
 - Envio para o GitHub, a pedido; decidir se o relatório menciona o notebook.
 
+### 2026-11-30b — Instruções de uso e de teste [REV-090 | cor #7B3F00]
+
+**Feito**
+- README: funcionamento, instalação, teste pelo notebook, testes automáticos, uso em Python, problemas frequentes.
+- Guia de desenvolvimento: secções sobre o funcionamento e sobre usar e testar; PDF com 12 páginas.
+
+**Validado**
+- Exemplo do README executado (só treino); notebook pela linha de comandos com «RESULTADOS REPRODUZIDOS»; 265 testes; guia compilado e revisto em imagem.
+
+**Não testado**
+- Instalação num ambiente novo, Windows, macOS, VS Code.
+
+**Pendentes**
+- Envio para o GitHub, a pedido.
