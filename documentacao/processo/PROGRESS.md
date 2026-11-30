@@ -1835,6 +1835,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Galeria regenerada (6 páginas, eram 13); relatório (`watch_latex.sh --once`) com 25 páginas (eram 32), sem `??` nem linhas largas, revisto em imagem (seis viagens por página; a letra dentro das imagens fica pequena e sobra cerca de um quarto de página no fundo); 276 testes.
+- Enviado a pedido (22:36 WET): `origin/main` em `d6a06bd`, confirmado com `git ls-remote`.
 
 **Pendentes**
-- Leitura do utilizador; envio só a pedido.
+- Leitura do utilizador.
