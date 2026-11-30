@@ -31,6 +31,7 @@ As funções especificadas nos documentos são contratos orientadores, não obri
 - Não abrir pequenas amostras de validação/teste para verificar código.
 - Manter conjuntos reservados isolados e fora do ponto de entrada normal.
 - **Papéis dos conjuntos reservados (decisão do utilizador, REV-036):** o conjunto `test` é o de **seleção** (número de épocas, limiar, se treinar mais compensa, escolha entre variantes) e o conjunto `validation` é a **medição final**, aberta **uma só vez** com o modelo e o protocolo congelados. Os nomes dos ficheiros e do manifesto mantêm-se. Acesso ao `test` exige autorização explícita, com o âmbito das decisões declarado; acesso ao `validation` exige nova autorização para a medição final.
+- **Pipeline (decisão do utilizador, REV-094):** `src/pipeline.ipynb` pode ler `test` e `validation` nas mesmas condições da reprodução, ao abrigo de `configs/authorizations/pipeline.json`.
 - **Reprodução (decisão do utilizador, REV-088):** `reproducao.ipynb` pode voltar a ler `test` e `validation` com os modelos congelados, só para repetir os resultados do relatório, ao abrigo de `configs/authorizations/reproducao.json`; cada leitura fica registada. Não cobre escolher, ajustar nem treinar com esses conjuntos.
 - Flags de configuração, delegação e decisões do agente não concedem autorização.
 - Ajustar normalizadores, imputadores, limites estatísticos e outros objetos aprendidos apenas no treino correspondente.

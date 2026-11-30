@@ -100,27 +100,32 @@ def check_split(csv_path: Path, root: Path = ROOT) -> dict:
     return validate(assignment, counts, total)
 
 
-def check_reserved_access(split: str, root: Path = ROOT) -> None:
-    """Para o `test` e o `validation`: exige a autorização de reprodução e regista a leitura."""
+def check_reserved_access(split: str, root: Path = ROOT, auth: str = AUTH) -> None:
+    """Para o `test` e o `validation`: exige uma autorização de reprodução e regista a leitura.
+
+    `auth` é o ficheiro da autorização (relativo à raiz): o de `reproducao.ipynb` por omissão; o
+    `pipeline.ipynb` usa o seu (`configs/authorizations/pipeline.json`), com as mesmas condições.
+    """
     if split not in RESERVED:
         return
     root = Path(root)
-    auth_path = root / AUTH
+    auth_path = root / auth
     if not auth_path.is_file():
-        raise PermissionError(f"Sem autorização para ler '{split}': falta {AUTH}.")
-    auth = _json(auth_path)
-    if (auth.get("finalidade") != "reproducao" or split not in auth.get("conjuntos_autorizados", [])
-            or (split == "validation" and not auth.get("validation_autorizado"))):
-        raise PermissionError(f"A autorização em {AUTH} não cobre a leitura de '{split}'.")
+        raise PermissionError(f"Sem autorização para ler '{split}': falta {auth}.")
+    auth_data = _json(auth_path)
+    if (auth_data.get("finalidade") != "reproducao" or split not in auth_data.get("conjuntos_autorizados", [])
+            or (split == "validation" and not auth_data.get("validation_autorizado"))):
+        raise PermissionError(f"A autorização em {auth} não cobre a leitura de '{split}'.")
+    auth = auth_data
     log_access(root / "results" / "access_log.jsonl",
                {"event": "reproducao_read", "split": split, "authorization": auth["id"]})
 
 
-def prepare_split(split: str, csv_path: Path, root: Path = ROOT) -> tuple[pd.DataFrame, dict]:
+def prepare_split(split: str, csv_path: Path, root: Path = ROOT, auth: str = AUTH) -> tuple[pd.DataFrame, dict]:
     """Base limpa de um conjunto, construída em memória a partir do CSV, e o seu resumo."""
     if split not in clean.SPLITS:
         raise ValueError(f"Conjunto desconhecido: {split!r}")
-    check_reserved_access(split, root)
+    check_reserved_access(split, root, auth)
     ids = clean.load_split_ids(Path(root) / MANIFEST, split)
     raw = clean.load_raw(Path(csv_path), ids)
     df = clean.build(raw, split)
@@ -218,10 +223,10 @@ def error_blocks(pred: pd.DataFrame) -> dict:
 
 
 # ----------------------------------------------------------------------------- 4. treino (opcional)
-def retrain(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None) -> dict:
-    """Treina de novo um modelo até à época congelada e compara os pesos com os do repositório.
+def train_like_frozen(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None):
+    """Treina de novo um modelo, com a configuração e a seed do congelado, até à época congelada.
 
-    Só usa o treino.
+    Só usa o treino. Devolve (modelo, scaler, configuração, épocas).
     """
     frozen = models[name]
     epochs = frozen["epoca"]
@@ -245,7 +250,16 @@ def retrain(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None)
         for epoch in range(1, epochs + 1):
             r = train_window_epoch(model, ws, optimizer, cfg["batch_size"], cfg["seed"] + epoch, DEVICE)
             log(f"{name} época {epoch}: perda {r['mean_loss_per_occurrence']:.4f}")
-    new, old = model.state_dict(), frozen["modelo"].state_dict()
+    return model, scaler, cfg, epochs
+
+
+def retrain(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None) -> dict:
+    """Treina de novo um modelo até à época congelada e compara os pesos com os do repositório.
+
+    Só usa o treino.
+    """
+    model, _, _, epochs = train_like_frozen(name, models, train_df, log)
+    new, old = model.state_dict(), models[name]["modelo"].state_dict()
     diff = max(float((new[k] - old[k]).abs().max()) for k in old)
     return {"modelo": name, "epocas": epochs, "pesos_identicos": all(torch.equal(new[k], old[k]) for k in old),
             "maior_diferenca": diff}

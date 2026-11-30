@@ -1,15 +1,16 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 16:01 WET (UTC+00:00)** (REV-093: o `.tex` volta a `relatorio_pt.tex` e o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf`, com `-jobname`; REV-092: nome do PDF; REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 16:30 WET (UTC+00:00)** (REV-094: notebook `src/pipeline.ipynb`, o projeto passo a passo; REV-093: o `.tex` volta a `relatorio_pt.tex` e o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf`, com `-jobname`; REV-092: nome do PDF; REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
+- **`src/pipeline.ipynb`** (REV-094) mostra o projeto a correr, passo a passo (funções em `src/ais/reproducao/pipeline.py`; autorização `configs/authorizations/pipeline.json`; `TREINAR = False` por omissão; viagem do gráfico em `VIAGEM`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
 - O `README.md` e o guia (13 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. A REV-092 foi enviada; a REV-093 só a pedido. Para confirmar: `git status -sb`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 e REV-093 foram enviadas; a REV-094 só a pedido. Para confirmar: `git status -sb`.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/handoff.md e diz-me o ponto de situação.»
@@ -40,6 +41,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 | Depois da REV-091: exemplo do README; guia (`pdflatex`) | correu; 13 páginas sem avisos, revisto em imagem | 15:29 a 15:30 |
 | REV-092: relatório (`watch_latex.sh --once`), galeria, guia e `pytest` | 10 páginas sem `??`, texto igual ao anterior; 13 páginas sem avisos; 265 passaram | 15:57 a 15:59 |
 | REV-093: relatório com `-jobname`, galeria, guia e `pytest` | `build/` só com `relatorio_IAHC_DINIS_ROSA.pdf`, 10 páginas sem `??`, texto igual; 13 páginas sem avisos; 265 passaram | 16:00 a 16:01 |
+| REV-094: `src/pipeline.ipynb` (`nbconvert --inplace`), `TREINAR = True` no J50, `reproducao.ipynb` numa cópia, `pytest`, guia | correram; números do relatório; 272 passaram; 13 páginas sem avisos | 16:10 a 16:30 |
 
 Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
@@ -140,6 +142,7 @@ iach-ais-venv-4/bin/jupyter nbconvert --to notebook --execute --inplace reproduc
 ```
 
 - A leitura do `test` e do `validation` pelo notebook está coberta por `configs/authorizations/reproducao.json`; não serve para mais nada.
+- `src/pipeline.ipynb` chama `src/ais/reproducao/pipeline.py` e lê o `test` e o `validation` com `configs/authorizations/pipeline.json` (mesmas condições). Executar de novo depois de mudar o código: `iach-ais-venv-4/bin/jupyter nbconvert --to notebook --execute --inplace src/pipeline.ipynb`.
 
 ## Proposta anterior
 
@@ -155,7 +158,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `docs/00` e `docs/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-094.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-095.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -173,7 +176,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 |---|---|
 | Regras | `AGENTS.md`, `CLAUDE.md`, `README.md` |
 | Registos | `processo/PROGRESS.md`, `processo/REVISION_LOG.md`, `processo/handoff.md` |
-| Entrega | `reproducao.ipynb`, `modelos/`, `latex/relatorio_IAHC_DINIS_ROSA.pdf`, `viagens/` |
+| Entrega | `src/pipeline.ipynb`, `reproducao.ipynb`, `modelos/`, `latex/relatorio_IAHC_DINIS_ROSA.pdf`, `viagens/` |
 | Relatório | `latex/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` |
 | Documentação | `docs/00`, `docs/01`; arquivo na etiqueta `docs-historico-v1` (`docs/00` §11) |
 | Código | `src/ais/`, uma pasta por parte do trabalho, cada uma com `README.md`; resumo e nomes antigos em `src/ais/README.md` |
@@ -209,7 +212,7 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-094).
+1. Os ajustes que vierem da leitura do utilizador (REV-095).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 

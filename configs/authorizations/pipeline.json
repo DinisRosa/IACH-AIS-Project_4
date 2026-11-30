@@ -1,0 +1,16 @@
+{
+  "id": "pipeline_2026-11-30",
+  "concedida_por": "utilizador (resposta a uma pergunta no chat, 2026-11-30)",
+  "conjuntos_autorizados": [
+    "test",
+    "validation"
+  ],
+  "finalidade": "reproducao",
+  "validation_autorizado": true,
+  "decisoes_cobertas": [
+    "nenhuma: o notebook src/pipeline.ipynb aplica os modelos já congelados (ou treinados de novo só com o treino, com a mesma receita) para mostrar cada passo; a escolha do modelo aplica a regra já declarada no protocolo; nada se escolhe nem se ajusta"
+  ],
+  "pergunta": "Os passos 9, 10 e 12 lêem o teste e a validação: comparam os três modelos, medem a baseline e desenham viagens desses conjuntos. Autorizas que o pipeline.ipynb os leia nas mesmas condições do reproducao.json (só aplica os modelos congelados; nada se escolhe nem se ajusta; cada leitura fica registada)?",
+  "citacao_literal": "Sim, mesmas condições",
+  "nota": "Cobre a verificação pelo agente e as execuções de quem corre src/pipeline.ipynb. Cada leitura fica em results/access_log.jsonl (evento reproducao_read, com este id). Não cobre treinar, escolher ou ajustar com estes conjuntos."
+}

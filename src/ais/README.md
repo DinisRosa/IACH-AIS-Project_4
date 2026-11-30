@@ -13,7 +13,7 @@ O pacote `ais` está dividido numa pasta por parte do trabalho, pela ordem em qu
 | 7 | [`medicao_final/`](medicao_final/) | A medição única no `validation` e os seus números e figuras |
 | 8 | [`pos_processamento/`](pos_processamento/) | O filtro temporal sobre as probabilidades, a escolha da janela e os seus resultados |
 | 9 | [`galeria_viagens/`](galeria_viagens/) | As imagens viagem a viagem (`viagens/`) e o PDF da galeria |
-| 10 | [`reproducao/`](reproducao/) | As funções do notebook `reproducao.ipynb` e a exportação dos modelos congelados |
+| 10 | [`reproducao/`](reproducao/) | As funções dos notebooks `src/pipeline.ipynb` (o projeto passo a passo) e `reproducao.ipynb` (conferência), e a exportação dos modelos congelados |
 
 ## Como correr um programa
 

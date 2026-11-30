@@ -112,7 +112,8 @@ projeto/
 |   |-- medicao_final/         medição única no validation
 |   |-- pos_processamento/     filtro temporal
 |   |-- galeria_viagens/       imagens por viagem
-|   `-- reproducao/            funções do notebook
+|   `-- reproducao/            funções dos notebooks
+|-- src/pipeline.ipynb         o projeto a correr, passo a passo
 |-- configs/                   configurações, protocolos e autorizações
 |-- tests/                     testes com dados sintéticos
 |-- results/                   (local) saídas das execuções
@@ -222,7 +223,23 @@ iach-ais-venv-4/bin/python -m pip install -r requirements.txt
 No Windows, criar o ambiente com \f{py -m venv iach-ais-venv-4} e trocar
 \f{iach-ais-venv-4/bin/} por \f{iach-ais-venv-4\textbackslash Scripts\textbackslash}.
 
-\subsection{Testar: o notebook}
+\subsection{Ver o projeto a correr: o pipeline}
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/jupyter lab src/pipeline.ipynb
+\end{lstlisting}
+
+O notebook \f{src/pipeline.ipynb} percorre o projeto pela ordem em que foi feito, chamando as
+funções de cada pasta de \f{src/ais/}: obtém o CSV e mostra os dados, refaz a divisão, limpa os
+dados e recalcula as variáveis (com um exemplo), descreve a entrada e a rede, treina a
+\emph{baseline}, o J0 e o J50, compara os três no \f{test} e escolhe o melhor pela regra do
+protocolo, mede-o no \f{validation}, cria a janela gaussiana e aplica o filtro, e desenha uma viagem
+à escolha (variável \f{VIAGEM}) com a classe real e a de cada modelo. Por omissão
+(\f{TREINAR = False}) os passos de treino mostram a função e o programa de treino e usam os modelos
+de \f{modelos/}; com \f{TREINAR = True} treinam de verdade, só com o treino. O \f{test} e o
+\f{validation} leem-se com \f{configs/authorizations/pipeline.json}.
+
+\subsection{Conferir os resultados: o notebook de reprodução}
 
 \begin{lstlisting}
 iach-ais-venv-4/bin/jupyter lab reproducao.ipynb
@@ -291,7 +308,8 @@ configuração do projeto Python. Os três ficheiros de continuidade estão em \
 \item[README.md] Página de entrada no GitHub: o que é o projeto, o que está na entrega, como
   reproduzir os resultados, a estrutura, a lista de programas e como compilar o relatório.
 \item[reproducao.ipynb] Notebook que repete os resultados a partir do CSV público e dos modelos
-  congelados e os compara, valor a valor, com os das execuções originais. Vem executado.
+  congelados e os compara, valor a valor, com os das execuções originais. Vem executado. O projeto
+  passo a passo, sem a conferência, está em \f{src/pipeline.ipynb}.
 \item[.gitignore] Define o que não se versiona: dados (\f{data/}, \f{*.csv}, \f{*.parquet}), com
   exceção do manifesto da divisão; ambientes; checkpoints (com exceção de \f{modelos/}) e
   \f{results/}; auxiliares do LaTeX; bibliografia.
@@ -477,6 +495,10 @@ J0 e J50 usam o mesmo código; só muda a configuração (\f{configs/windows\_j0
 
 \subsection{Reprodução (\f{reproducao/})}
 \begin{description}
+\item[pipeline.py] As funções de \f{src/pipeline.ipynb}: resumo dos dados e da divisão, exemplo da
+  limpeza, descrição da rede e das janelas, treino (ou uso dos modelos já treinados), comparação dos
+  três modelos, medição final, janela gaussiana e gráfico de uma viagem. A leitura do \f{test} e do
+  \f{validation} exige \f{configs/authorizations/pipeline.json} e fica registada.
 \item[reproduce.py] As funções chamadas pelo notebook: obtenção e confirmação do CSV, preparação
   dos três conjuntos, previsão com os modelos congelados, filtro, blocos de erro, repetição opcional
   do treino e comparação com os valores de referência. Usa as mesmas funções das execuções
@@ -515,17 +537,17 @@ os critérios de escolha da \emph{baseline}, das janelas e do modelo a medir no 
 filtro (13 e 301 pontos). Declarar o protocolo antes de abrir os dados impede que a escolha se
 ajuste aos resultados.
 
-\paragraph{Autorizações (\f{authorizations/}).} Treze ficheiros JSON, um por autorização concedida
+\paragraph{Autorizações (\f{authorizations/}).} Catorze ficheiros JSON, um por autorização concedida
 pelo utilizador para aceder ao \f{test} ou ao \f{validation}. Cada um indica quem autorizou e
 quando, a citação literal do pedido, o conjunto, a finalidade (seleção, medição final, diagnóstico,
 figuras do relatório ou galeria), as decisões que cobre, a fonte de dados e o número máximo de
-rondas; a décima terceira, \f{reproducao.json}, cobre o notebook. O código de \f{reserved.py} recusa qualquer acesso sem uma autorização compatível.
+rondas; \f{reproducao.json} e \f{pipeline.json} cobrem os dois notebooks. O código de \f{reserved.py} recusa qualquer acesso sem uma autorização compatível.
 
 %% =====================================================================
 \section{Testes (\f{tests/})}\label{sec:testes}
 
 Os testes usam dados sintéticos, inventados dentro de cada teste; só um lê três viagens reais do
-treino. Correm com \f{iach-ais-venv-4/bin/python -m pytest tests/} (265 casos a 30 de novembro).
+treino. Correm com \f{iach-ais-venv-4/bin/python -m pytest tests/} (272 casos a 30 de novembro).
 Organizam-se por área.
 
 \begin{itemize}
@@ -548,7 +570,7 @@ Organizam-se por área.
 \item \texttt{test\_postprocessing.py, test\_postproc\_validation.py,
   test\_postproc\_first\_version\_macros.py, test\_window\_analysis\_macros.py}: filtro gaussiano, a
   sua aplicação ao \f{validation} e as macros correspondentes.
-\item \texttt{test\_reproduce.py}: funções do notebook de reprodução.
+\item \texttt{test\_reproduce.py, test\_pipeline.py}: funções dos dois notebooks.
 \item \texttt{test\_final\_results\_format.py, test\_trip\_gallery.py, test\_trip\_gallery\_pdf.py}: formatação dos números para o LaTeX e geração da galeria.
 \end{itemize}
 

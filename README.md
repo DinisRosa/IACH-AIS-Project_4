@@ -7,7 +7,8 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 | O quê | Onde |
 |---|---|
 | **Relatório** | [`latex/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio_pt.tex`) |
-| **Reproduzir os resultados** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
+| **Ver o projeto a correr, passo a passo** | [`src/pipeline.ipynb`](src/pipeline.ipynb) (já vem executado, com as saídas) |
+| **Conferir os resultados do relatório** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
 | Código e testes | [`src/ais/`](src/ais/), [`tests/`](tests/) |
 | Modelos treinados (congelados) | [`modelos/`](modelos/) |
@@ -59,7 +60,31 @@ iach-ais-venv-4\Scripts\python.exe -m pip install -r requirements.txt
 
 Nos comandos seguintes, escritos para Linux e macOS, em Windows trocar `iach-ais-venv-4/bin/` por `iach-ais-venv-4\Scripts\`.
 
-## Testar o projeto: correr o notebook
+## Ver o projeto a correr: o pipeline
+
+O notebook [`src/pipeline.ipynb`](src/pipeline.ipynb) percorre o projeto pela ordem em que foi feito, chamando as funções de cada pasta de `src/ais/`. A partir da pasta do projeto:
+
+```bash
+iach-ais-venv-4/bin/jupyter lab src/pipeline.ipynb
+```
+
+No menu, **Run → Run All Cells**. Demora menos de um minuto (mais a descarga do CSV na primeira vez).
+
+| Passo | O que faz |
+|---|---|
+| 1 e 2 | Obtém o CSV (Zenodo), mostra os dados e divide as viagens em treino, teste e validação |
+| 3 | Limpa os dados e recalcula tempo, distância, velocidade, rumo e variação de rumo |
+| 4 | Prepara a entrada da CNN e mostra a rede |
+| 5 a 7 | Treina a baseline, o J0 e o J50 (ver abaixo) |
+| 8 e 9 | Compara os três no teste, escolhe o melhor e mede-o na validação |
+| 10 | Cria a janela gaussiana e aplica o pós-processamento |
+| 11 | Desenha uma viagem à escolha: real, baseline, J0, J50 e baseline + filtro |
+
+- **Treino:** por omissão (`TREINAR = False`), os passos 5 a 7 mostram a função e o programa de treino, dizem que o treino não corre ali e usam os modelos já treinados de `modelos/`. Com `TREINAR = True` treinam de verdade, só com o treino (J0 e J50 cerca de um minuto cada; a baseline 10 a 25 minutos).
+- **Viagem do gráfico:** mudar o ID em `VIAGEM` (a célula anterior lista os IDs de cada conjunto) e correr de novo essa célula.
+- O teste e a validação são lidos com a autorização `configs/authorizations/pipeline.json`; cada leitura fica registada.
+
+## Conferir os resultados: o notebook de reprodução
 
 É a forma de confirmar que os resultados são os do relatório. A partir da pasta do projeto:
 
@@ -114,7 +139,7 @@ Verificam o código (não a qualidade do modelo), quase todos com dados inventad
 iach-ais-venv-4/bin/python -m pytest tests/
 ```
 
-Esperado: `265 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr o notebook), um teste é saltado.
+Esperado: `272 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
 
 ## Usar os modelos em Python
 
@@ -153,7 +178,7 @@ iach-ais-venv-4/bin/python exemplo.py
 | Erro de MD5 | O ficheiro em `data/` não é o do Zenodo ou ficou incompleto: apagá-lo e correr de novo |
 | `Abrir o notebook a partir da pasta do projeto` | Iniciar o Jupyter na pasta que contém `src/` e `modelos/` |
 | `ModuleNotFoundError` no notebook | O kernel não é o do ambiente `iach-ais-venv-4` |
-| `PermissionError` ao ler `test` ou `validation` | Falta `configs/authorizations/reproducao.json` (vem no repositório) |
+| `PermissionError` ao ler `test` ou `validation` | Falta `configs/authorizations/reproducao.json` ou `pipeline.json` (vêm no repositório) |
 
 ## Resultados em resumo
 
@@ -178,6 +203,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | Pasta ou ficheiro | O que é |
 |---|---|
 | `reproducao.ipynb` | Repete e confere os resultados |
+| `src/pipeline.ipynb` | O projeto a correr, passo a passo |
 | `src/ais/` | Pacote `ais`, uma pasta por parte do trabalho (ver [Código](#código-srcais)) |
 | `tests/` | Testes com dados sintéticos (um lê 3 viagens de treino) |
 | `modelos/` | Os três modelos congelados e os valores de referência |
@@ -215,7 +241,7 @@ O código está dividido numa pasta por parte do trabalho. Cada pasta tem um `RE
 | [`medicao_final/`](src/ais/medicao_final/) | A medição única no `validation` |
 | [`pos_processamento/`](src/ais/pos_processamento/) | O filtro temporal e a escolha da sua janela |
 | [`galeria_viagens/`](src/ais/galeria_viagens/) | As imagens viagem a viagem e o PDF da galeria |
-| [`reproducao/`](src/ais/reproducao/) | As funções do notebook e a exportação dos modelos congelados |
+| [`reproducao/`](src/ais/reproducao/) | As funções dos dois notebooks e a exportação dos modelos congelados |
 
 Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>`, por exemplo `python -m ais.limpeza_dados.build_clean_dataset --split train`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
 
