@@ -6,7 +6,7 @@
 
 Segmentar viagens AIS de pesca em **pesca** e **navegação**, com uma previsão por ponto, usando uma CNN 1D totalmente convolucional. A entidade operacional é a viagem (`id` completo, por exemplo `211477000-2`).
 
-Documento ativo: o relatório `documentacao/latex/relatorio/relatorio_pt.tex`. [REV-083 | cor #4B6F44] Complementa-o a galeria `viagens/` (uma imagem por viagem de teste e de validação, também em PDF), ligada no Anexo B; os anexos estão depois das referências por escolha do utilizador (REV-082). Dados do Zenodo (Song Wu, DOI 10.5281/zenodo.7283281, CC BY 4.0).
+Documento ativo: o relatório `documentacao/latex/relatorio/relatorio_pt.tex`. [REV-083 | cor #4B6F44] Complementa-o a galeria `viagens/` (uma imagem por viagem de teste e de validação, também em PDF), completa no último anexo (REV-102; antes, só ligada no Anexo B); os anexos estão depois das referências por escolha do utilizador (REV-082). [REV-102 | cor #1A237E] Anexos: A, pormenores do janelamento; B, comparação dos fluxos com agentes; C, a galeria completa, no fim. Dados do Zenodo (Song Wu, DOI 10.5281/zenodo.7283281, CC BY 4.0).
 
 Detetar comportamento compatível com pesca não demonstra ilegalidade: o modelo não verifica licenças, quotas, zonas autorizadas ou infrações. A decisão de fiscalização continua humana.
 

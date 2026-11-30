@@ -1,13 +1,13 @@
 # Investigação de agentes: comparação dos fluxos de trabalho
 
-[REV-084 | cor #1F4E79] [REV-085 | cor #3C3C3C: texto do documento a preto] [REV-086 | cor #8C6D1F: estilo académico] [REV-101 | cor #B71C1C: modelo IJCAI e Anexo D do relatório]
+[REV-084 | cor #1F4E79] [REV-085 | cor #3C3C3C: texto do documento a preto] [REV-086 | cor #8C6D1F: estilo académico] [REV-101 | cor #B71C1C: modelo IJCAI e anexo do relatório] [REV-102 | cor #1A237E: Anexo B, sem o guia]
 
 Estudo de como o projeto AIS foi feito com agentes de IA ao longo de quatro tentativas
 (quatro repositórios GitHub), para recomeçar bem no próximo projeto.
 
 **Documento:** [`comparacao_workflows.pdf`](comparacao_workflows.pdf) (10 páginas, no modelo IJCAI do
 relatório). O texto está em `investigacao_corpo.tex`, lido por `comparacao_workflows.tex` (o PDF separado) e
-pelo Anexo D do relatório: corrigir só aí. Gerado com IA (Claude Code), como declarado no próprio documento.
+pelo Anexo B do relatório: corrigir só aí. Gerado com IA (Claude Code), como declarado no próprio documento.
 
 | Pasta / ficheiro | O que é |
 |---|---|

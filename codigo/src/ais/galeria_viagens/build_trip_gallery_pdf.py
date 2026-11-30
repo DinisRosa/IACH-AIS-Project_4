@@ -5,7 +5,7 @@ previsões, resultados nem dados: só a página e as imagens já versionadas. Co
 página; uma construção que não reconheça pára a conversão, para nada se perder em silêncio.
 
 Desde a REV-101 o PDF segue o modelo IJCAI--ECAI 26, como o relatório, e o texto fica num ficheiro à parte,
-lido tanto pelo PDF da galeria como pelo Anexo B do relatório. As viagens ocupam a largura da página (uma
+lido tanto pelo PDF da galeria como pelo Anexo C do relatório. As viagens ocupam a largura da página (uma
 coluna), porque numa coluna as imagens ficariam ilegíveis. Escreve:
   - viagens/galeria_corpo.tex (o texto; quem o lê define `\\galdir`, o caminho de `viagens/`)
   - viagens/galeria_viagens.tex e viagens/galeria_viagens.pdf (o PDF separado)
@@ -32,7 +32,7 @@ BACK = "[Voltar ao topo]"
 GENERATED = "% Gerado por ais.galeria_viagens.build_trip_gallery_pdf a partir de viagens/README.md. NÃO EDITAR À MÃO."
 PREAMBLE = GENERATED + r"""
 % PDF separado da galeria, no modelo IJCAI--ECAI 26 (REV-101); o texto está em galeria_corpo.tex, que também é o
-% Anexo B do relatório. Compilar a partir de viagens/.
+% Anexo C do relatório. Compilar a partir de viagens/.
 \documentclass{article}
 \pdfpagewidth=8.5in
 \pdfpageheight=11in
@@ -96,7 +96,7 @@ def table(rows: list[str]) -> list[str]:
 
 
 def to_body(page: str) -> tuple[str, str]:
-    """O título e o texto da galeria (sem preâmbulo), para o PDF separado e para o Anexo B do relatório."""
+    """O título e o texto da galeria (sem preâmbulo), para o PDF separado e para o Anexo C do relatório."""
     lines, out, title, i, in_trip = page.split("\n"), [], None, 0, False
     while i < len(lines):
         line = lines[i]
@@ -145,7 +145,7 @@ def to_body(page: str) -> tuple[str, str]:
         i += 1
     if title is None or in_trip:
         raise ValueError("A página não tem título ou tem uma viagem por fechar.")
-    body = re.sub(r"\n{3,}", "\n\n", "\n".join([GENERATED, "% Texto da galeria, lido por galeria_viagens.tex e pelo Anexo B "
+    body = re.sub(r"\n{3,}", "\n\n", "\n".join([GENERATED, "% Texto da galeria, lido por galeria_viagens.tex e pelo Anexo C "
                                                "do relatório; \\galdir é o caminho de viagens/.", *out, ""]))
     return title, body
 
