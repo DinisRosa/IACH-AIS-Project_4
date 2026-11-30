@@ -1742,4 +1742,4 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Etiqueta local `antes-reorganizacao-pastas`; 272 testes; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` numa cópia («RESULTADOS REPRODUZIDOS», 15 551 e 13); `codigo/src/pipeline.ipynb` numa cópia (sem erros, raiz encontrada); relatório (10 páginas, sem `??`, texto igual ao PDF de entrega); guia (14 páginas, sem avisos, revisto em imagem); investigação (17 páginas, texto igual; PDF versionado mantido); galeria (12 páginas, texto igual salvo a ligação); `.gitignore` (PDF da bibliografia, `build/` e vigilante ignorados; manifesto e modelos seguidos).
 
 **Pendentes**
-- Envio para o GitHub, só a pedido.
+- Nenhum; enviado a pedido (18:05 WET, `origin/main` em `dd2240e`).
