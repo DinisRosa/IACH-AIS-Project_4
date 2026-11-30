@@ -51,7 +51,7 @@ PREAMBLE = GENERATED + r"""
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{6pt}
 """
-AUTHOR = "\n".join([r"    Dinis Soveral Botelho Rosa", r"    \affiliations", r"    University of Coimbra / Department of Informatics Engineering",
+AUTHOR = "\n".join([r"    Dinis Soveral Botelho Rosa", r"    \affiliations", r"    Universidade de Coimbra, Departamento de Engenharia Informática",
                     r"    \emails", r"    uc2024278343@student.uc.pt"])
 
 

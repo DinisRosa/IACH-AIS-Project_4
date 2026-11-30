@@ -37,6 +37,10 @@
 
 % Revisões (AGENTS.md §8): mesma cor do REVISION_LOG.md.
 \newcommand{\revtext}[2]{{\color{#1}#2}}
+% REV-104 (Azul-vivo #0057D9): «Resumo» em vez de «Abstract» e afiliação em português, como no relatório.
+\definecolor{rev104}{HTML}{0057D9}
+\renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\renewcommand{\refname}{\revtext{rev104}{Referências}}
 
 % Caminho desta pasta (vazio: compila-se aqui) e início dos anexos do estudo.
 \newcommand{\invdir}{}
@@ -55,7 +59,7 @@
 \author{
     Dinis Soveral Botelho Rosa
     \affiliations
-    University of Coimbra / Department of Informatics Engineering
+    \revtext{rev104}{Universidade de Coimbra, Departamento de Engenharia Informática}
     \emails
     uc2024278343@student.uc.pt
 }

@@ -54,6 +54,11 @@
 
 % Para marcar revisões: \revtext{revNNN}{texto}, com a cor do REVISION_LOG.md. Em REV-072, a pedido, todo o texto está a preto.
 \newcommand{\revtext}[2]{{\color{#1}#2}}
+% REV-104 (Azul-vivo #0057D9): títulos em português, afiliação, repositório, declaração de uso de agentes de IA.
+\definecolor{rev104}{HTML}{0057D9}
+% REV-104: «Resumo» e «Referências» em vez de «Abstract» e «References» (o resto como no ijcai26.sty).
+\renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\renewcommand{\refname}{\revtext{rev104}{Referências}}
 % Número com vírgula decimal em modo matemático (sinal de menos correto).
 \newcommand{\ptnum}[1]{{\mathcode`\,="013B\relax$#1$}}
 
@@ -82,7 +87,7 @@
 \author{
     Dinis Soveral Botelho Rosa
     \affiliations
-    University of Coimbra / Department of Informatics Engineering
+    \revtext{rev104}{Universidade de Coimbra, Departamento de Engenharia Informática}
     \emails
     uc2024278343@student.uc.pt
 }
@@ -141,7 +146,7 @@ Este trabalho não se compara numericamente com estes métodos: estuda, com uma 
 \label{sec:dados}
 \subsection{Conjunto de dados}
 
-Usa-se o conjunto público \emph{Detailed Labelled Fishing Trajectories from AIS} (Kaggle)~\cite{kaggleAIS}: \resDadosViagens{} trajetórias anotadas de navios de pesca, com \resDadosLinhas{} pontos e 13 colunas (12 atributos e o rótulo), entre as quais o identificador do navio e da viagem, o instante, a longitude e a latitude, as coordenadas projetadas, o rumo e a distância à costa. Wu et al.~\shortcite{wu2022} descrevem a origem destes dados: mensagens AIS de navios de pesca, da autoridade marítima dinamarquesa, entre 14 e 20 de novembro de 2021, das quais removeram posições duplicadas e fizeram a média das coordenadas com o mesmo instante, anotadas manualmente. O artigo refere 128 trajetórias e 1\,080\,220 pontos, com um intervalo médio de 10,63~s; o ficheiro público usado aqui tem menos trajetórias e menos pontos, diferença para a qual não se encontrou explicação (o nome do ficheiro e a página do repositório também indicam 128).
+Usa-se o conjunto público \revtext{rev104}{de Song Wu, publicado no Zenodo~\cite{kaggleAIS} e espelhado no Kaggle como \emph{Detailed Labelled Fishing Trajectories from AIS}}: \resDadosViagens{} trajetórias anotadas de navios de pesca, com \resDadosLinhas{} pontos e 13 colunas (12 atributos e o rótulo), entre as quais o identificador do navio e da viagem, o instante, a longitude e a latitude, as coordenadas projetadas, o rumo e a distância à costa. Wu et al.~\shortcite{wu2022} descrevem a origem destes dados: mensagens AIS de navios de pesca, da autoridade marítima dinamarquesa, entre 14 e 20 de novembro de 2021, das quais removeram posições duplicadas e fizeram a média das coordenadas com o mesmo instante, anotadas manualmente. O artigo refere 128 trajetórias e 1\,080\,220 pontos, com um intervalo médio de 10,63~s; o ficheiro público usado aqui tem menos trajetórias e menos pontos, diferença para a qual não se encontrou explicação (o nome do ficheiro e a página do repositório também indicam 128).
 
 As cinco classes são agregadas num problema binário: pesca (\texttt{02-fishing} e \texttt{04-fishing}) e navegação (\texttt{01-sailing}, \texttt{03-sailing} e \texttt{05-sailing}). A pesca representa \resDadosPercPesca{} dos pontos de treino, \resTestePercPesca{} dos de teste e \resVaPercPesca{} dos de validação. Mantém-se o desequilíbrio natural e as viagens completas.
 
@@ -247,7 +252,7 @@ O pós-processamento não volta a treinar a rede. Uma janela de $M=\resPpJanela$
 \begin{equation}
 \tilde{p}_i=\frac{\sum_{k=-h}^{h} w_k\,p_{i+k}}{\sum_{k=-h}^{h} w_k},\qquad w_k=\exp\!\left(-\frac{k^2}{2\sigma^2}\right),
 \end{equation}
-com $h=(M-1)/2$ e $\sigma=M/6\approx\resPpSigma$ pontos. Os pesos gaussianos fazem os vizinhos próximos contar mais do que os afastados (Figura~\ref{fig:janela}, à esquerda). As somas usam só os pontos que existem na viagem, sem pontos inventados e sem atravessar viagens. Depois aplica-se o limiar já fixado do modelo. Filtram-se as probabilidades e não as classes, para que um vizinho previsto com pouca confiança pese menos do que um previsto com muita. Este filtro difere da reconstrução das janelas: esta junta previsões do mesmo ponto, e o filtro junta previsões de pontos vizinhos.
+com $h=(M-1)/2$ e \revtext{rev104}{\ptnum{\sigma=M/6\approx\resPpSigma}} pontos. Os pesos gaussianos fazem os vizinhos próximos contar mais do que os afastados (Figura~\ref{fig:janela}, à esquerda). As somas usam só os pontos que existem na viagem, sem pontos inventados e sem atravessar viagens. Depois aplica-se o limiar já fixado do modelo. Filtram-se as probabilidades e não as classes, para que um vizinho previsto com pouca confiança pese menos do que um previsto com muita. Este filtro difere da reconstrução das janelas: esta junta previsões do mesmo ponto, e o filtro junta previsões de pontos vizinhos.
 
 \begin{figure*}[t]
 \centering
@@ -315,6 +320,10 @@ Como o limiar do modelo (\resSelLimiar{}) não está a meio da escala, o filtro 
 \subsection{Reprodutibilidade e verificação}
 
 O código foi verificado com testes automáticos sobre dados sintéticos (e, para a leitura das sequências, sobre três viagens de treino): alinhamento entre previsão e ponto, separação das viagens, valores em falta, ausência de vazamento para a normalização, recusa dos conjuntos reservados no desenvolvimento, campo recetivo, perda e gradientes, cobertura e reconstrução das janelas, métricas e filtro. Estes testes verificam o código e não a qualidade do modelo. Registam-se a semente, as versões (PyTorch \resTrTorch{}), o normalizador e os \emph{hashes} dos ficheiros, sem garantia de resultados idênticos entre máquinas. Os números deste relatório provêm de ficheiros de resultados gerados por código.
+
+\revtext{rev104}{O código, os testes, os modelos congelados e a documentação estão no repositório público do projeto:}\par
+{\centering\revtext{rev104}{\small\url{https://github.com/DinisRosa/IACH-AIS-Project_4}}\par}
+\noindent\revtext{rev104}{O \texttt{README.md} explica como instalar e correr tudo. O notebook \texttt{reproducao.ipynb} volta a calcular os resultados deste relatório com os modelos congelados e compara-os com os originais, e o notebook \texttt{pipeline.ipynb}, em \texttt{codigo/src/}, percorre o projeto passo a passo. O guia de desenvolvimento descreve cada pasta e ficheiro. A comparação dos fluxos de trabalho com agentes (Anexo~B) e a galeria de viagens (Anexo~C) também existem no repositório como PDF separados.}
 
 \section{Resultados e discussão}
 \label{sec:resultados}
@@ -498,6 +507,12 @@ Este trabalho comparou uma CNN 1D aplicada à viagem completa com a mesma rede a
 \textbf{Critérios de sucesso.} O critério (i) cumpre-se com ressalvas: o efeito das janelas foi medido só no teste e o do filtro numa medição não independente. O (ii) cumpre-se em parte: a segmentação fica muito menos fragmentada, mas a fragmentação continua acima de 1 (\resPpDSegPescaFrag{} na pesca e \resPpDSegNavFrag{} na navegação), há erros longos, e a estabilidade perante pequenas alterações não foi medida. O (iii) não se cumpre.
 
 \textbf{Trabalho futuro.} Concluir o apoio à decisão previsto (Secção~\ref{sec:limitacoes}); dar mais contexto à CNN; estudar o limiar em conjunto com o filtro; testar mais dimensões da janela do filtro, maiores e menores, e outros tipos de janela, para perceber como mudam os resultados; confirmar o filtro em dados novos; repetir com várias sementes e uma divisão por navio; e responder à RQ3 com um desenho fatorial.
+
+% REV-104: declaração de uso de agentes de IA, sem número, como as secções de agradecimentos do modelo IJCAI.
+\section*{\revtext{rev104}{Declaração de uso de agentes de IA}}
+\revtext{rev104}{Este trabalho foi feito com a ajuda de agentes de programação de IA. Na versão final, o código, os testes, a documentação e a redação deste relatório foram desenvolvidos com o Claude Code (Anthropic), com os modelos Claude Haiku, Sonnet e Opus em sessões diferentes. Uma segunda implementação do filtro temporal, que confirmou os seus números, foi feita com a Abacus.AI, só a partir do código e de descrições, sem acesso aos dados. Nas tentativas anteriores do projeto usaram-se também o opencode, o GitHub Copilot, o Cline e o Antigravity (Gemini).}
+
+\revtext{rev104}{O autor definiu o problema, as perguntas de investigação e os critérios de sucesso, e tomou as decisões metodológicas: a divisão dos dados, o papel de cada conjunto reservado, cada autorização de acesso a esses conjuntos e as restantes escolhas registadas como decisões do utilizador. Os agentes trabalharam sob regras escritas no repositório (\texttt{AGENTS.md}): desenvolvimento só com o treino ou com dados sintéticos, nenhum número no relatório sem código versionado que o produza e nenhuma publicação sem pedido do autor. O autor reviu os resultados e o texto. O Anexo~B compara os fluxos de trabalho com agentes nas quatro tentativas do projeto.}
 
 % As figuras pendentes ficam antes das referências (REV-071); os anexos vêm depois delas (REV-082, escolha do autor).
 \FloatBarrier

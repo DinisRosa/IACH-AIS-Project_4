@@ -27,6 +27,10 @@
 % Revisões (AGENTS.md §8): o registo usa esta cor; o texto fica a preto por pedido do utilizador.
 \definecolor{rev087}{HTML}{1B5E20}
 \newcommand{\revtext}[2]{{\color{#1}#2}}
+% REV-104 (Azul-vivo #0057D9): «Resumo» em vez de «Abstract» e afiliação em português, como no relatório.
+\definecolor{rev104}{HTML}{0057D9}
+\renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
+\renewcommand{\refname}{\revtext{rev104}{Referências}}
 
 % Números do modelo, gerados por código (build_final_results).
 \input{../relatorio/generated/resultados}
@@ -44,7 +48,7 @@
 \author{
     Dinis Soveral Botelho Rosa
     \affiliations
-    University of Coimbra / Department of Informatics Engineering
+    \revtext{rev104}{Universidade de Coimbra, Departamento de Engenharia Informática}
     \emails
     uc2024278343@student.uc.pt
 }
@@ -675,8 +679,8 @@ versão anterior, com o relatório solto em \f{latex/} e os outros dois em \f{pr
 etiqueta git \f{antes-reorganizacao-latex}. A subpasta do relatório contém:
 
 \begin{description}
-\item[relatorio\_pt.tex] O relatório do trabalho, no modelo IJCAI--ECAI 26: 9 páginas até às
-  referências e 25 com os anexos (A, pormenores do janelamento; B, o estudo do trabalho com
+\item[relatorio\_pt.tex] O relatório do trabalho, no modelo IJCAI--ECAI 26: \revtext{rev104}{9 páginas de texto, com a
+  declaração de uso de agentes de IA, as referências até à página 10} e \revtext{rev104}{26} com os anexos (A, pormenores do janelamento; B, o estudo do trabalho com
   agentes; C, a galeria de viagens, no fim por ser só imagens). Os números
   não estão escritos à mão: vêm das macros de \f{generated/}. Compila-se com a opção
   \f{-jobname=relatorio\_IAHC\_DINIS\_ROSA}, para o PDF se chamar \f{relatorio\_IAHC\_DINIS\_ROSA.pdf}
