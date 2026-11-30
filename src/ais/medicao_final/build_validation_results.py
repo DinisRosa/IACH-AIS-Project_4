@@ -6,8 +6,8 @@ do `test`; os números do `test` do modelo medido vêm dos ficheiros de seleçã
 
 Confirma por hash e pelo `access_log` que o `validation` foi aberto uma só vez, ao abrigo da autorização da
 medição final, e que a escolha do modelo foi gravada antes dessa abertura. Escreve:
-  - latex/generated/resultados_validacao.tex : macros \\resVa... (nomes sem dígitos);
-  - latex/figures/validacao_*.png            : figuras geradas dos mesmos números.
+  - latex/relatorio/generated/resultados_validacao.tex : macros \\resVa... (nomes sem dígitos);
+  - latex/relatorio/figures/validacao_*.png            : figuras geradas dos mesmos números.
 
 Execução (a partir da raiz do projeto, depois de `final_validation`):
     iach-ais-venv-4/bin/python -m ais.medicao_final.build_validation_results
@@ -32,7 +32,7 @@ from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parents[3]
 FV = ROOT / "results" / "final_validation"
-GEN = ROOT / "latex" / "generated"
+GEN = ROOT / "latex" / "relatorio" / "generated"
 AUTH_ID = "validation_final_2026-11-24"
 FIG_AUTH = "configs/authorizations/validation_report_figure_baseline.json"
 PREFIX = {"baseline": "Bs", "J0": "JZ", "J50": "JC"}
@@ -170,13 +170,13 @@ def main(argv: list[str] | None = None) -> None:
     GEN.mkdir(parents=True, exist_ok=True)
     (GEN / "resultados_validacao.tex").write_text(latex_macros(R), encoding="utf-8")
     out = {k: v for k, v in R.items()}
-    out["figuras"], out["macros_latex"] = figs, "latex/generated/resultados_validacao.tex"
+    out["figuras"], out["macros_latex"] = figs, "latex/relatorio/generated/resultados_validacao.tex"
     out["viagem_da_figura"] = {"id": trip, "regra": "a viagem de validation com menor exatidão"}
     (FV / "build_info.json").write_text(json.dumps({
         "verificacoes": R["verificacoes"], "figuras": figs, "macros_latex": out["macros_latex"],
         "viagem_da_figura": out["viagem_da_figura"], "hash_final_validation_json": sha256_of(FV / "final_validation.json")},
         indent=2, ensure_ascii=False), encoding="utf-8")
-    print(f"escrito latex/generated/resultados_validacao.tex, {len(figs)} figuras e {FV / 'build_info.json'}")
+    print(f"escrito latex/relatorio/generated/resultados_validacao.tex, {len(figs)} figuras e {FV / 'build_info.json'}")
 
 
 if __name__ == "__main__":

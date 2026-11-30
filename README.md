@@ -6,13 +6,13 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`latex/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio_pt.tex`) |
+| **Relatório** | [`latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `latex/relatorio/relatorio_pt.tex`) |
 | **Ver o projeto a correr, passo a passo** | [`src/pipeline.ipynb`](src/pipeline.ipynb) (já vem executado, com as saídas) |
 | **Conferir os resultados do relatório** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
 | Código e testes | [`src/ais/`](src/ais/), [`tests/`](tests/) |
 | Modelos treinados (congelados) | [`modelos/`](modelos/) |
-| Proposta entregue no início | [`latex/proposta_IAHC_DINIS_ROSA.pdf`](latex/proposta_IAHC_DINIS_ROSA.pdf) |
+| Proposta entregue no início | [`latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf`](latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf) |
 
 ## Como o projeto funciona
 
@@ -22,7 +22,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 4. **Escolha:** a época e o limiar de decisão escolhem-se no teste; o modelo fica congelado e mede-se uma vez na validação.
 5. **Filtro:** uma média gaussiana das probabilidades vizinhas reduz os blocos curtos de erro.
 
-Cada pasta e ficheiro está explicado no [guia de desenvolvimento](processo/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio_IAHC_DINIS_ROSA.pdf).
+Cada pasta e ficheiro está explicado no [guia de desenvolvimento](latex/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf).
 
 ## Instalação
 
@@ -209,10 +209,10 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | `modelos/` | Os três modelos congelados e os valores de referência |
 | `configs/` | Configurações de treino, protocolos de seleção e autorizações de acesso (`authorizations/`) |
 | `manifests/` | Divisão por viagem |
-| `latex/` | Relatório, figuras e números gerados por código, modelo IJCAI e proposta inicial |
+| `latex/` | Os três documentos em LaTeX, um por subpasta: `relatorio/` (relatório, figuras e números gerados por código, modelo IJCAI e proposta inicial), `guia_desenvolvimento/` e `investigacao_agentes/` |
 | `viagens/` | Galeria gerada por código: uma imagem por viagem de teste e de validação |
 | `docs/` | `00` decisões, modelos, protocolos e referências verificadas; `01` dados e preparação |
-| `processo/` | Como o projeto foi conduzido: registos e estudo do trabalho com agentes de IA |
+| `processo/` | Como o projeto foi conduzido: os registos do trabalho com agentes de IA |
 | `AGENTS.md`, `CLAUDE.md` | Regras seguidas pelos agentes de IA que ajudaram no projeto |
 | `data/`, `results/` | Criados localmente; não versionados |
 
@@ -223,8 +223,14 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | [`PROGRESS.md`](processo/PROGRESS.md) | Estado, decisões, pendências e registo das sessões |
 | [`REVISION_LOG.md`](processo/REVISION_LOG.md) | Revisões dos documentos, com ID e cor |
 | [`handoff.md`](processo/handoff.md) | Ponto de situação para retomar o trabalho |
-| [`guia_desenvolvimento/`](processo/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
-| [`investigacao_agentes/`](processo/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque |
+
+### A pasta `latex/`
+
+| Subpasta | O que é |
+|---|---|
+| [`relatorio/`](latex/relatorio/) | O relatório ([PDF](latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
+| [`guia_desenvolvimento/`](latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
+| [`investigacao_agentes/`](latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas |
 
 ## Código (`src/ais/`)
 
@@ -247,7 +253,7 @@ Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com 
 
 ## Compilar o relatório
 
-A partir de `latex/`:
+A partir de `latex/relatorio/`:
 
 ```bash
 pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAHC_DINIS_ROSA relatorio_pt.tex
@@ -257,12 +263,13 @@ pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAH
 (cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IAHC_DINIS_ROSA)
 ```
 
-Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `latex/build/`; o da raiz de `latex/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `latex/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
+Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `latex/relatorio/build/`; o da raiz de `latex/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `latex/relatorio/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
 
 ## Versões anteriores (etiquetas git)
 
 | Etiqueta | O que guarda |
 |---|---|
+| `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` (REV-096) |
 | `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas (REV-095) |
 | `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas (REV-091) |
 | `antes-da-entrega` | O repositório antes desta arrumação (com os ficheiros retirados) |

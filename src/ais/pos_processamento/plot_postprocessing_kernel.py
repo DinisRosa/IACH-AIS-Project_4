@@ -1,7 +1,7 @@
 """Figura da janela do pós-processamento para a proposta (Secção 10; REV-056, janela de 301 pontos em REV-059).
 
 Só usa os pesos do filtro (configuração) e um exemplo SINTÉTICO; não lê nenhum dado do projeto.
-Escreve latex/figures/posproc_janela.png.
+Escreve latex/relatorio/figures/posproc_janela.png.
 
 Execução (a partir da raiz do projeto):
     iach-ais-venv-4/bin/python -m ais.pos_processamento.plot_postprocessing_kernel

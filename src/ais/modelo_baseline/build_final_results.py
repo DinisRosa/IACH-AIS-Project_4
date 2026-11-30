@@ -8,8 +8,8 @@ Só lê o treino, para avaliar a baseline congelada nas 87 viagens de treino.
 Confirma por hash que os sumários da preparação, o manifesto, o checkpoint e a seleção coincidem, e que o
 `validation` só foi aberto, no máximo uma vez, pela medição final (`results/access_log.jsonl`). Escreve:
   - results/baseline_frozen/final_results.json : todos os números com proveniência (fonte única);
-  - latex/generated/resultados.tex             : macros \\res... com os valores formatados;
-  - latex/figures/final_*.png                  : figuras geradas a partir dos mesmos números.
+  - latex/relatorio/generated/resultados.tex             : macros \\res... com os valores formatados;
+  - latex/relatorio/figures/final_*.png                  : figuras geradas a partir dos mesmos números.
 O LaTeX só usa estas macros: nenhum número destes resultados é escrito à mão no .tex.
 
 Execução (a partir da raiz do projeto, depois de `select_on_test` e `freeze_baseline`):
@@ -44,8 +44,8 @@ from ais.avaliacao.reserved import read_log, sha256_of  # noqa: E402
 ROOT = Path(__file__).resolve().parents[3]
 RUN = ROOT / "results" / "phase1_select"
 FROZEN = ROOT / "results" / "baseline_frozen"
-FIG_DIR = ROOT / "latex" / "figures"
-GEN_DIR = ROOT / "latex" / "generated"
+FIG_DIR = ROOT / "latex" / "relatorio" / "figures"
+GEN_DIR = ROOT / "latex" / "relatorio" / "generated"
 
 NAV, PESCA, GREY = "#2a78d6", "#eb6834", "#8a8985"
 INK, INK2, GRID, SURF = "#0b0b0b", "#52514e", "#e4e3df", "#fcfcfb"
@@ -279,7 +279,7 @@ def save(fig, name: str) -> str:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     fig.savefig(FIG_DIR / name, dpi=200, bbox_inches="tight")
     plt.close(fig)
-    return f"latex/figures/{name}"
+    return f"latex/relatorio/figures/{name}"
 
 
 def figures(R: dict) -> list[str]:
@@ -338,11 +338,11 @@ def main() -> None:
     GEN_DIR.mkdir(parents=True, exist_ok=True)
     (GEN_DIR / "resultados.tex").write_text(latex_macros(R), encoding="utf-8")
     R["figuras"] = figs
-    R["macros_latex"] = "latex/generated/resultados.tex"
+    R["macros_latex"] = "latex/relatorio/generated/resultados.tex"
     R.pop("_hist"), R.pop("_curve")
     (FROZEN / "final_results.json").write_text(
         json.dumps(R, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
-    print(f"escrito {FROZEN / 'final_results.json'}, latex/generated/resultados.tex e {len(figs)} figuras")
+    print(f"escrito {FROZEN / 'final_results.json'}, latex/relatorio/generated/resultados.tex e {len(figs)} figuras")
 
 
 if __name__ == "__main__":

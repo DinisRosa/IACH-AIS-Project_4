@@ -3,13 +3,13 @@
 Parte de `results/postproc_validation_v2/postproc_validation.json` (v2, 301 pontos) e do CSV de previsões filtradas, gerados pela
 execução única de `postproc_validation`. Não volta a filtrar nem a medir. Confirma que os números coincidem com
 a verificação independente (`verificacao_independente.json`, de `verify_postproc_independent`). Escreve:
-  - latex/generated/resultados_posproc.tex : macros \\resPp... (nomes sem dígitos);
-  - latex/figures/posproc_resultados.png e posproc_viagem.png.
+  - latex/relatorio/generated/resultados_posproc.tex : macros \\resPp... (nomes sem dígitos);
+  - latex/relatorio/figures/posproc_resultados.png e posproc_viagem.png.
 
 Execução (a partir da raiz do projeto, depois de `postproc_validation`):
     iach-ais-venv-4/bin/python -m ais.pos_processamento.build_postproc_results
 
-Com `--first-version-only` (REV-069) escreve só `latex/generated/resultados_posproc_v1.tex` (macros \\resPpVi...,
+Com `--first-version-only` (REV-069) escreve só `latex/relatorio/generated/resultados_posproc_v1.tex` (macros \\resPpVi...,
 primeira versão, 13 pontos), a partir dos resumos em `results/postproc_validation/`. Não lê previsões nem faz figuras.
 Com `--results-figure-only` (REV-075) volta a gerar só `posproc_resultados.png`, dos resumos da v2, sem ler previsões.
 """
@@ -32,7 +32,7 @@ VERSION = "posproc_validation_v2"
 PP = ROOT / "results" / "postproc_validation_v2"
 VERSION_V1 = "posproc_validation_v1"  # primeira versão (13 pontos), declarada no relatório
 PP_V1 = ROOT / "results" / "postproc_validation"
-GEN = ROOT / "latex" / "generated"
+GEN = ROOT / "latex" / "relatorio" / "generated"
 CMAP = ListedColormap([NAV, PESCA])
 
 
@@ -209,7 +209,7 @@ def main() -> None:
     f3 = fig_trips(T)
     info = {"verificacao_independente_confere": checks, "execucoes_registadas": events,
             "figuras": [f1, f2, f3], "viagem_da_figura": {"id": trip, "regra": "mais segmentos de pesca previstos antes do filtro"},
-            "macros_latex": "latex/generated/resultados_posproc.tex"}
+            "macros_latex": "latex/relatorio/generated/resultados_posproc.tex"}
     (PP / "build_info.json").write_text(json.dumps(info, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"verificação independente: {sum(checks.values())}/{len(checks)} conferem; viagem da figura {trip}")
 

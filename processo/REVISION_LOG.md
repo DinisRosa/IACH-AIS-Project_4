@@ -1369,4 +1369,15 @@ Regras:
 - **Decisões do utilizador (2026-11-30):** aceitou a proposta, incluindo `test_access_policy` em `cnn_comum/` (testa `load_training_data`) e `test_reserved_access` em `avaliacao/` (seis dos nove testes são sobre acesso e regras de escolha).
 - **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda.
 - **Validação:** etiqueta local `antes-reorganizacao-tests`; pytest recolhe os mesmos 272 testes antes e depois e todos passam, sem nenhum saltado (o que lê três viagens de treino correu com o caminho novo); guia com 13 páginas sem avisos, revisto em imagem.
+- **Pendentes:** nenhum. Enviado a pedido do utilizador (2026-11-30, 16:53 WET; `7f7c3d7`, com a etiqueta).
+
+### REV-096 — Os três documentos LaTeX em `latex/`, um por subpasta
+
+- **Data:** 2026-11-30, 16:55 a 17:00 WET.
+- **Cor:** Verde-azulado `#00796B`, RGB (0, 121, 107). Marcador no `PROGRESS.md`; no guia o texto fica a preto (regra do guia); no relatório muda só um comentário, sem texto para colorir.
+- **O quê:** `latex/` passa a ter três subpastas (`git mv`): `relatorio/` (`relatorio_pt.tex`, `relatorio_IAHC_DINIS_ROSA.pdf`, `references.bib`, `figures/`, `generated/`, `FormattingGuidelines-IJCAI-ECAI-26/` e `proposta_IAHC_DINIS_ROSA.pdf`, sem alterar o conteúdo; `build/` e `watch_latex.sh`, locais, também), `guia_desenvolvimento/` e `investigacao_agentes/` (a pasta inteira, com o kit e o script, vindas de `processo/`). Caminhos atualizados nos programas que escrevem macros e figuras e em `reproduce.py` (`latex/relatorio/generated`, `latex/relatorio/figures`), em `build_trip_gallery.py`, `.gitignore` (auxiliares em `latex/**/`), notebooks, `README.md` (estrutura, secção nova «A pasta `latex/`», compilar), `AGENTS.md` §8, `docs/00`, `docs/01`, READMEs de `src/ais/`, guia (árvore, secção do relatório, investigação), README da investigação, handoff e estado do `PROGRESS.md`. Galeria gerada de novo (ligação ao `.tex`). Os cabeçalhos das macros geradas e os modelos do kit mantêm-se.
+- **Porquê:** pedido do utilizador: todos os LaTeX na mesma pasta, divididos em três subpastas.
+- **Decisões do utilizador (2026-11-30):** nomes `relatorio/`, `guia_desenvolvimento/` e `investigacao_agentes/`; a investigação vai inteira; a proposta vai para `latex/relatorio/`. A galeria (`viagens/galeria_viagens.tex`) fica onde está: o relatório liga para o seu PDF no GitHub.
+- **Correspondência no LaTeX:** **atualizado** (guia; comentário do relatório).
+- **Validação:** etiqueta local `antes-reorganizacao-latex`; relatório com `watch_latex.sh --once` na pasta nova (10 páginas, sem `??`, texto igual ao anterior); guia (13 páginas, sem avisos, revisto em imagem); investigação (17 páginas, texto igual ao do PDF versionado, que se manteve); `.gitignore` confirmado (`build/`, vigilante e auxiliares ignorados); 272 testes; `reproducao.ipynb` executado numa cópia.
 - **Pendentes:** envio para o GitHub, só a pedido.

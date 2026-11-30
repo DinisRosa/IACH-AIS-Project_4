@@ -29,15 +29,15 @@ results/
 outputs/
 
 # Ficheiros auxiliares do LaTeX
-latex/*.aux
-latex/*.log
-latex/*.out
-latex/*.toc
-latex/*.bbl
-latex/*.blg
-latex/*.fls
-latex/*.fdb_latexmk
-latex/*.synctex.gz
+latex/**/*.aux
+latex/**/*.log
+latex/**/*.out
+latex/**/*.toc
+latex/**/*.bbl
+latex/**/*.blg
+latex/**/*.fls
+latex/**/*.fdb_latexmk
+latex/**/*.synctex.gz
 
 # Sistema operativo e editores
 .DS_Store
@@ -46,10 +46,10 @@ Thumbs.db
 .vscode/
 *.swp
 
-# PDFs e auxiliares da proposta LaTeX gerados por latex/watch_latex.sh
-latex/build/
-# Script só de visualização da proposta (não faz parte do projeto)
-latex/watch_latex.sh
+# PDF e auxiliares do relatório gerados por latex/relatorio/watch_latex.sh
+latex/relatorio/build/
+# Vigilante local do relatório (não faz parte do projeto)
+latex/relatorio/watch_latex.sh
 *.egg-info/
 
 # Bibliografia local (PDFs de artigos; não vão para o GitHub, decisão do utilizador 2026-11-25)

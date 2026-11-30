@@ -338,9 +338,9 @@ def final_check(results: dict, reference: dict) -> pd.DataFrame:
 
 
 def report_macros(root: Path = ROOT) -> dict:
-    """Os números que o relatório usa, lidos das macros geradas em `latex/generated/`."""
+    """Os números que o relatório usa, lidos das macros geradas em `latex/relatorio/generated/`."""
     macros = {}
-    for path in sorted((Path(root) / "latex" / "generated").glob("*.tex")):
+    for path in sorted((Path(root) / "latex" / "relatorio" / "generated").glob("*.tex")):
         for line in path.read_text(encoding="utf-8").splitlines():
             m = re.match(r"\\newcommand\{\\(res\w+)\}\{(.*)\}\s*$", line)
             if m:
@@ -380,7 +380,7 @@ def report_table(results: dict, root: Path = ROOT) -> pd.DataFrame:
     out = []
     for label, macro, value in rows:
         if macro not in macros:
-            raise KeyError(f"A macro \\{macro} não existe em latex/generated/.")
+            raise KeyError(f"A macro \\{macro} não existe em latex/relatorio/generated/.")
         clean_text = lambda s: s.replace("\\,\\%", " %").replace("\\,", " ")
         out.append({"valor": label, "no relatório": clean_text(macros[macro]), "reproduzido": clean_text(value),
                     "igual": macros[macro] == value})

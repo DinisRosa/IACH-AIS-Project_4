@@ -46,7 +46,7 @@
 \date{30 de novembro de 2026}
 
 % Números do modelo, gerados por código (build_final_results).
-\input{../../latex/generated/resultados}
+\input{../../latex/relatorio/generated/resultados}
 
 \begin{document}
 \maketitle
@@ -117,12 +117,13 @@ projeto/
 |-- configs/                   configurações, protocolos e autorizações
 |-- tests/                     testes, nas mesmas pastas que src/ais/
 |-- results/                   (local) saídas das execuções
-|-- latex/                     relatório em LaTeX
-|   `-- build/                 (local) PDF compilado do relatório
+|-- latex/                     os três documentos em LaTeX
+|   |-- relatorio/             relatório, figuras, macros e proposta
+|   |   `-- build/             (local) PDF compilado do relatório
+|   |-- guia_desenvolvimento/  este guia
+|   `-- investigacao_agentes/  estudo do fluxo de trabalho com agentes
 |-- viagens/                   galeria de previsões por viagem
 |-- processo/                  registos do trabalho com agentes
-|   |-- investigacao_agentes/  estudo do fluxo de trabalho com agentes
-|   `-- guia_desenvolvimento/  este guia
 `-- iach-ais-venv-4/           (local) ambiente Python
 \end{lstlisting}
 
@@ -136,7 +137,7 @@ apenas com o treino; o conjunto \f{test} serve para escolher a época e o limiar
 escolhido é congelado; o conjunto \f{validation} é usado uma única vez para a medição final. Sobre
 as previsões guardadas aplica-se depois um filtro temporal (pós-processamento). Os resultados de
 cada passo ficam em \f{results/}, e programas próprios convertem-nos em macros e figuras para o
-relatório (\f{latex/}) e em imagens para a galeria (\f{viagens/}).
+relatório (\f{latex/relatorio/}) e em imagens para a galeria (\f{viagens/}).
 
 Nota sobre os papéis dos conjuntos: neste projeto, por decisão do utilizador (REV-036), o \f{test}
 é o conjunto de seleção e o \f{validation} é o conjunto da medição final, o inverso da convenção
@@ -149,7 +150,7 @@ a depuração e as figuras usam apenas o treino ou dados sintéticos; abrir o \f
 \f{validation} exige uma autorização escrita do utilizador, guardada em
 \f{configs/authorizations/}, e cada acesso fica registado. Segundo, qualquer número usado no
 relatório tem de vir de código versionado e testado; por isso existem as macros geradas em
-\f{latex/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
+\f{latex/relatorio/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
 revisão (REV-NNN), registado em \f{processo/REVISION\_LOG.md}.
 
 %% =====================================================================
@@ -338,7 +339,7 @@ etiqueta \f{docs-historico-v1}.
   atividade de pesca com dados AIS e VMS, segmentação semântica de trajetórias, modelos ocultos de
   Markov aplicados a navios e classificação com aprendizagem profunda. Não se versiona por ocupar
   espaço e por os PDF terem direitos de autor; as referências usadas estão em
-  \f{latex/references.bib} e verificadas em \f{docs/00} §9.
+  \f{latex/relatorio/references.bib} e verificadas em \f{docs/00} §9.
 \end{description}
 
 %% =====================================================================
@@ -596,7 +597,13 @@ os números que interessam chegam ao relatório através das macros geradas.
 \end{itemize}
 
 %% =====================================================================
-\section{Relatório (\f{latex/})}\label{sec:latex}
+\section{Relatório (\f{latex/relatorio/})}\label{sec:latex}
+
+Os três documentos em LaTeX estão em \f{latex/}, um por subpasta: o relatório em \f{relatorio/},
+este guia em \f{guia\_desenvolvimento/} e o estudo do trabalho com agentes em
+\f{investigacao\_agentes/} (Secção~\ref{sec:investigacao}). Cada um compila-se na sua subpasta. A
+versão anterior, com o relatório solto em \f{latex/} e os outros dois em \f{processo/}, está na
+etiqueta git \f{antes-reorganizacao-latex}. A subpasta do relatório contém:
 
 \begin{description}
 \item[relatorio\_pt.tex] O relatório do trabalho, no modelo IJCAI--ECAI 26 (10 páginas). Os números
@@ -641,7 +648,7 @@ cada modelo, e é referida no Anexo~B do relatório. Tudo nesta pasta é gerado 
 \end{description}
 
 %% =====================================================================
-\section{Investigação de agentes (\f{processo/investigacao\_agentes/})}\label{sec:investigacao}
+\section{Investigação de agentes (\f{latex/investigacao\_agentes/})}\label{sec:investigacao}
 
 Esta pasta contém um estudo à parte do trabalho técnico: a comparação do fluxo de trabalho com
 agentes de IA nas quatro tentativas do projeto.
@@ -661,13 +668,13 @@ agentes de IA nas quatro tentativas do projeto.
 \section{Ficheiros locais e automáticos}\label{sec:locais}
 
 Além das pastas locais já descritas (\f{data/}, \f{results/}, \f{docs/bibliografia/},
-\f{latex/build/}), existem na raiz outros elementos que não fazem parte do trabalho em si.
+\f{latex/relatorio/build/}), existem na raiz outros elementos que não fazem parte do trabalho em si.
 \f{iach-ais-venv-4/} é o ambiente virtual Python do projeto, criado com \f{venv} e as dependências
 de \f{requirements.txt}; não se versiona e pode ser recriado. \f{.pytest\_cache/} e as pastas
 \f{\_\_pycache\_\_/} são criadas automaticamente pelo pytest e pelo Python e podem ser apagadas sem
 consequências. \f{.git/} contém o histórico do repositório, incluindo as etiquetas
 \f{proposta-pt-v1}, \f{docs-historico-v1} e \f{antes-da-entrega}. Por fim, a pasta
-\f{processo/guia\_desenvolvimento/} contém este guia.
+\f{latex/guia\_desenvolvimento/} contém este guia, que se compila nessa pasta com \f{pdflatex}.
 
 %% =====================================================================
 \section{Como retomar o desenvolvimento}\label{sec:retomar}

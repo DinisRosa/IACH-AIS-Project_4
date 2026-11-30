@@ -3,7 +3,7 @@
 Lê só os resumos já guardados por `analyze_error_runs` (`results/postproc_window_analysis/{test,train}.json`)
 e o protocolo do pós-processamento (para o tamanho da janela). NÃO lê previsões nem parquets. Confirma, no
 `access_log`, que o resumo do `test` veio de uma leitura registada do mesmo ficheiro. Escreve
-`latex/generated/resultados_buracos.tex` (macros \\resBu..., sem dígitos nos nomes).
+`latex/relatorio/generated/resultados_buracos.tex` (macros \\resBu..., sem dígitos nos nomes).
 
 Execução (a partir da raiz do projeto):
     iach-ais-venv-4/bin/python -m ais.pos_processamento.build_window_analysis_macros
@@ -19,7 +19,7 @@ from ais.avaliacao.reserved import read_log
 ROOT = Path(__file__).resolve().parents[3]
 ANALYSIS = ROOT / "results" / "postproc_window_analysis"
 PROTOCOL = ROOT / "configs" / "postproc_protocol_v2.json"
-OUT = ROOT / "latex" / "generated" / "resultados_buracos.tex"
+OUT = ROOT / "latex" / "relatorio" / "generated" / "resultados_buracos.tex"
 NAV_RUNS = "navegacao_prevista_no_meio_de_pesca"
 FISH_RUNS = "pesca_prevista_no_meio_de_navegacao"
 

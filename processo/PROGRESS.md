@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-095, 2026-11-30)
+## Estado atual (REV-096, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -15,34 +15,35 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | 6 e 7 Congelar e medição final no `validation` | Feito (REV-053), só a baseline |
 | Relatório do trabalho feito | **Completo (REV-065, ajustes até REV-082); falta a leitura do utilizador** |
 | Galeria de viagens | Feita (REV-073, REV-077) |
-| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `processo/guia_desenvolvimento/`; falta a leitura do utilizador |
+| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `latex/guia_desenvolvimento/`; falta a leitura do utilizador |
 | Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
 | Pipeline passo a passo (`src/pipeline.ipynb`) | Feito (REV-094) |
 | Testes divididos nas pastas do código | Feito (REV-095), `tests/README.md` |
 | Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
 | Código dividido em pastas por parte do trabalho | Feito (REV-091), `src/ais/README.md` |
-| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `processo/investigacao_agentes/`; falta a leitura do utilizador |
+| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `latex/investigacao_agentes/`; falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
 - **J0 e J50:** a mesma CNN em janelas de 64 pontos, sem sobreposição e com 50 %; épocas 8 e 4, limiares 0,60 e 0,75. No `test`, 93,4 % e 93,7 %; J50 fragmenta menos. Não medidas no `validation`.
 - **Filtro (301 pontos, só a baseline, `validation`):** exatidão 94,4 % → 94,8 %; segmentos de pesca previstos 486 → 32 (reais 18), de navegação 502 → 49 (reais 35); F1 de segmentos de pesca 0,028 → 0,600; melhoram 11 viagens e pioram 7. **Não é uma medição independente** (houve antes uma versão de 13 pontos, `docs/00` §5.3).
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
-- **Fonte dos números:** macros em `latex/generated/` e ficheiros em `results/` (não versionados).
+- **Fonte dos números:** macros em `latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `latex/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/build/`, com a cópia de entrega em `latex/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `latex/relatorio/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/relatorio/build/`, com a cópia de entrega em `latex/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 272 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-095.
+- **Registo de revisões:** REV-001 a REV-096.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **LaTeX (REV-096, 2026-11-30):** os três documentos em `latex/`, um por subpasta: `relatorio/` (com a proposta entregue), `guia_desenvolvimento/` e `investigacao_agentes/` (a pasta inteira, com o kit e o script).
 - **Testes (REV-095, 2026-11-30):** `tests/` dividido nas mesmas pastas que `src/ais/`, cada teste na pasta do código que testa.
 - **Pipeline (REV-094, 2026-11-30):** `src/pipeline.ipynb` mostra o projeto passo a passo; mantém-se o `reproducao.ipynb`; pode ler `test` e `validation` nas mesmas condições (`configs/authorizations/pipeline.json`); viagem escolhida numa variável; `TREINAR = False` por omissão.
-- **Nome do relatório (REV-092, REV-093, 2026-11-30):** o `.tex` mantém o nome `latex/relatorio_pt.tex`; o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf` (sem acento), com `-jobname` no vigilante e nos comandos do README.
+- **Nome do relatório (REV-092, REV-093, 2026-11-30):** o `.tex` mantém o nome `latex/relatorio/relatorio_pt.tex`; o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf` (sem acento), com `-jobname` no vigilante e nos comandos do README.
 - **Código (REV-091, 2026-11-30):** `src/ais/` dividido numa pasta por parte do trabalho, com nomes em português sem acentos; J0 e J50 juntos em `modelo_janelas/`. Os ficheiros gerados antes guardam os nomes antigos (tabela em `src/ais/README.md`).
 - **Entrega (REV-088, REV-089, 2026-11-30):** modelos congelados versionados em `modelos/`; o notebook pode voltar a ler `test` e `validation` só para reproduzir; ficheiros do trabalho com agentes em `processo/`; retirado o que não se usa, com a etiqueta `antes-da-entrega`.
 
@@ -53,14 +54,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Âmbito (REV-006, REV-042):** HMM e Wu et al. não são comparações. Explicabilidade, calibração e *dashboard* «previstos, não concluídos nesta fase».
 - **Relatório (REV-065, D1 a D8):** documento novo em vez da proposta; máximo 15 páginas, alvo 13 ou menos; texto a preto nessa revisão (as seguintes com cor); **declarar a versão de 13 pontos** (revê a decisão anterior de a omitir); figuras com «referência» (substituído em REV-072 por «baseline»); título mantido; «Figura» e «Tabela» em português; números de linha até à versão final. Perguntas, objetivos e critérios de sucesso não mudam depois dos resultados.
 - **Documentação (REV-067):** ficam `docs/00` e `docs/01`; `docs/05` e `06` não se repõem.
-- **Proposta antiga (REV-066):** retirar o `.tex`; manter o PDF e a etiqueta; compilar o relatório para `latex/build/`.
+- **Proposta antiga (REV-066):** retirar o `.tex`; manter o PDF e a etiqueta; compilar o relatório para `latex/relatorio/build/`.
 - **Resumo do relatório (REV-068):** sem a frase «este resultado não vem de uma medição independente»; a ressalva mantém-se no corpo (protocolo, resultados, limitações e conclusões). Não a repor no resumo.
 - **Filtro no relatório (REV-069):** contar que se testou primeiro 13 pontos (ganho pequeno) e depois 301; estudar mais dimensões e tipos de janela fica para trabalho futuro.
 - **Galeria (REV-073):** `viagens/`, com «baseline»; filtro só na baseline; J0 e J50 só no teste.
 - **Nome do modelo (REV-072):** o modelo da viagem completa chama-se **baseline** no relatório, na galeria e nos documentos atuais. O utilizador mandou fazer a revisão a preto e passar todo o texto do relatório a preto.
 - **Relatório (REV-076 a REV-082):** legenda da Tabela 6 a explicar «otimistas»; Anexo B com a ligação para a galeria no GitHub (não mover o PDF); e-mail institucional (alteração do utilizador); Figura 8 antes dos anexos; página 6 aliviada; anexos **depois** das referências, sabendo que difere do modelo IJCAI.
 - **Cores:** o utilizador pediu preto na REV-072, na REV-076 (só dessa vez) e para o texto da REV-078; a regra do AGENTS §8 mantém-se: perguntar antes da próxima alteração de texto.
-- **Documentos fixos:** `latex/proposta_IAHC_DINIS_ROSA.pdf` não se altera. Autor do dataset: Song Wu, Zenodo 10.5281/zenodo.7283281 (CC BY 4.0); o Kaggle é espelho.
+- **Documentos fixos:** `latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` não se altera. Autor do dataset: Song Wu, Zenodo 10.5281/zenodo.7283281 (CC BY 4.0); o Kaggle é espelho.
 
 ## Pendências abertas
 
@@ -86,14 +87,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-089 |
 | `docs/00`, `docs/01` | Vigentes; `docs/00` §9 com a verificação bibliográfica |
 | `processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-089 |
-| `processo/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-091, 13 páginas) |
-| `processo/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
+| `latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-091, 13 páginas) |
+| `latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
 | `src/ais/`, `pyproject.toml`, `tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 265 testes |
 | `configs/`, `configs/authorizations/` | Configurações, protocolos e autorizações |
-| `latex/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
-| `latex/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
-| `latex/build/`, `latex/watch_latex.sh`, `docs/bibliografia/` | Locais, não versionados |
+| `latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
+| `latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
+| `latex/relatorio/build/`, `latex/relatorio/watch_latex.sh`, `docs/bibliografia/` | Locais, não versionados |
 | `data/`, `results/` | Locais, não versionados |
 
 ## Entradas do registo
@@ -1712,6 +1713,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - 272 testes recolhidos e a passar antes e depois, nenhum saltado; guia (13 páginas, sem avisos).
+
+**Pendentes**
+- Nenhum; enviado a pedido (16:53 WET).
+
+### 2026-11-30i — Os documentos LaTeX em `latex/` [REV-096 | cor #00796B]
+
+**Feito**
+- `latex/relatorio/` (relatório, PDF, bibliografia, figuras, macros, estilo IJCAI, proposta; `build/` e vigilante locais), `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` (vindos de `processo/`); caminhos no código, no `.gitignore`, nos notebooks, na galeria e nos documentos.
+
+**Validado**
+- Relatório (10 páginas, sem `??`, texto igual), guia (13 páginas, sem avisos) e investigação (17 páginas, texto igual) compilados nas pastas novas; galeria gerada de novo; 272 testes; `reproducao.ipynb` numa cópia.
 
 **Pendentes**
 - Envio para o GitHub, só a pedido.

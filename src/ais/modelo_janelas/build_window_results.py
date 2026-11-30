@@ -9,8 +9,8 @@ Confirma por hash que as congelações coincidem com as seleções e, no `access
 aberto uma só vez ao abrigo da autorização das janelas (e uma, antes, ao abrigo da da baseline) e que o
 `validation` só foi aberto, no máximo uma vez, pela medição final (`final_validation`). Escreve:
   - results/windows_final/final_results_windows.json : todos os números com proveniência (fonte única);
-  - latex/generated/resultados_janelas.tex           : macros \\res... (sem dígitos nos nomes);
-  - latex/figures/janelas_*.png                      : figuras geradas dos mesmos números.
+  - latex/relatorio/generated/resultados_janelas.tex           : macros \\res... (sem dígitos nos nomes);
+  - latex/relatorio/figures/janelas_*.png                      : figuras geradas dos mesmos números.
 O LaTeX só usa estas macros: nenhum número destes resultados é escrito à mão.
 
 Execução (a partir da raiz do projeto, depois de `select_windows_on_test`):
@@ -45,7 +45,7 @@ from ais.modelo_janelas.windows import WindowSet, predict_window_table
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "results" / "baseline_frozen"
 OUT = ROOT / "results" / "windows_final"
-GEN_DIR = ROOT / "latex" / "generated"
+GEN_DIR = ROOT / "latex" / "relatorio" / "generated"
 VARIANTS = {"J0": {"dir": "windows_j0", "label": "j0", "prefix": "JZ", "color": "#2a9d8f"},
             "J50": {"dir": "windows_j50", "label": "j50", "prefix": "JC", "color": "#7b5ea7"}}
 BASE_COLOR = GREY
@@ -435,13 +435,13 @@ def main(argv: list[str] | None = None) -> None:
     (GEN_DIR / "resultados_janelas.tex").write_text(latex_macros(R, paired), encoding="utf-8")
     R["comparacao_por_viagem_com_a_baseline"] = paired
     R["viagem_da_linha_temporal"] = {"id": trip, "regra": "a viagem de teste com mais segmentos de referência"}
-    R["figuras"], R["macros_latex"] = figs, "latex/generated/resultados_janelas.tex"
+    R["figuras"], R["macros_latex"] = figs, "latex/relatorio/generated/resultados_janelas.tex"
     for r in list(R["variantes"].values()) + [R["baseline"]]:
         r.pop("_hist"), r.pop("_curve")
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "final_results_windows.json").write_text(
         json.dumps(R, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
-    print(f"escrito {OUT / 'final_results_windows.json'}, latex/generated/resultados_janelas.tex e {len(figs)} figuras")
+    print(f"escrito {OUT / 'final_results_windows.json'}, latex/relatorio/generated/resultados_janelas.tex e {len(figs)} figuras")
 
 
 if __name__ == "__main__":

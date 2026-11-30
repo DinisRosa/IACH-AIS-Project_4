@@ -29,7 +29,7 @@ Os outros ficheiros são biblioteca: não se correm, são importados pelos progr
 
 ## Nomes antigos (até à REV-090)
 
-Até à REV-091 o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa data (cabeçalhos de `latex/generated/`, `viagens/proveniencia.json`, `configs/*protocol*.json`, `modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
+Até à REV-091 o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa data (cabeçalhos de `latex/relatorio/generated/`, `viagens/proveniencia.json`, `configs/*protocol*.json`, `modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
 
 | Nome antigo (`ais.…`) | Nome novo (`ais.…`) |
 |---|---|
