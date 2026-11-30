@@ -8,8 +8,8 @@
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio_pt.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
 - O `README.md` e o guia (12 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
-- **Nada foi enviado para o GitHub** nesta conversa. Ao enviar, incluir a etiqueta: `git push origin main antes-da-entrega` (só a pedido).
-- **Próximo passo:** o pedido de envio; a leitura do relatório pelo utilizador.
+- O utilizador pediu o envio das REV-088 a REV-090 e da etiqueta `antes-da-entrega` (2026-11-30, 13:47 WET). Confirmar com `git status -sb` e `git ls-remote origin` que o remoto está igual.
+- **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/handoff.md e diz-me o ponto de situação.»
 
@@ -44,7 +44,7 @@ Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, tre
 | `3260805` | 2026-11-30 13:39 | Arruma o repositório para a entrega (REV-089) |
 | `cbcea31` | 2026-11-30 13:39 | Acrescenta o notebook de reprodução e os modelos congelados (REV-088) |
 
-O commit da REV-090 vem a seguir. Os anteriores veem-se com `git log`.
+Os commits da REV-090 e do registo do envio vêm a seguir. Os anteriores veem-se com `git log`.
 
 ## Estado e resultados
 
@@ -148,7 +148,7 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 
 ## Em aberto (nada disto bloqueia)
 
-- Envio para o GitHub (a pedido); decidir se o relatório menciona o notebook.
+- Decidir se o relatório menciona o notebook.
 
 - **Enunciado:** não está no projeto e não foi visto; convém confirmar se diz alguma coisa sobre a ordem dos anexos.
 - Pequenas coisas de aspeto assinaladas ao utilizador ou notadas, sem decisão: a Figura 3 escreve «50.2» e «0.65» com ponto; a linha temporal da Figura 8 diz «antes» e «depois» em vez de «baseline» e «baseline + pós-processamento»; a legenda da Tabela 4 ainda diz «teste (otimista)», sem a explicação que a Tabela 6 ganhou; a página 10 fica com a coluna direita vazia.

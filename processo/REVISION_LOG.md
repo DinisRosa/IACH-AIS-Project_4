@@ -1314,4 +1314,4 @@ Regras:
 - **Porquê:** pedido do utilizador.
 - **Correspondência no LaTeX:** **atualizado** (guia); o relatório não muda.
 - **Validação:** exemplo em Python do README executado (só treino); comando `nbconvert --to html` executado, com «RESULTADOS REPRODUZIDOS»; ligações relativas do README existentes; 265 testes; `pdflatex` sem erros nem linhas fora da margem, páginas novas revistas em imagem. Não testados: instalação num ambiente novo, Windows, macOS, VS Code.
-- **Pendentes:** envio para o GitHub, a pedido.
+- **Pendentes:** nenhum; envio das REV-088 a REV-090 pedido a 2026-11-30, 13:47 WET.

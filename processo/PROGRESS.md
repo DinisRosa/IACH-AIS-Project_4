@@ -17,7 +17,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Galeria de viagens | Feita (REV-073, REV-077) |
 | Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `processo/guia_desenvolvimento/`; falta a leitura do utilizador |
 | Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
-| Arrumação para entrega | Feita (REV-089); falta o envio para o GitHub |
+| Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
 | Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `processo/investigacao_agentes/`; falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
@@ -57,7 +57,6 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 ## Pendências abertas
 
-- **Envio para o GitHub** das REV-088 a REV-090 e da etiqueta `antes-da-entrega`, a pedido.
 - **Relatório e notebook:** decidir se o relatório menciona `reproducao.ipynb` (pedir a cor).
 - **Não testado (REV-088):** instalação num ambiente novo, descarga pelo notebook, treino completo da baseline no notebook, Windows, macOS e outra máquina.
 
@@ -1640,3 +1639,10 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Envio para o GitHub, a pedido.
+
+### 2026-11-30c — Pedido de envio das REV-088 a REV-090
+
+**Feito**
+- O utilizador pediu o envio (13:47 WET). Antes de enviar: ramo `main` sem atraso em relação ao `origin`; sem dados, resultados, ambientes nem padrões de segredos nos commits; sem caminhos pessoais nos modelos e no notebook.
+- Enviar o `main` e a etiqueta `antes-da-entrega`, sem `--force`.
+
