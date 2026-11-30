@@ -1872,6 +1872,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Correção da REV-104 (23:46 WET), a pedido: no Anexo B sai a «Nota sobre a autoria» do início, que repetia a declaração de uso de IA; a declaração, no fim, fica com o que só a nota dizia. Relatório 34 páginas sem `??`; estudo 10 sem erros.
 - Correção da REV-104 (23:53 WET), a pedido: declaração do relatório começa por «Este trabalho foi realizado com a ajuda de agentes de programação de IA»; sem a frase da Abacus.AI; lista dos outros agentes das várias tentativas (GitHub Copilot, Cline, Antigravity, Abacus.AI, opencode).
 - Correção da REV-104 (23:57 WET), a pedido: no Anexo B a declaração de uso de IA passa para logo a seguir ao resumo (antes no fim).
+- Correção da REV-104 (00:00 WET), a pedido: o *abstract* em inglês sai do Anexo B e fica só no PDF separado do estudo (macro `\abstractIngles`).
 
 **Validado**
 - Relatório com 34 páginas, sem `??`, Anexo D (p. 26 a 34) revisto em imagem; páginas 1 a 10 com o mesmo texto salvo «(Anexo D)» na 5; guia 9 páginas sem erros; 276 testes.

@@ -2,7 +2,7 @@
 %%%% Texto da comparação dos fluxos de trabalho com agentes (REV-101). É lido por comparacao_workflows.tex
 %%%% (PDF separado) e pelo Anexo B do relatório (documentacao/latex/relatorio/relatorio_pt.tex). Editar só aqui.
 %%%% Quem o lê define \invdir (caminho desta pasta, vazio quando se compila aqui) e \anexosInvestigacao
-%%%% (onde começam os anexos do estudo), carrega graphicx, listings, tabularx, array, enumitem e booktabs
+%%%% (onde começam os anexos do estudo) e \abstractIngles (mostra ou não o abstract em inglês; REV-104: só no PDF separado), carrega graphicx, listings, tabularx, array, enumitem e booktabs
 %%%% e declara no preâmbulo o carácter ≈ (\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}).
 %%%% Os números vêm de gerado/metricas.tex, gerado por scripts/metricas_git.py (não editar à mão).
 
@@ -40,13 +40,14 @@ testes sintéticos e um ficheiro de passagem de testemunho entre sessões. Os pr
 que persistiram foram o excesso de exploração e de contabilidade face ao progresso real
 («muito por pouco»). O documento termina com um kit de arranque para projetos futuros.
 
+\abstractIngles{%
 \medskip
 \noindent\textbf{Abstract.} This report compares the AI-agent workflow across four attempts of a
 university project on AIS trajectory segmentation. The finished attempt (P4, Claude Code) did not
 win by having more rules, but by having the right ones from the first commit: executable
 milestones, auditable isolation of held-out data, code-generated numbers, synthetic tests and a
 session handoff file. Over-exploration and bookkeeping overhead persisted. A reusable starter kit
-is provided.
+is provided.}
 \end{abstract}
 
 % Declaração no início, para quem lê saber logo que o estudo foi gerado por IA (pedido do utilizador, REV-104).
