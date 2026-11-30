@@ -1,5 +1,5 @@
-"""Formatação dos números que vão para o LaTeX (ais.cli.build_final_results): só apresentação."""
-from ais.cli.build_final_results import pct, pt, thousands
+"""Formatação dos números que vão para o LaTeX (ais.modelo_baseline.build_final_results): só apresentação."""
+from ais.modelo_baseline.build_final_results import pct, pt, thousands
 
 
 def test_decimal_comma_and_rounding():

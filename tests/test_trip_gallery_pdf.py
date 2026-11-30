@@ -1,8 +1,8 @@
-"""Conversão da página da galeria para LaTeX (ais.cli.build_trip_gallery_pdf), só com dados sintéticos."""
+"""Conversão da página da galeria para LaTeX (ais.galeria_viagens.build_trip_gallery_pdf), só com dados sintéticos."""
 import pytest
 
-from ais.cli.build_trip_gallery import BASE, PP, SETS, markdown
-from ais.cli.build_trip_gallery_pdf import to_latex
+from ais.galeria_viagens.build_trip_gallery import BASE, PP, SETS, markdown
+from ais.galeria_viagens.build_trip_gallery_pdf import to_latex
 
 
 def _page() -> str:

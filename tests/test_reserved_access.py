@@ -6,15 +6,15 @@ import pandas as pd
 import pytest
 import torch
 
-from ais.cli.select_on_test import run_selection
-from ais.phase1.artifacts import load_checkpoint
-from ais.phase1.data import (
+from ais.modelo_baseline.select_on_test import run_selection
+from ais.cnn_comum.artifacts import load_checkpoint
+from ais.cnn_comum.data import (
     INPUT_CHANNELS, N_INPUT_CHANNELS, apply_scaler, build_full_sequences, fit_scaler,
 )
-from ais.phase1.model import build_cnn
-from ais.phase1.reserved import check_access, load_reserved_data, log_access, read_log
-from ais.phase1.selection import THRESHOLD_GRID, choose_epoch, choose_threshold, macro_f1
-from ais.phase1.training import train_model
+from ais.cnn_comum.model import build_cnn
+from ais.avaliacao.reserved import check_access, load_reserved_data, log_access, read_log
+from ais.avaliacao.selection import THRESHOLD_GRID, choose_epoch, choose_threshold, macro_f1
+from ais.cnn_comum.training import train_model
 
 CFG = {"stage": "development", "seed": 1, "train_path": "x_clean_train.parquet",
        "split_manifest_path": "m.csv", "output_dir": "r", "internal_monitor_fraction": 0.0,
@@ -159,7 +159,7 @@ def test_selected_checkpoint_matches_the_chosen_epoch(world):
 
 
 def test_freeze_baseline_records_hashes_and_detects_tampering(world):
-    from ais.cli.freeze_baseline import freeze_baseline, verify_frozen
+    from ais.modelo_baseline.freeze_baseline import freeze_baseline, verify_frozen
     res = go(world)
     out = world["dir"] / "frozen"
     m = freeze_baseline(world["run"], out, world["log"])

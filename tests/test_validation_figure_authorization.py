@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from ais.cli import build_validation_results as V
+from ais.medicao_final import build_validation_results as V
 
 
 def test_invalid_authorization_stops_before_reading(tmp_path, monkeypatch):

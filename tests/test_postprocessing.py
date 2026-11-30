@@ -2,7 +2,7 @@
 import numpy as np
 import pytest
 
-from ais.phase1.postprocessing import SIGMA, WINDOW_SIZE, gaussian_kernel, smooth_probabilities, smooth_trip
+from ais.pos_processamento.postprocessing import SIGMA, WINDOW_SIZE, gaussian_kernel, smooth_probabilities, smooth_trip
 
 
 def test_kernel_shape_and_sum():
@@ -79,7 +79,7 @@ def test_rejects_non_contiguous_trips_and_nan():
 
 def test_error_runs_and_summary():
     import pandas as pd
-    from ais.phase1.postprocessing import error_runs, summarize_runs
+    from ais.pos_processamento.postprocessing import error_runs, summarize_runs
     df = pd.DataFrame({"id": ["a"] * 8 + ["b"] * 4,
                        "target":    [0, 0, 1, 1, 1, 1, 0, 0, 1, 1, 1, 1],
                        "predicted": [0, 1, 1, 0, 0, 1, 1, 1, 0, 1, 0, 0]})
@@ -93,13 +93,13 @@ def test_error_runs_and_summary():
 
 def test_error_run_does_not_cross_trips():
     import pandas as pd
-    from ais.phase1.postprocessing import error_runs
+    from ais.pos_processamento.postprocessing import error_runs
     df = pd.DataFrame({"id": ["a", "a", "b", "b"], "target": [0, 0, 0, 0], "predicted": [0, 1, 1, 0]})
     assert error_runs(df)["comprimento"].tolist() == [1, 1]
 
 
 def test_max_removable_island_grows_with_window():
-    from ais.phase1.postprocessing import max_removable_island
+    from ais.pos_processamento.postprocessing import max_removable_island
     a = [max_removable_island(w, 0.65, 1) for w in (13, 51, 101)]
     assert a[0] >= 1 and a[0] < a[1] < a[2]
     assert max_removable_island(1, 0.65, 1) == 0
@@ -107,7 +107,7 @@ def test_max_removable_island_grows_with_window():
 
 def test_eval_postproc_test_on_synthetic():
     import pandas as pd
-    from ais.cli.eval_postproc_test import evaluate
+    from ais.pos_processamento.eval_postproc_test import evaluate
     # Segmento de pesca de 600 pontos (os reais têm >= 584): as fronteiras recuam ~20 pontos de cada lado.
     n = 950
     p = np.r_[np.full(150, 0.02), np.full(600, 0.98), np.full(200, 0.02)]

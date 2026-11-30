@@ -1,14 +1,14 @@
-"""Galeria de viagens (ais.cli.build_trip_gallery), só com dados sintéticos numa raiz temporária."""
+"""Galeria de viagens (ais.galeria_viagens.build_trip_gallery), só com dados sintéticos numa raiz temporária."""
 import json
 
 import numpy as np
 import pandas as pd
 import pytest
 
-from ais.cli import build_trip_gallery as G
-from ais.cli.postproc_validation import THRESHOLD, apply_filter
-from ais.phase1.postprocessing import gaussian_kernel
-from ais.phase1.reserved import read_log, sha256_of
+from ais.galeria_viagens import build_trip_gallery as G
+from ais.pos_processamento.postproc_validation import THRESHOLD, apply_filter
+from ais.pos_processamento.postprocessing import gaussian_kernel
+from ais.avaliacao.reserved import read_log, sha256_of
 
 
 def _write(path, obj):

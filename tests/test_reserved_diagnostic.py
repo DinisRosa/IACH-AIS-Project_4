@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ais.phase1.reserved import load_reserved_diagnostic, read_log
+from ais.avaliacao.reserved import load_reserved_diagnostic, read_log
 
 AUTH = {"id": "d1", "conjuntos_autorizados": ["test"], "finalidade": "diagnostico",
         "viagens_autorizadas": ["E1"], "colunas_autorizadas": ["id", "point_id", "t", "x", "y"],

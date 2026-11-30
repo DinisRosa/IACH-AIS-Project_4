@@ -10,11 +10,11 @@ import pandas as pd
 import pytest
 import torch
 
-from ais.cli.final_validation import choose_model, run_final_validation
-from ais.phase1.artifacts import save_checkpoint
-from ais.phase1.data import INPUT_CHANNELS, N_INPUT_CHANNELS, build_full_sequences, fit_scaler
-from ais.phase1.model import build_cnn
-from ais.phase1.reserved import read_log, sha256_of
+from ais.medicao_final.final_validation import choose_model, run_final_validation
+from ais.cnn_comum.artifacts import save_checkpoint
+from ais.cnn_comum.data import INPUT_CHANNELS, N_INPUT_CHANNELS, build_full_sequences, fit_scaler
+from ais.cnn_comum.model import build_cnn
+from ais.avaliacao.reserved import read_log, sha256_of
 
 AUTH = {"id": "vf1", "conjuntos_autorizados": ["validation"], "finalidade": "medicao_final",
         "max_rondas": 1, "validation_autorizado": True}

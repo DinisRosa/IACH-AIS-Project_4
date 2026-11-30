@@ -1,4 +1,4 @@
-"""Testes sintéticos de ais.cli.count_shared_vessels (sem dados reais)."""
+"""Testes sintéticos de ais.divisao_dados.count_shared_vessels (sem dados reais)."""
 
 from __future__ import annotations
 
@@ -8,7 +8,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from ais.cli.count_shared_vessels import build_summary, count_shared_vessels, vessel_of
+from ais.divisao_dados.count_shared_vessels import build_summary, count_shared_vessels, vessel_of
 
 
 def _manifest(rows: list[tuple[str, str]]) -> pd.DataFrame:

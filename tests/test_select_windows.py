@@ -10,14 +10,14 @@ import pandas as pd
 import pytest
 import torch
 
-from ais.cli.freeze_baseline import verify_frozen
-from ais.cli.select_windows_on_test import run_selection
-from ais.phase1.artifacts import save_checkpoint
-from ais.phase1.data import (
+from ais.modelo_baseline.freeze_baseline import verify_frozen
+from ais.modelo_janelas.select_windows_on_test import run_selection
+from ais.cnn_comum.artifacts import save_checkpoint
+from ais.cnn_comum.data import (
     INPUT_CHANNELS, N_INPUT_CHANNELS, apply_scaler, build_full_sequences, fit_scaler,
 )
-from ais.phase1.model import build_cnn
-from ais.phase1.reserved import read_log, sha256_of
+from ais.cnn_comum.model import build_cnn
+from ais.avaliacao.reserved import read_log, sha256_of
 
 AUTH = {"id": "aw1", "conjuntos_autorizados": ["test"], "finalidade": "selecao",
         "max_rondas": 1, "validation_autorizado": False}

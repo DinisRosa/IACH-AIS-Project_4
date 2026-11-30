@@ -1,9 +1,9 @@
-"""Macros da análise dos blocos de erro (ais.cli.build_window_analysis_macros), só com dados sintéticos."""
+"""Macros da análise dos blocos de erro (ais.pos_processamento.build_window_analysis_macros), só com dados sintéticos."""
 import re
 
 import pytest
 
-from ais.cli.build_window_analysis_macros import check_logged, latex_macros
+from ais.pos_processamento.build_window_analysis_macros import check_logged, latex_macros
 
 
 def _summary(split: str, nav_min: int, fish_min: int) -> dict:

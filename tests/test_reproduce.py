@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from ais import reproduce as rp
-from ais.phase1.reserved import read_log
+from ais.reproducao import reproduce as rp
+from ais.avaliacao.reserved import read_log
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -18,9 +18,9 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from ais.cli import postproc_validation as pv
-from ais.phase1.postprocessing import gaussian_kernel
-from ais.phase1.reserved import log_access, read_log, sha256_of
+from ais.pos_processamento import postproc_validation as pv
+from ais.pos_processamento.postprocessing import gaussian_kernel
+from ais.avaliacao.reserved import log_access, read_log, sha256_of
 
 REAL_PROTOCOL = Path(__file__).resolve().parents[1] / "configs" / "postproc_protocol.json"
 REAL_PROTOCOL_V2 = Path(__file__).resolve().parents[1] / "configs" / "postproc_protocol_v2.json"

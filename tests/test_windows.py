@@ -7,8 +7,8 @@ import pandas as pd
 import pytest
 import torch
 
-from ais.phase1.model import build_cnn
-from ais.phase1.windows import (
+from ais.cnn_comum.model import build_cnn
+from ais.modelo_janelas.windows import (
     WindowSet, calculate_stride, load_window_config, masked_bce, predict_window_probabilities,
     predict_window_table, reconstructed_loss_per_point, train_window_epoch,
     validate_window_coverage, window_starts,

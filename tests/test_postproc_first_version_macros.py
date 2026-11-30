@@ -1,7 +1,7 @@
-"""Macros da primeira versão do filtro (ais.cli.build_postproc_results), só com dados sintéticos."""
+"""Macros da primeira versão do filtro (ais.pos_processamento.build_postproc_results), só com dados sintéticos."""
 import re
 
-from ais.cli.build_postproc_results import first_version_macros
+from ais.pos_processamento.build_postproc_results import first_version_macros
 
 
 def _trips(*accuracies: float) -> dict:

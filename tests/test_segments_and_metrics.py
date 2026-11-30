@@ -7,7 +7,7 @@ esperados foram calculados à mão.
 import pandas as pd
 import pytest
 
-from ais.phase1.segments import (
+from ais.avaliacao.segments import (
     compute_segment_metrics,
     extract_segments,
     match_segments,
