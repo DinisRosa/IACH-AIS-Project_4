@@ -5,8 +5,8 @@ previsões, resultados nem dados: só a página e as imagens já versionadas. Co
 página; uma construção que não reconheça pára a conversão, para nada se perder em silêncio.
 
 Desde a REV-101 o PDF segue o modelo IJCAI--ECAI 26, como o relatório, e o texto fica num ficheiro à parte,
-lido tanto pelo PDF da galeria como pelo Anexo C do relatório. As viagens ocupam a largura da página (uma
-coluna), porque numa coluna as imagens ficariam ilegíveis. Escreve:
+lido tanto pelo PDF da galeria como pelo Anexo C do relatório. Desde a REV-103 cada viagem (título, imagem
+e tabela) ocupa uma coluna do texto, com a imagem à largura da coluna. Escreve:
   - viagens/galeria_corpo.tex (o texto; quem o lê define `\\galdir`, o caminho de `viagens/`)
   - viagens/galeria_viagens.tex e viagens/galeria_viagens.pdf (o PDF separado)
 
@@ -26,7 +26,7 @@ FOLDER = ROOT / "viagens"
 NAME = "galeria_viagens"
 BODY = "galeria_corpo"
 ANCHOR = "gal-"  # prefixo das âncoras, para não chocarem com as do relatório
-NEW_PAGE = {"Teste": "teste", "Validação": "validacao"}  # secções que começam numa página nova, e a sua âncora
+NEW_PAGE = {"Teste": "teste", "Validação": "validacao"}  # secções com âncora (para a lista de conjuntos)
 BACK = "[Voltar ao topo]"
 
 GENERATED = "% Gerado por ais.galeria_viagens.build_trip_gallery_pdf a partir de viagens/README.md. NÃO EDITAR À MÃO."
@@ -81,13 +81,16 @@ def inline(text: str) -> str:
     return "".join(out)
 
 
-def table(rows: list[str]) -> list[str]:
+def table(rows: list[str], fit: bool = False) -> list[str]:
+    """Tabela Markdown em LaTeX. Com `fit`, as colunas de números partem o cabeçalho para caber na coluna."""
     cells = [[c.strip() for c in r.strip().strip("|").split("|")] for r in rows]
     header, rule, body = cells[0], cells[1], cells[2:]
     spec = ["r" if r.endswith(":") else "l" for r in rule]
     for k in range(len(spec)):  # colunas com frases longas passam a parágrafo, até à largura da coluna
         if max(len(row[k]) for row in body) > 60:
             spec[k] = r">{\raggedright\arraybackslash}X"
+        elif fit and spec[k] == "r":
+            spec[k] = r">{\raggedleft\arraybackslash}X"
     line = lambda row: " & ".join(inline(c) for c in row) + r" \\"
     wide = any("X" in s for s in spec)
     begin = rf"\begin{{tabularx}}{{\linewidth}}{{{''.join(spec)}}}" if wide else rf"\begin{{tabular}}{{{''.join(spec)}}}"
@@ -106,8 +109,8 @@ def to_body(page: str) -> tuple[str, str]:
             title = inline(line[2:])
         elif line.startswith("## "):
             name = line[3:]
-            if name in NEW_PAGE:  # as viagens ficam numa só coluna, a toda a largura da página
-                out += [r"\onecolumn", rf"\hypertarget{{{ANCHOR}{NEW_PAGE[name]}}}{{}}"]
+            if name in NEW_PAGE:
+                out.append(rf"\hypertarget{{{ANCHOR}{NEW_PAGE[name]}}}{{}}")
             out.append(rf"\section*{{{inline(name)}}}")
         elif line.startswith("### "):
             trip = line[4:]
@@ -120,13 +123,13 @@ def to_body(page: str) -> tuple[str, str]:
             in_trip = False
             out += [r"\end{minipage}", r"\par"]
         elif m := re.fullmatch(r"!\[[^\]]*\]\(([^)]+)\)", line):
-            out.append(rf"{{\centering\includegraphics[width=0.9\linewidth]{{\galdir {m.group(1)}}}\par}}")
+            out.append(rf"{{\centering\includegraphics[width=\linewidth]{{\galdir {m.group(1)}}}\par}}")
         elif line.startswith("|"):
             block = []
             while i < len(lines) and lines[i].startswith("|"):
                 block.append(lines[i])
                 i += 1
-            out += table(block)
+            out += table(block, fit=in_trip)  # a tabela de cada viagem cabe na coluna
             continue
         elif line.startswith("- "):
             out.append(r"\begin{itemize}")

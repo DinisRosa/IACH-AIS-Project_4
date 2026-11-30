@@ -17,19 +17,20 @@ def _page() -> str:
 def test_every_trip_image_and_value_reaches_the_latex():
     _, tex = to_body(_page())
     for path in ("teste/111-1.png", "teste/222-2.png", "validacao/333-3.png"):
-        assert rf"\includegraphics[width=0.9\linewidth]{{\galdir {path}}}" in tex
+        assert rf"\includegraphics[width=\linewidth]{{\galdir {path}}}" in tex
     assert tex.count(r"\begin{minipage}") == tex.count(r"\end{minipage}") == 3
     assert r"J0 & 60,0\,\% & 7 \\" in tex and f"{BASE} & 50,0\\,\\% & 7" in tex and PP in tex
     assert r"\hyperlink{gal-222-2}{222-2}" in tex and r"\hypertarget{gal-validacao}{}" in tex
     assert "](" not in tex and "**" not in tex and "Voltar ao topo" not in tex
 
 
-def test_body_has_no_preamble_and_trips_go_to_one_column():
+def test_body_has_no_preamble_and_trips_stay_in_the_columns():
     _, tex = to_body(_page())
     assert r"\documentclass" not in tex and r"\begin{document}" not in tex and r"\maketitle" not in tex
-    assert tex.count(r"\onecolumn") == 2 and r"\clearpage" not in tex
-    # a legenda (frases longas) cabe na largura de uma coluna
-    assert tex.count(r"\begin{tabularx}{\linewidth}") == tex.count(r"\end{tabularx}") == 1
+    assert r"\onecolumn" not in tex and r"\clearpage" not in tex
+    # a legenda (frases longas) e a tabela de cada uma das três viagens cabem na largura de uma coluna
+    assert tex.count(r"\begin{tabularx}{\linewidth}") == tex.count(r"\end{tabularx}") == 4
+    assert tex.count(r"{l>{\raggedleft\arraybackslash}X>{\raggedleft\arraybackslash}X}") == 3
 
 
 def test_standalone_uses_ijcai_and_reads_the_body():
