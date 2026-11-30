@@ -1662,4 +1662,4 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Os programas de treino e de resultados (precisam de `results/` ou de conjuntos reservados).
 
 **Pendentes**
-- Nenhum. Enviado a pedido do utilizador (15:31 WET), com a etiqueta `antes-reorganizacao-src`; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`. O commit deste registo ficou só local.
+- Nenhum. Enviado a pedido do utilizador (15:31 WET), com a etiqueta `antes-reorganizacao-src`; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`. Os commits deste registo também foram enviados, a pedido (15:52 WET).
