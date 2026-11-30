@@ -56,6 +56,8 @@
 \newcommand{\revtext}[2]{{\color{#1}#2}}
 % REV-104 (Azul-vivo #0057D9): títulos em português, afiliação, repositório, declaração de uso de agentes de IA.
 \definecolor{rev104}{HTML}{0057D9}
+% REV-105 (Laranja-vivo #E8590C): o guia de desenvolvimento volta como Anexo D, o último.
+\definecolor{rev105}{HTML}{E8590C}
 % REV-104: «Resumo» e «Referências» em vez de «Abstract» e «References» (o resto como no ijcai26.sty).
 \renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
 \renewcommand{\refname}{\revtext{rev104}{Referências}}
@@ -323,7 +325,7 @@ O código foi verificado com testes automáticos sobre dados sintéticos (e, par
 
 \revtext{rev104}{O código, os testes, os modelos congelados e a documentação estão no repositório privado do projeto, no GitHub:}\par
 {\centering\revtext{rev104}{\small\url{https://github.com/DinisRosa/IACH-AIS-Project_4}}\par}
-\noindent\revtext{rev104}{O \texttt{README.md} explica como instalar e correr tudo. O notebook \texttt{reproducao.ipynb} volta a calcular os resultados deste relatório com os modelos congelados e compara-os com os originais, e o notebook \texttt{pipeline.ipynb}, em \texttt{codigo/src/}, percorre o projeto passo a passo. O guia de desenvolvimento descreve cada pasta e ficheiro. A comparação dos fluxos de trabalho com agentes (Anexo~B) e a galeria de viagens (Anexo~C) também existem no repositório como PDF separados.}
+\noindent\revtext{rev104}{O \texttt{README.md} explica como instalar e correr tudo. O notebook \texttt{reproducao.ipynb} volta a calcular os resultados deste relatório com os modelos congelados e compara-os com os originais, e o notebook \texttt{pipeline.ipynb}, em \texttt{codigo/src/}, percorre o projeto passo a passo. O guia de desenvolvimento\revtext{rev105}{ (Anexo~D)} descreve cada pasta e ficheiro. A comparação dos fluxos de trabalho com agentes (Anexo~B) e a galeria de viagens (Anexo~C) também existem no repositório como PDF separados.}
 
 \section{Resultados e discussão}
 \label{sec:resultados}
@@ -577,8 +579,21 @@ A galeria mostra, viagem a viagem, a classe real e a prevista em cada ponto: nas
 
 {\small\urlstyle{tt}\url{https://github.com/DinisRosa/IACH-AIS-Project_4/blob/main/viagens/galeria_viagens.pdf}}
 
-% Anexo C, o último (REV-102); cada viagem ocupa uma coluna do texto (REV-103).
+% Anexo C (REV-102); cada viagem ocupa uma coluna do texto (REV-103). Num grupo, para o Anexo D voltar ao nível de secção (REV-105).
+\begingroup
 \anexoDesceNivel
 \input{../../../viagens/galeria_corpo}
+\endgroup
+
+% Anexo D, o último (REV-105): o guia de desenvolvimento, num grupo, para o estilo do guia não passar para o resto.
+\section{\revtext{rev105}{Anexo: guia de desenvolvimento}}
+\label{sec:guia}
+
+\revtext{rev105}{Este anexo reproduz o guia de desenvolvimento do projeto: como funciona, como se usa e testa e para que serve cada pasta e ficheiro do repositório. Também existe como PDF separado, em \path{documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf}.}
+
+\begingroup
+\anexoDesceNivel
+\input{../guia_desenvolvimento/guia_corpo}
+\endgroup
 
 \end{document}
