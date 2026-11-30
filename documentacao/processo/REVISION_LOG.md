@@ -1444,3 +1444,13 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (relatório, guia, estudo e galeria), a preto.
 - **Validação:** relatório com 32 páginas, sem `??`, páginas 1 a 9 iguais às de antes da REV-101 salvo «Anexo C» nas referências à galeria (páginas 3 e 5); guia e estudo sem avisos; 276 testes.
 - **Pendentes:** leitura do utilizador; envio só a pedido.
+
+### REV-103 — Galeria com cada viagem numa coluna
+
+- **Data:** 2026-11-30, 22:22 a 22:35 WET.
+- **Cor:** Verde-petróleo-escuro `#004D40`, RGB (0, 77, 64). Marcador no `PROGRESS.md`; no LaTeX a galeria é gerada e fica a preto.
+- **O quê:** `build_trip_gallery_pdf` deixa de pôr as viagens numa só coluna da página: cada viagem (título, imagem à largura da coluna e tabela com `tabularx`) ocupa uma coluna do texto. Ficheiros: `build_trip_gallery_pdf.py`, `test_trip_gallery_pdf.py`, a galeria regenerada (`viagens/galeria_corpo.tex`, `galeria_viagens.tex` e `.pdf`), `relatorio_pt.tex` (comentário), o guia e os PDF.
+- **Porquê:** pedido do utilizador, aceite depois de ver o resultado.
+- **Correspondência no LaTeX:** **atualizado** (galeria e relatório, a preto).
+- **Validação:** galeria com 6 páginas; relatório com 25, sem `??` nem linhas largas, revisto em imagem; 276 testes.
+- **Pendentes:** leitura do utilizador; envio só a pedido.

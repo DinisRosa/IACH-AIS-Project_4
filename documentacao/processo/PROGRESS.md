@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-102, 2026-11-30)
+## Estado atual (REV-103, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -30,17 +30,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas até às referências, 32 com os anexos; todo a preto, números de linha ligados; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 13 páginas, guia 9, estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas até às referências, 25 com os anexos; todo a preto, números de linha ligados; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-102.
+- **Registo de revisões:** REV-001 a REV-103.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Galeria numa coluna (REV-103, 2026-11-30):** no Anexo C e no PDF da galeria, cada viagem (título, imagem e tabela) ocupa uma coluna do texto, com a imagem à largura da coluna; aceite pelo utilizador depois de ver o PDF, sabendo que a letra dentro das imagens fica pequena.
 - **Anexos (REV-102, 2026-11-30):** o guia de desenvolvimento sai do relatório (é uma espécie de README); a comparação dos fluxos com agentes passa a Anexo B e a galeria, por ser só imagens, vai para o fim (Anexo C). Substitui a ordem da REV-101.
 - **Anexos (REV-101, 2026-11-30):** por recomendação do professor, a galeria (Anexo B, completa), o guia (Anexo C) e a comparação dos fluxos com agentes (Anexo D) entram no relatório; os três passam ao modelo IJCAI do relatório e continuam a existir como PDF separados, com o texto num só ficheiro. O limite de 15 páginas conta até ao fim das referências (os anexos ficam de fora). Texto a preto. Etiqueta `antes-anexos-b-c-d`.
 - **Dados no pipeline (REV-098, 2026-11-30):** para correr basta o repositório e o ambiente; se `data/123_fishing_trajs.csv` não existir, o notebook cria `data/` e descarrega o CSV do Zenodo (fonte original, sem conta; o Kaggle exigiria conta e chave), com o MD5 confirmado.
@@ -1825,3 +1826,15 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Leitura do utilizador.
+
+### 2026-11-30p — Galeria com cada viagem numa coluna [REV-103 | cor #004D40]
+
+**Feito**
+- Pedido do utilizador («experimenta meter as imagens em meio tamanho»), aceite depois de ver o PDF: na galeria (Anexo C e PDF separado) cada viagem ocupa uma coluna do texto. `build_trip_gallery_pdf`: sem `\onecolumn`; imagem com `width=\linewidth`; a tabela de cada viagem com `tabularx` à largura da coluna (colunas de números que partem o cabeçalho). Testes ajustados.
+- Guia (25 páginas do relatório) e comentário do `relatorio_pt.tex`.
+
+**Validado**
+- Galeria regenerada (6 páginas, eram 13); relatório (`watch_latex.sh --once`) com 25 páginas (eram 32), sem `??` nem linhas largas, revisto em imagem (seis viagens por página; a letra dentro das imagens fica pequena e sobra cerca de um quarto de página no fundo); 276 testes.
+
+**Pendentes**
+- Leitura do utilizador; envio só a pedido.
