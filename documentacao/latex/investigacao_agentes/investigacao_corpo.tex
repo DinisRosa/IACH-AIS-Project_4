@@ -1,0 +1,663 @@
+%%%% investigacao_corpo.tex
+%%%% Texto da comparação dos fluxos de trabalho com agentes (REV-101). É lido por comparacao_workflows.tex
+%%%% (PDF separado) e pelo Anexo D do relatório (documentacao/latex/relatorio/relatorio_pt.tex). Editar só aqui.
+%%%% Quem o lê define \invdir (caminho desta pasta, vazio quando se compila aqui) e \anexosInvestigacao
+%%%% (onde começam os anexos do estudo), carrega graphicx, listings, tabularx, array, enumitem e booktabs
+%%%% e declara no preâmbulo o carácter ≈ (\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}).
+%%%% Os números vêm de gerado/metricas.tex, gerado por scripts/metricas_git.py (não editar à mão).
+
+% Estilo do estudo (no relatório fica dentro de um grupo, sem passar para o resto do documento).
+\input{\invdir gerado/metricas}
+\definecolor{rev084}{HTML}{1F4E79}
+\setlist{itemsep=2pt,topsep=4pt}
+\setlength{\emergencystretch}{2.5em}
+\renewcommand{\arraystretch}{1.15}
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+% Globais, porque os títulos que as usam são escritos nos ficheiros auxiliares quando a página sai.
+\gdef\Pum{\textbf{P1}}
+\gdef\Pdois{\textbf{P2}}
+\gdef\Ptres{\textbf{P3}}
+\gdef\Pquatro{\textbf{P4}}
+\lstset{basicstyle=\ttfamily\scriptsize,breaklines=true,columns=fullflexible,
+  frame=single,rulecolor=\color{rev084!40},backgroundcolor=\color{rev084!3},
+  extendedchars=true,keepspaces=true,
+  literate={á}{{\'a}}1 {à}{{\`a}}1 {â}{{\^a}}1 {ã}{{\~a}}1 {ç}{{\c{c}}}1 {é}{{\'e}}1
+   {ê}{{\^e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {õ}{{\~o}}1 {ú}{{\'u}}1 {Ú}{{\'U}}1
+   {«}{{\guillemotleft}}1 {»}{{\guillemotright}}1 {→}{{$\rightarrow$}}1 {≈}{{$\approx$}}1
+   {–}{{--}}1 {—}{{---}}1}
+
+\begin{abstract}
+\noindent Este documento analisa como foi feito, com agentes de IA, um projeto universitário de
+segmentação de viagens AIS em pesca e navegação. O projeto teve quatro tentativas, cada uma num
+repositório GitHub próprio (\Pum{} a \Pquatro). Entre tentativas mudou sobretudo o \emph{fluxo de
+trabalho}: os documentos de instrução dados ao agente, as regras, a forma de comunicar e os
+mecanismos para guardar estado e raciocínio entre sessões. Os quatro históricos git foram lidos
+por quatro subagentes (um por repositório) e as métricas foram calculadas por um script
+versionado. A conclusão principal é que a tentativa que terminou (\Pquatro, com Claude Code) não
+se distingue por ter mais regras, mas por ter as regras \emph{certas desde o primeiro commit}:
+marcos executáveis, isolamento auditável dos dados reservados, números gerados por código,
+testes sintéticos e um ficheiro de passagem de testemunho entre sessões. Os principais problemas
+que persistiram foram o excesso de exploração e de contabilidade face ao progresso real
+(«muito por pouco»). O documento termina com um kit de arranque para projetos futuros.
+
+\medskip
+\noindent\textbf{Abstract.} This report compares the AI-agent workflow across four attempts of a
+university project on AIS trajectory segmentation. The finished attempt (P4, Claude Code) did not
+win by having more rules, but by having the right ones from the first commit: executable
+milestones, auditable isolation of held-out data, code-generated numbers, synthetic tests and a
+session handoff file. Over-exploration and bookkeeping overhead persisted. A reusable starter kit
+is provided.
+\end{abstract}
+
+
+%% =====================================================================
+\section{Introdução}
+
+O projeto da unidade curricular IACH pedia a segmentação semântica de trajetórias AIS (o sinal de
+posição dos navios) para detetar atividade de pesca, com uma previsão por ponto e uma CNN~1D como
+modelo principal. O trabalho foi feito «maioritariamente por mim com a ajuda de um agente, neste
+caso vários agentes». Houve quatro tentativas, cada uma num repositório público próprio:
+
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+\Pum & \url{https://github.com/DinisRosa/IACH-AIS-Project}\\
+\Pdois & \url{https://github.com/DinisRosa/IACH-AIS-Project_2}\\
+\Ptres & \url{https://github.com/DinisRosa/IACH-AIS-Project_3}\\
+\Pquatro & \url{https://github.com/DinisRosa/IACH-AIS-Project_4} (onde está este documento)\\
+\bottomrule
+\end{tabularx}
+\end{center}
+
+Em cada tentativa o código mudou, mas a mudança mais deliberada foi no \emph{fluxo de trabalho}
+entre o utilizador e o agente (o \emph{agentic flow}): que documentos se enviavam, como se
+enviavam, que regras se criavam e como se guardava o raciocínio e o estado entre sessões.
+Este documento responde a cinco perguntas:
+
+\begin{enumerate}[label=\textbf{Q\arabic*}]
+  \item Como foi feito cada projeto e como comunicavam o utilizador e o agente?
+  \item Como se manteve a segurança (dados reservados, git, permissões)?
+  \item Como se manteve a fiabilidade (testes, reprodutibilidade, verdade sobre o que foi feito)?
+  \item O que correu bem e o que correu mal, no início e ainda agora?
+  \item O que fazer no próximo projeto para começar logo a trabalhar bem?
+\end{enumerate}
+
+O documento destina-se ao autor, ao docente e a qualquer pessoa que trabalhe com agentes de
+programação. A Secção~\ref{inv:sec:metodo} descreve o método; a Secção~\ref{inv:sec:tentativas}, cada
+tentativa; a Secção~\ref{inv:sec:comparacao} compara-as por eixos; a Secção~\ref{inv:sec:discussao}
+discute os resultados, as implicações para projetos futuros e as limitações do estudo. Os anexos
+contêm as métricas e os modelos do kit de arranque, também guardados em
+\texttt{investigacao\_agentes/kit/}.
+
+%% =====================================================================
+\section{Método}\label{inv:sec:metodo}
+
+\paragraph{Fontes.} Por decisão do utilizador, só se usaram os quatro repositórios GitHub, com o
+histórico completo de todas as branches. Não se leram conversas, pastas locais nem outros
+projetos. Os repositórios foram clonados em modo só de leitura para uma pasta temporária,
+apagada no fim; nenhum foi alterado. Não se abriram ficheiros de dados AIS.
+
+\paragraph{Análise.} Quatro subagentes (modelo Claude Opus), um por repositório, estudaram o
+histórico com comandos git de leitura e responderam às mesmas dez perguntas: cronologia,
+ferramenta usada, documentos de instrução, memória, segurança, fiabilidade, produtividade,
+estrutura, o que correu bem e mal, e traços distintivos. Cada afirmação foi acompanhada da evidência (commit, data ou caminho) ou marcada como inferência;
+no texto, as inferências são assinaladas como tal. O coordenador integrou os
+relatórios, verificou por amostragem as afirmações centrais e escreveu este documento.
+
+\paragraph{Números.} Os números das tabelas e figuras vêm do script
+\texttt{scripts/metricas\_git.py} (na pasta \texttt{investigacao\_agentes/}), que lê os clones e grava
+\texttt{gerado/metricas.json}, \texttt{gerado/metricas.tex} e as figuras. Segue a regra de
+reprodutibilidade do próprio \Pquatro{} (AGENTS.md §10). Commits contam-se em todas as branches;
+linhas de código e testes contam-se na branch por defeito. Alguns números pontuais (por exemplo,
+linhas de um ficheiro concreto) vêm dos relatórios dos subagentes e indicam o commit de origem.
+
+\paragraph{Ferramentas.} O utilizador usou opencode, Cline, Abacus.AI, GitHub Copilot e
+Antigravity (Gemini) nas três primeiras tentativas, e Claude Code na quarta, mas não se lembrava
+qual em qual. A atribuição por tentativa é por isso uma inferência, baseada em vestígios no
+repositório (ficheiros-ponte, entradas no \texttt{.gitignore}, \emph{trailers}
+\texttt{Co-authored-by} e texto dos documentos).
+
+\paragraph{Limitações.} As conversas com os agentes não estão versionadas; muito do que o
+utilizador pediu só se vê indiretamente. Em \Pum{} a pasta \texttt{docs/} esteve fora do git
+durante cerca de cinco semanas. Contar linhas ou commits mede esforço visível, não valor.
+Ver Secção~\ref{inv:sec:validade}.
+
+\begin{table*}[t]
+\centering\small
+\caption{Visão geral das quatro tentativas (métricas geradas por \texttt{metricas\_git.py}).}
+\label{inv:tab:visao}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}LLLL@{}}
+\toprule
+ & \Pum & \Pdois & \Ptres & \Pquatro \\
+\midrule
+Período & \mUmPrimeiro{} a \mUmUltimo & \mDoisPrimeiro{} a \mDoisUltimo & \mTresPrimeiro{} a \mTresUltimo & \mQuatroPrimeiro{} a \mQuatroUltimo \\
+Commits (dias ativos) & \mUmCommits{} (\mUmDias) & \mDoisCommits{} (\mDoisDias) & \mTresCommits{} (\mTresDias) & \mQuatroCommits{} (\mQuatroDias) \\
+Branches & \mUmBranches & \mDoisBranches & \mTresBranches & \mQuatroBranches \\
+Ferramenta (dedução) & Copilot, opencode, Abacus.AI & opencode; outro agente no fim & Copilot ou Cline & Claude Code \\
+Linhas Python / testes & \mUmLinhasPy{} / \mUmLinhasTestes & \mDoisLinhasPy{} / \mDoisLinhasTestes & \mTresLinhasPy{} / \mTresLinhasTestes & \mQuatroLinhasPy{} / \mQuatroLinhasTestes \\
+Funções de teste & \mUmFuncTestes & \mDoisFuncTestes & \mTresFuncTestes{} (asserts nos scripts) & \mQuatroFuncTestes{} (256 casos) \\
+AGENTS.md (linhas, versões) & \mUmAgentsLinhas{}, \mUmAgentsVersoes & \mDoisAgentsLinhas{}, \mDoisAgentsVersoes & \mTresAgentsLinhas{}, \mTresAgentsVersoes & \mQuatroAgentsLinhas{}, \mQuatroAgentsVersoes \\
+Até onde chegou & EDA e divisão; sem modelo & janelas e Dataset; modelo não treinado & BiGRU treinada; teste por fazer & tudo, com relatório \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\invdir gerado/fig_commits_acumulados.pdf}
+\caption{Commits acumulados ao longo do tempo em cada tentativa (todas as branches; escalas
+diferentes). \Pum{} arrastou-se por oito semanas; \Pquatro{} concentrou 150 commits em quatro
+dias, com uma pausa de cerca de 42~h a meio.}
+\label{inv:fig:commits}
+\end{figure*}
+
+%% =====================================================================
+\section{As quatro tentativas}\label{inv:sec:tentativas}
+
+\subsection{Primeira tentativa (\Pum)}
+
+\paragraph{Cronologia.} \mUmCommits{} commits entre \mUmPrimeiro{} e \mUmUltimo{}, em
+três branches (\texttt{main}, \texttt{features\_\allowbreak engineering}, \texttt{model\_\allowbreak training}). As
+primeiras semanas foram a proposta em LaTeX e a bibliografia; seguiram-se ferramentas de dados e
+análise exploratória (EDA); a 16 de novembro houve 18 commits num só dia, quase todos de
+reorganização do repositório (nova raiz, \texttt{git subtree}, arquivo de dados, ramos de fase).
+O ramo \texttt{model\_training} tem uma árvore idêntica à de \texttt{main}.
+
+\paragraph{Ferramentas.} \mUmCoAutorCopilot{} commits têm o \emph{trailer}
+\texttt{Co-authored-by: Copilot}; o \texttt{.gitignore} passou a ignorar \texttt{.opencode/}
+(commit \texttt{afff28c}) e \texttt{.abacusai/} (\texttt{6e8beb9}); o commit \texttt{de4c55f}
+versionou cinco \emph{skills} do pacote \emph{superpowers} (brainstorming, writing-plans,
+executing-plans, \dots) e uma skill própria, \texttt{delegate-terminal}, que delegava trabalho na
+Abacus.AI ou no opencode «para poupar a quota do modelo principal». Infere-se, com confiança alta,
+o uso do Copilot e do opencode, e da Abacus.AI como executor delegado; não há vestígios de Cline
+nem de Antigravity.
+
+\paragraph{Instruções e comunicação.} O \texttt{AGENTS.md} só nasceu a 16 de novembro,
+como subproduto da reorganização, e tratava quase só de git (ramo por fase, nunca
+\emph{force-push}, evitar \texttt{git add .}). Não tinha regras de método, de âmbito, de dados
+nem de comunicação. Antes disso, a comunicação fazia-se pela própria proposta e por três
+revisões dela (uma com 1\,243 linhas) e, a partir de 13 de novembro, por pares
+\emph{spec}/\emph{plan} muito prescritivos (um plano de 207 linhas para um conversor de 170).
+A pasta \texttt{docs/} foi deixada de versionar a 8 de outubro (\texttt{a3ec4af}), pelo que o
+raciocínio dessas semanas não sobreviveu no repositório.
+
+\paragraph{Memória.} Não havia registo de progresso nem de decisões. As 78
+\emph{checkboxes} dos quatro planos ficaram todas por marcar, embora pelo menos três planos
+tenham sido executados; o plano do \emph{baseline} nunca foi implementado e não deixou registo
+de abandono.
+
+\paragraph{Segurança.} A proposta inicial dividia os dados por navio, «para evitar fuga
+de informação»; a \emph{spec} de 13 de novembro passou a divisão por ID de viagem, aceitando que
+viagens do mesmo navio caíssem em conjuntos diferentes. A EDA e a figura de normalização foram
+calculadas sobre o conjunto completo, antes da divisão. Um CSV de 10~MB esteve no histórico, e os
+conjuntos de treino, teste e validação derivados foram versionados num arquivo partido em três
+partes de 90~MiB (cerca de 202~MB) no ramo \texttt{features\_engineering}. Um ficheiro de
+constantes tinha caminhos absolutos da máquina pessoal.
+
+\paragraph{Fiabilidade.} \mUmFuncTestes{} testes pytest, só sobre o conversor e a
+divisão (bons: dados sintéticos, sem escrever ficheiros reais). Sem \texttt{requirements.txt}.
+Dois conversores concorrentes escreviam no mesmo ficheiro com esquemas diferentes, e o oficial
+partia a EDA.
+
+\paragraph{Produtividade.} Cerca de 48\,\% das linhas de Python serviam para produzir
+figuras (639 de 1\,336); 18 PNG no ramo de fase; nenhuma linha com \texttt{torch},
+\texttt{keras} ou \texttt{sklearn}. O dia mais ativo produziu zero linhas de modelo.
+
+\paragraph{Síntese.} É o retrato exato da queixa «faziam muito por pouco»: muita estatística, muitas figuras, muitas
+revisões e muita engenharia de git, e o modelo nunca começou. As instruções ao agente chegaram
+tarde e só falavam de git. Várias ferramentas em paralelo, sem um registo comum, e a estrutura
+mudou de raiz duas vezes. O utilizador recomeçou porque o repositório ficou caótico.
+
+\subsection{Segunda tentativa (\Pdois)}
+
+\paragraph{Cronologia.} \mDoisCommits{} commits entre \mDoisPrimeiro{} e
+\mDoisUltimo{}, em \mDoisDias{} dias com commits, dos quais 17 numa só noite (23:48--02:56).
+Os ramos \texttt{code} e \texttt{latex} começaram como «um por área» e acabaram como
+\emph{snapshots} de segurança nunca integrados, que ficaram obsoletos 13 horas depois. O trabalho
+real foi linear em \texttt{main}.
+
+\paragraph{Ferramentas.} Nenhum ficheiro-ponte; só um \texttt{AGENTS.md} genérico. A
+auditoria de 17 de novembro executou um notebook para \texttt{/tmp/opencode/\dots}.
+Infere-se, com confiança alta, que o opencode foi usado na fase intensa; a 20 de novembro, os assuntos sem
+acentos e o vocabulário brasileiro sugerem outro agente ou modelo (Copilot, Cline ou o próprio
+opencode; não se distingue).
+
+\paragraph{Instruções e comunicação.} O primeiro \texttt{AGENTS.md} (32 linhas) é uma
+cópia exata de uma versão \emph{antiga} do de \Pum{}, com ramos e pastas que não existiam em
+\Pdois; o agente trabalhou cerca de 6~h30 com instruções desatualizadas até à reescrita
+(\texttt{7b4e193}). Regras acrescentadas depois de problemas: a de mensagens de commit
+(\texttt{b6f7ab6}) surge 4 minutos depois de um commit sem corpo que misturava janelas com o
+corte de 220 para 24 linhas no \texttt{.gitignore}. Versão final: 56 linhas, em inglês, quando
+tudo o resto estava em português. A novidade mais interessante foi a comunicação por
+\emph{documentos-plano}: uma auditoria pelo agente (619 linhas) e um plano de 1\,475 linhas com
+«Instruções prioritárias para o agente», «Primeira tarefa concreta» e o formato do relatório a
+devolver. Tudo indica que o plano foi gerado fora do repositório por um LLM de chat, a partir da
+transcrição Whisper de uma conversa (o documento cita um ficheiro
+\texttt{\dots large-v3-turbo.txt}). Também apareceu a \emph{marcação a cores} das alterações do
+agente no Markdown e na proposta, antepassada do sistema de revisões de \Pquatro.
+
+\paragraph{Memória.} Plano vivo com estados \texttt{[x]/[\textasciitilde]/[ ]}, auditorias
+datadas e um registo de experiências em CSV (EXP-001 a EXP-009). Funcionou em parte: a auditoria
+encontrou rótulos desatualizados no plano. Mas o estado estava duplicado em 4--5 documentos: só
+para registar uma política, um commit mexeu em 7 ficheiros e outro em 8, incluindo o PDF.
+\mDoisSoMd{} commits tocaram só em Markdown. O README afirmava «falta apenas fechar ablações»
+quando nenhum classificador tinha sido treinado.
+
+\paragraph{Segurança.} Divisão por viagem, seed 42, normalização só no treino, e os
+\emph{baselines} declaram que não usaram validação nem teste. Mas um script de investigação de
+qualidade lia os conjuntos normalizados de validação e teste, e o plano registou a proporção de
+pesca do teste. O próprio plano admite que o repositório não provava que os parâmetros tinham sido
+escolhidos sem olhar para o teste. Nenhum dado AIS versionado; 16 PDFs de bibliografia (cerca de
+94~MB) sim.
+
+\paragraph{Fiabilidade.} Ambiente fixado (33 pacotes com versão exata). Sem pytest: só
+scripts com \texttt{assert} sobre dados de treino. Boa proveniência pontual (números nos commits,
+EXP-IDs, tabela com o commit de origem de cada valor).
+
+\paragraph{Síntese.} A infraestrutura de dados ficou sólida, mas o modelo-alvo nunca foi treinado. O «muito por pouco»
+mudou de forma: menos figuras, mais \emph{documentação e sincronização} (auditorias, plano de
+1\,475 linhas, 10 versões do PDF da proposta). Ganhou-se a ideia do plano externo e das cores;
+perdeu-se tempo com instruções copiadas desatualizadas, ramos-\emph{snapshot} e estado
+duplicado.
+
+\subsection{Terceira tentativa (\Ptres)}
+
+\paragraph{Cronologia.} \mTresCommits{} commits; 13 deles entre 20/11 22:24 e 21/11
+01:59 (cerca de 3,5~h). Quatro commits em 73 segundos sugerem trabalho já feito registado em
+bloco. O último (26/11) é um retoque isolado, com \emph{trailer} do Copilot, já com \Pquatro{}
+em curso.
+
+\paragraph{Ferramentas.} Nenhum ficheiro-ponte; \texttt{.vscode/} ignorado; um único
+\emph{trailer} (\mTresCoAutorCopilot) do Copilot. Infere-se, com confiança média-baixa, que as sessões
+principais usaram o Copilot ou o Cline no VS Code.
+
+\paragraph{Instruções e comunicação.} Primeiro \texttt{AGENTS.md} metodológico, em
+português de Portugal (\mTresAgentsPrimeiro{} → \mTresAgentsLinhas{} linhas): contexto, fase atual
+com âmbito fechado («não implementar sem pedido explícito»), oito «regras que não se quebram»,
+estrutura, comandos e um modelo de commit \emph{O quê / Porquê / Como / Impacto / Validado /
+Pendente}, pensado para que «o Dinis perceba sem abrir o commit». Um plano com decisões numeradas
+D1--D18 «validadas pelo Dinis» servia de contrato vivo. Em sentido contrário, perdeu-se a regra
+«só fazer commit quando pedido» de \Pdois{} e não havia nenhuma regra sobre push; marcadores
+\texttt{[A CONFIRMAR]} ficaram até ao fim.
+
+\paragraph{Memória.} Plano com estado por passo, registo de experiências e mensagens de
+commit ricas, sempre com «Pendente». Na prática, estes mecanismos serviram de memória técnica, mas não guardavam o
+estado da conversa (perguntas em aberto, o que o utilizador aprovou).
+
+\paragraph{Segurança e fiabilidade.} O teste nunca foi usado para avaliar modelos, e a
+fuga entre navios foi medida (16 navios em mais de um conjunto). Mas calcularam-se percentis por
+conjunto, teste incluído, e a divisão foi escolhida entre «cinco testadas» por reproduzir os
+conjuntos da proposta. Sem pasta de testes: 313 \texttt{assert} dentro dos scripts, com modos
+\texttt{--testes}, \texttt{--sanidade} e \texttt{--determinismo}. Seeds fixas e algoritmos
+determinísticos; faltou o scikit-learn no \texttt{requirements.txt}; resultados fora do git, sem
+ligação automática ao código.
+
+\paragraph{Produtividade.} Foi a tentativa com mais progresso por hora: \emph{baselines},
+um HMM escrito de raiz e uma BiGRU treinada (2 experiências × 3 sementes), com F1 macro na
+validação de 0,940~±~0,011 contra 0,877 do melhor \emph{baseline}. Nenhuma figura. Mas o modelo
+principal era uma BiGRU, não a CNN~1D pedida, e o HMM (534 linhas) era trabalho fora do âmbito.
+A decisão «8 épocas chegam» mostrou-se errada no próprio registo.
+
+\paragraph{Síntese.} Estrutura limpa e progresso rápido: não foi abandonada por caos. Os motivos prováveis
+do recomeço foram o desalinhamento com o enunciado (BiGRU e HMM em vez de CNN com viagem completa
+e com janelas), a falta de controlo e transparência (o agente decidia e fazia commits sem
+explicar comandos) e regras de dados ainda permissivas. Daqui passaram para \Pquatro{} o modelo de
+commit, a divisão 70/15/15 com seed 42, o «perguntar em vez de assumir» e o português.
+
+\subsection{Quarta tentativa (\Pquatro)}
+
+\paragraph{Cronologia.} \mQuatroCommits{} commits em \mQuatroDias{} dias (75 no primeiro).
+A parte técnica (ambiente e divisão; preparação auditável; CNN~1D \emph{baseline}; janelas J0 e
+J50; medição final) ficou feita em cerca de 23~h de relógio. Depois de uma pausa de 42~h, vieram o
+pós-processamento (filtro temporal) e o relatório de 10 páginas, este com 51 commits em cerca de
+3~h.
+
+\paragraph{Ferramenta.} Claude Code: \texttt{CLAUDE.md} de cinco linhas que manda ler o
+\texttt{AGENTS.md} e o \texttt{handoff.md}; todos os \mQuatroCoAutor{} commits com
+\emph{trailer} da Anthropic. Os \emph{trailers} mostram quatro sessões com coordenadores
+diferentes: Haiku (\mQuatroCoAutorHaiku{} commits), Sonnet, Opus (\mQuatroCoAutorOpus) no
+pós-processamento, e de novo Sonnet no relatório (\mQuatroCoAutorSonnet{} no total). O
+\texttt{AGENTS.md} §9 definia o encaminhamento: Sonnet coordena, Haiku faz tarefas de contrato
+fechado, Opus faz diagnóstico e revisão. Há subagentes registados (implementação, revisão
+independente só de leitura antes da medição e do relatório). A Abacus.AI foi usada para uma
+segunda implementação independente do filtro, só com código, nunca com dados.
+
+\paragraph{Instruções e comunicação.} O \texttt{AGENTS.md} já nasceu com
+\mQuatroAgentsPrimeiro{} linhas e 11 secções (comunicação, dados, ambiente, testes, git,
+compatibilidade de ferramentas, revisões por cor, delegação, reprodutibilidade, fecho), mais
+1\,923 linhas de especificação em \texttt{docs/00}--\texttt{06}. Teve \mQuatroAgentsVersoes{}
+versões; as regras novas nasceram de decisões explícitas do utilizador, cada uma com um
+identificador (Tabela~\ref{inv:tab:regras}).
+
+\begin{table}[tp]
+\centering\small
+\caption{Regras acrescentadas ao \texttt{AGENTS.md} de \Pquatro{} por decisão do utilizador.}
+\label{inv:tab:regras}
+\begin{tabularx}{\linewidth}{@{}lL@{}}
+\toprule
+REV-010 & Atualizar \texttt{PROGRESS.md} e \texttt{REVISION\_LOG.md} no fim de cada interação.\\
+REV-014 & Toda a alteração ao \texttt{.tex} leva a cor da sua revisão.\\
+REV-036 & Papéis dos conjuntos: \texttt{test} seleciona; \texttt{validation} mede uma só vez, no fim.\\
+REV-045 & Handoff com data e hora lidas com \texttt{date}, última validação e cronologia.\\
+REV-055 & Push só a pedido explícito do utilizador; nunca \texttt{--force}; subagentes nunca.\\
+REV-065 e seg. & Relatório novo; exceções sucessivas à regra das cores.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+O utilizador comunicava por decisões registadas: 37 mensagens de commit dizem «pedido do
+utilizador»; as autorizações de acesso a dados reservados guardam a frase literal do utilizador
+em JSON; o plano do relatório usou decisões D1--D8 em tabela (recomendação contra alternativa),
+aceites em bloco; o \texttt{handoff.md} tem uma secção de preferências observadas («quer
+primeiro a explicação e o plano\dots»).
+
+\paragraph{Memória.} Três ficheiros: \texttt{handoff.md} (ponto de situação, ordem de
+leitura, tabela de última validação com hora, cronologia de commits, o que falhou,
+preferências), alterado em 63 commits e reescrito de raiz seis vezes;
+\texttt{PROGRESS.md} (estado vivo, decisões vigentes, pendências, 104 entradas datadas), alterado
+em 95 commits; e \texttt{REVISION\_LOG.md} (83 revisões, cada uma com cor, o quê, porquê,
+ficheiros, correspondência no LaTeX e validação). As quatro mudanças de sessão e de modelo não
+causaram perda de contexto visível.
+
+\paragraph{Segurança.} Divisão 70/15/15 por viagem com seed 42 e manifesto versionado.
+Um módulo \texttt{reserved.py} exige uma autorização em JSON (citação, finalidade, âmbito, número
+de rondas) e um protocolo declarado \emph{antes} de abrir, e regista cada acesso; tem testes
+próprios. Doze autorizações escritas. Num incidente (REV-050) uma leitura autorizada ficou gasta
+porque o gráfico falhou; o agente não alargou a autorização, pediu outra e corrigiu o código para
+guardar os dados antes de desenhar. Mas o \texttt{validation}, declarado «gasto» após a medição
+final (REV-053), voltou a ser usado sobre previsões guardadas para duas versões do filtro (REV-057
+e REV-059), por decisão do utilizador; ficou registado como «terceira utilização», não bloqueado.
+
+\paragraph{Fiabilidade.} Testes sintéticos desde o primeiro dia, de 15 funções para
+\mQuatroFuncTestes{} (256 casos com \texttt{parametrize}); apanharam erros reais (um ângulo de
+180° que virava -180°, uma convolução em viagens mais curtas que a janela). Todos os números do
+relatório entram por 512 macros geradas por código, com o commit de origem no cabeçalho.
+
+\paragraph{Produtividade.} \mQuatroLinhasPy{} linhas de Python, das quais só 1\,921 no
+núcleo (\texttt{phase1}) e 3\,839 em programas de figuras, macros e diagnóstico; 10 figuras
+órfãs. \mQuatroRegisto{} dos \mQuatroCommits{} commits (\,≈\,25\,\%) só tocam em ficheiros de
+registo, e \mQuatroSoMd{} só em Markdown. Pelo menos 10 das 20 revisões do relatório foram
+cosméticas (legendas, paginação, ordem dos anexos), cada uma com entrada no registo, no progresso
+e no handoff.
+
+\paragraph{Síntese.} A única tentativa que terminou, e depressa na parte técnica. O que mais ajudou, nas palavras do
+utilizador: o \texttt{handoff}/\texttt{PROGRESS}/\texttt{REVISION\_LOG}, o manifesto e a
+obrigação de ser explícito ao autorizar validação e teste, a regra do push, e os testes com
+números reprodutíveis. O «muito por pouco» não desapareceu: deslocou-se para a contabilidade
+(registos, horas, cores) e para o código de relatório.
+
+%% =====================================================================
+\section{Comparação entre tentativas}\label{inv:sec:comparacao}
+
+Esta secção compara as quatro tentativas segundo os eixos definidos na introdução. A
+Tabela~\ref{inv:tab:eixos} resume a comparação; o texto discute o que a tabela não mostra.
+
+\begin{table*}[t]
+\centering\small
+\caption{Síntese comparativa das quatro tentativas, por eixo de análise.}
+\label{inv:tab:eixos}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm}LLLL@{}}
+\toprule
+ & \Pum & \Pdois & \Ptres & \Pquatro \\
+\midrule
+Instruções ao agente & tardias, só sobre git & copiadas de \Pum, depois genéricas & metodológicas, por fase & contrato completo desde o início \\
+Comunicação & proposta, revisões, \emph{spec}/\emph{plan} & planos externos e auditorias & plano com decisões D1--D18 & decisões com ID, autorizações escritas \\
+Continuidade & planos não atualizados & estado em vários documentos & plano e mensagens de commit & \texttt{handoff} e \texttt{PROGRESS} \\
+Dados reservados & EDA antes da divisão; dados no git & leitura exploratória & percentis por conjunto & acesso só com autorização e registo \\
+Testes & 14, só no conversor & \texttt{assert} em scripts & \texttt{assert} em scripts & 209 funções (256 casos) \\
+Desvio de esforço & figuras e EDA & documentação & modelos fora do âmbito & registos e relatório \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\subsection{Instruções e comunicação}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\invdir gerado/fig_agents_md.pdf}
+\caption{Tamanho do \texttt{AGENTS.md} em cada commit que o alterou (todas as branches).}
+\label{inv:fig:agents}
+\end{figure*}
+
+A evolução das instruções dadas ao agente passou por três fases (Figura~\ref{inv:fig:agents}). Em
+\Pum{} e \Pdois{} as instruções eram reativas: surgiam depois de um problema e tratavam sobretudo
+de git. Em \Ptres{} tornaram-se metodológicas, com âmbito fechado por fase e um conjunto de
+regras que o agente não podia quebrar. Em \Pquatro{} o \texttt{AGENTS.md} funcionou desde o
+primeiro commit como um contrato de trabalho completo, que incluía as regras de interação que
+faltavam nas tentativas anteriores: explicar cada comando antes de o executar, pedir autorização
+para alterações metodológicas e fazer push apenas a pedido. O tamanho do ficheiro quase não mudou
+em \Pquatro, mas o conteúdo mudou em \mQuatroAgentsVersoes{} versões, quase sempre por decisão
+explícita do utilizador. Duas observações laterais merecem registo. Em \Pdois, copiar sem revisão
+o \texttt{AGENTS.md} de uma versão antiga de \Pum{} fez o agente trabalhar cerca de seis horas com
+instruções desatualizadas. Em \Pquatro, a regra das cores precisou de cinco exceções em duas
+horas, sinal de que estava mal ajustada à fase do relatório.
+
+Quanto à comunicação, o padrão que funcionou em \Pquatro{} foi separar três coisas que nas
+tentativas anteriores estavam misturadas: a decisão do utilizador, registada com um
+identificador; a autorização, escrita e com âmbito definido; e a execução, feita e validada pelo
+agente. As perguntas apresentadas em tabela, com uma recomendação e uma alternativa (decisões
+D1--D8 do plano do relatório), tornaram mais rápido responder ao agente. As queixas do utilizador
+nas primeiras tentativas (regras ignoradas e explicações pouco claras) foram atacadas por dois
+mecanismos: o modelo de mensagem de commit introduzido em \Ptres, pensado para que o utilizador
+percebesse a alteração sem abrir o diff, e a obrigação, em \Pquatro, de explicar comandos e
+efeitos antes de agir.
+
+\subsection{Memória e continuidade}
+
+Nenhuma das três primeiras tentativas tinha um mecanismo para transmitir o estado da conversa
+entre sessões. Os planos de \Pum{} ficaram com as 78 caixas de verificação por marcar; em
+\Pdois{} o estado estava repetido em quatro ou cinco documentos, que se desalinhavam; em \Ptres{}
+o plano e as mensagens de commit guardavam o estado técnico, mas não as perguntas em aberto nem o
+que o utilizador tinha aprovado. A peça que mudou isto em \Pquatro{} foi o \texttt{handoff.md}: um
+ficheiro curto, reescrito de raiz no fim de cada sessão, que indica onde se está, o que ler
+primeiro, o que foi validado e a que horas, e o que falhou. Foi o que permitiu mudar quatro vezes
+de conversa e de modelo coordenador sem perda visível de contexto. O preço foi a redundância: o
+mesmo facto ficava escrito no \texttt{REVISION\_LOG}, no \texttt{PROGRESS}, no \texttt{handoff}
+e, por vezes, no \texttt{README} e em \texttt{docs/00}.
+
+\subsection{Segurança}
+
+A segurança melhorou de tentativa para tentativa. Em \Pum{} a divisão passou de navio para
+viagem, a EDA foi feita antes da divisão e os conjuntos derivados foram versionados no git; em
+\Pdois{} e \Ptres{} já não havia dados no repositório, mas ainda houve leituras exploratórias dos
+conjuntos de validação e teste. O passo decisivo de \Pquatro{} foi substituir intenções por
+mecanismos: um módulo que recusa abrir um conjunto reservado sem autorização escrita, testes desse
+módulo e um registo de acessos. Este mecanismo protegia contra o agente, mas não contra o próprio
+utilizador. O conjunto final foi reutilizado três vezes por decisão deste, e uma ressalva sobre a
+independência de um resultado foi retirada do resumo (REV-068). Ambos ficaram registados; a
+transparência dependeu, portanto, do registo e não do bloqueio. No git, a regra de push só a
+pedido explícito, introduzida na REV-055 depois de pedidos que contradiziam a regra anterior, não
+teve violações registadas.
+
+\subsection{Fiabilidade e reprodutibilidade}
+
+\Pum{} tinha poucos testes, mas bem desenhados; \Pdois{} e \Ptres{} substituíram-nos por
+\texttt{assert} dentro dos scripts e por verificações descritas nas mensagens de commit. \Pquatro{}
+voltou aos testes sintéticos, que passaram de 15 para \mQuatroFuncTestes{} funções e apanharam
+erros reais, e acrescentou a regra de que nenhum número usado no relatório pode resultar de um
+cálculo informal do agente. Com as macros LaTeX geradas a partir dos resultados, esta regra é
+provavelmente a melhor defesa contra a tendência dos agentes para afirmar resultados sem
+evidência. A outra parte da fiabilidade foi a honestidade sobre o que foi verificado: o
+\texttt{handoff} de \Pquatro{} indica o que foi validado, quando, e o que não foi repetido.
+
+\subsection{Distribuição do esforço}\label{inv:sec:esforco}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{\invdir gerado/fig_composicao.pdf}
+\caption{Composição dos repositórios por tipo de ficheiro (união das branches; «Figuras e PDF»
+inclui a bibliografia e os PDF da proposta).}
+\label{inv:fig:composicao}
+\end{figure*}
+
+A queixa central do utilizador, a de que os agentes «faziam muito por pouco», aparece nas quatro
+tentativas, sob formas diferentes (Figura~\ref{inv:fig:composicao}). Em \Pum{} tomou a forma de
+exploração sem fim: 48\,\% do código servia para produzir figuras e nunca se chegou a um modelo.
+Em \Pdois{} deslocou-se para a documentação e a sincronização, com duas auditorias, um plano de
+1\,475 linhas e dez versões do PDF da proposta, sem que o modelo principal fosse treinado. Em
+\Ptres{} apareceu como sobre-engenharia fora do âmbito, com um HMM escrito de raiz e uma BiGRU em
+vez da CNN pedida. Em \Pquatro{} concentrou-se na contabilidade e no relatório: cerca de um quarto
+dos commits só atualizam registos, o código de figuras e diagnóstico tem o dobro das linhas do
+núcleo do modelo, e dez revisões foram apenas cosméticas.
+
+A interpretação mais plausível é que os agentes tendem a preencher o espaço que lhes é dado com
+trabalho visível (figuras, documentos, registos) quando não existe um critério explícito de
+progresso. Em \Pquatro{} o problema diminuiu graças aos marcos executáveis com critério de fecho;
+manteve-se por causa da regra de atualizar os registos em cada interação. Foi esta a razão por que
+o utilizador experimentou uma \emph{skill} de alteração mínima (\emph{Ponytail}), que não deixou
+vestígios no repositório.
+
+Quanto à estrutura, \Pum{} mudou a raiz do repositório duas vezes e \Pdois{} manteve três cópias da
+organização, em \texttt{main} e em dois ramos usados como cópias de segurança. \Ptres{} e
+\Pquatro{} mantiveram uma estrutura limpa, decidida no início, e \Pquatro{} usou etiquetas, e não
+ramos, para guardar versões antigas.
+
+%% =====================================================================
+\section{Discussão}\label{inv:sec:discussao}
+
+\subsection{O que explica a conclusão da quarta tentativa}
+
+A quarta tentativa não terminou por ter mais regras do que as anteriores, mas por ter as regras
+adequadas desde o primeiro commit. Quatro fatores parecem ter sido determinantes. O primeiro foi a
+organização do trabalho em marcos executáveis, cada um com critério de fecho, que impediu a
+exploração indefinida observada em \Pum. O segundo foi a separação entre decisão, autorização e
+execução, que tornou o utilizador responsável pelas escolhas metodológicas e o agente responsável
+por executá-las e por provar o que fez. O terceiro foi a passagem de testemunho entre sessões
+através do \texttt{handoff.md}, que tornou possível trabalhar em várias conversas e com vários
+modelos sem perda de contexto. O quarto foi a exigência de que todos os números viessem de código
+versionado e testado, que eliminou a possibilidade de o agente apresentar resultados sem
+evidência. Vários destes elementos tinham antecedentes nas tentativas anteriores: o modelo de
+commit e o âmbito por fases vieram de \Ptres, a marcação a cores das alterações e o plano
+preparado fora do repositório vieram de \Pdois. A quarta tentativa reuniu-os e acrescentou-lhes
+os mecanismos de controlo que faltavam.
+
+\subsection{Problemas que persistiram}
+
+Três problemas atravessaram as quatro tentativas sem ficarem resolvidos. O primeiro é o desvio de
+esforço discutido na Secção~\ref{inv:sec:esforco}, que em \Pquatro{} se manifestou como contabilidade:
+a atualização obrigatória de dois registos em cada interação (REV-010), os commits feitos apenas
+para registar pushes ou horas, e um \texttt{PROGRESS} e um \texttt{REVISION\_LOG} que, juntos,
+ocupam quase tanto espaço como o código. O segundo é a rigidez de algumas regras, como a das cores
+no LaTeX, que precisou de exceções sucessivas e cuja paleta deixou de ser mantida depois da
+REV-022. O terceiro é a dependência da disciplina do próprio utilizador: os mecanismos de
+\Pquatro{} impediram o agente de usar indevidamente os dados reservados, mas não impediram a
+reutilização do conjunto final por decisão do utilizador. A estes junta-se o tamanho do
+\texttt{AGENTS.md} de \Pquatro{} (\mQuatroAgentsLinhas{} linhas), que continuou escrito para várias
+ferramentas depois de o Claude Code ter sido escolhido na primeira hora.
+
+\subsection{Implicações para projetos futuros}\label{inv:sec:licoes}
+
+Desta comparação resultam algumas recomendações para o próximo projeto. A primeira é chegar cedo
+a um resultado ponta a ponta, por simples que seja, antes de qualquer exploração; cada análise
+exploratória deve ter uma pergunta e um critério de paragem definidos à partida. A segunda é
+escrever as regras no primeiro dia e mantê-las curtas: um \texttt{AGENTS.md} de cerca de cem
+linhas, revisto e não copiado do projeto anterior, e um ficheiro-ponte de poucas linhas para a
+ferramenta escolhida. A terceira é manter a separação entre decisão, autorização e execução, com
+as decisões registadas num único lugar. A quarta é usar mecanismos, e não intenções, para o que
+não pode falhar, como o isolamento dos dados reservados e a origem dos números, e decidir antes de
+começar o que acontece se o conjunto final for reutilizado. A quinta é tornar a continuidade mais
+leve do que em \Pquatro: atualizar o \texttt{handoff} e o \texttt{PROGRESS} no fim de cada
+sessão, e não de cada mensagem, reservar identificadores de revisão para decisões metodológicas e
+substituir as cores no LaTeX por comparações entre versões (por exemplo, com \texttt{latexdiff}).
+Por fim, convém escolher uma ferramenta principal por projeto, delegar noutras apenas tarefas com
+contrato fechado, e decidir a estrutura do repositório no primeiro dia, com dados e bibliografia
+fora do git e versões guardadas em etiquetas.
+
+Estas recomendações foram concretizadas em quatro modelos, guardados em
+\texttt{investigacao\_\allowbreak agentes/\allowbreak kit/} e reproduzidos nos anexos: um \texttt{AGENTS.md} reduzido
+(Anexo~\ref{inv:an:agents}), um \texttt{handoff.md} (Anexo~\ref{inv:an:handoff}), um \texttt{PROGRESS.md}
+que junta o estado e o registo de decisões (Anexo~\ref{inv:an:progress}) e uma lista de verificação
+para o arranque de um projeto (Anexo~\ref{inv:an:checklist}).
+
+\subsection{Limitações}\label{inv:sec:validade}
+
+Este estudo tem várias limitações. As conversas com os agentes não estão versionadas, pelo que o
+que o utilizador pediu só se observa pelos efeitos no repositório; os motivos dos recomeços e as
+frustrações vêm do próprio utilizador ou são inferências. A ferramenta usada em cada tentativa foi
+inferida a partir de vestígios, e a ausência de vestígios não prova que uma ferramenta não tenha
+sido usada. As métricas de volume (linhas, commits, ficheiros) medem esforço visível e não valor.
+A quarta tentativa beneficiou de tudo o que se aprendeu antes, incluindo o conhecimento do
+problema, pelo que nem toda a melhoria se deve ao fluxo de trabalho ou à ferramenta. Por fim, os
+relatórios por repositório foram produzidos por subagentes; as afirmações centrais foram
+verificadas por amostragem, mas não todas.
+
+%% =====================================================================
+\section{Conclusão}
+
+As quatro tentativas mostram que, num projeto feito com agentes de IA, o fluxo de trabalho pesa
+tanto como o código. As primeiras tentativas falharam por falta de critério de progresso, de
+regras escritas a tempo e de memória entre sessões; a última terminou porque reuniu, desde o
+início, marcos executáveis, controlo explícito do utilizador sobre as decisões, isolamento
+auditável dos dados e números com origem em código. O problema que menos evoluiu foi a tendência
+para produzir trabalho visível em vez de progresso, que apenas mudou de forma de tentativa para
+tentativa. O kit de arranque proposto procura conservar o que funcionou e reduzir o custo do
+registo, para que o próximo projeto comece já com um fluxo de trabalho estável.
+
+%% =====================================================================
+\section*{Declaração de uso de inteligência artificial}
+\addcontentsline{toc}{section}{Declaração de uso de inteligência artificial}
+
+Este documento foi gerado automaticamente com inteligência artificial, coerentemente com o
+fluxo de trabalho com agentes usado em todo o projeto. Foi produzido pelo Claude Code (modelo
+Claude Opus 5.5, da Anthropic) a pedido e sob a orientação de Dinis Rosa, que definiu o âmbito,
+as fontes, o público e o formato através de perguntas e respostas. A análise dos repositórios
+foi feita por quatro subagentes (Claude Opus), um por repositório, só em modo de leitura; o
+agente coordenador integrou os relatórios, verificou por amostragem as afirmações centrais,
+escreveu o script de métricas, os modelos do kit e este texto. As perceções pessoais (o que
+frustrou, o que funcionou, porque se recomeçou) são do autor; o resto deve ser lido como uma
+análise assistida por IA, com as limitações da Secção~\ref{inv:sec:validade}. A passagem para o
+modelo IJCAI e para o Anexo~D do relatório (REV-101) foi feita com o modelo Claude Opus 5.5, sem
+mudar o conteúdo.
+
+%% =====================================================================
+\anexosInvestigacao
+\section{Métricas e como reproduzi-las}\label{inv:an:metricas}
+
+Para regenerar \texttt{gerado/} (a partir da raiz do repositório, com clones dos quatro
+repositórios):
+
+\begin{lstlisting}
+git clone https://github.com/DinisRosa/IACH-AIS-Project.git    /tmp/r/P1
+git clone https://github.com/DinisRosa/IACH-AIS-Project_2.git  /tmp/r/P2
+git clone https://github.com/DinisRosa/IACH-AIS-Project_3.git  /tmp/r/P3
+git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git  /tmp/r/P4
+iach-ais-venv-4/bin/python investigacao_agentes/scripts/metricas_git.py \
+    P1=/tmp/r/P1 P2=/tmp/r/P2 P3=/tmp/r/P3 P4=/tmp/r/P4
+\end{lstlisting}
+
+\begin{table*}[t]
+\centering\small
+\caption{Todas as métricas usadas (as de \Pquatro{} medidas no commit \texttt{0337bfa}).}
+\begin{tabularx}{\textwidth}{@{}Lrrrr@{}}
+\toprule
+Métrica & \Pum & \Pdois & \Ptres & \Pquatro \\
+\midrule
+Commits (todas as branches) & \mUmCommits & \mDoisCommits & \mTresCommits & \mQuatroCommits \\
+Dias com commits & \mUmDias & \mDoisDias & \mTresDias & \mQuatroDias \\
+Branches remotas & \mUmBranches & \mDoisBranches & \mTresBranches & \mQuatroBranches \\
+Ficheiros versionados (união das branches) & \mUmFicheiros & \mDoisFicheiros & \mTresFicheiros & \mQuatroFicheiros \\
+Linhas Python sem testes (branch por defeito) & \mUmLinhasPy & \mDoisLinhasPy & \mTresLinhasPy & \mQuatroLinhasPy \\
+Linhas de testes & \mUmLinhasTestes & \mDoisLinhasTestes & \mTresLinhasTestes & \mQuatroLinhasTestes \\
+Funções \texttt{def test\_} & \mUmFuncTestes & \mDoisFuncTestes & \mTresFuncTestes & \mQuatroFuncTestes \\
+Linhas Markdown & \mUmLinhasMd & \mDoisLinhasMd & \mTresLinhasMd & \mQuatroLinhasMd \\
+Versões do AGENTS.md & \mUmAgentsVersoes & \mDoisAgentsVersoes & \mTresAgentsVersoes & \mQuatroAgentsVersoes \\
+Linhas do AGENTS.md (primeira / última) & \mUmAgentsPrimeiro{} / \mUmAgentsLinhas & \mDoisAgentsPrimeiro{} / \mDoisAgentsLinhas & \mTresAgentsPrimeiro{} / \mTresAgentsLinhas & \mQuatroAgentsPrimeiro{} / \mQuatroAgentsLinhas \\
+Commits com \emph{trailer} de coautoria & \mUmCoAutor & \mDoisCoAutor & \mTresCoAutor & \mQuatroCoAutor \\
+Commits só de registo (PROGRESS, REVISION\_LOG, handoff, README) & \mUmRegisto & \mDoisRegisto & \mTresRegisto & \mQuatroRegisto \\
+Commits só com Markdown & \mUmSoMd & \mDoisSoMd & \mTresSoMd & \mQuatroSoMd \\
+Commits que citam um ID REV & \mUmComRev & \mDoisComRev & \mTresComRev & \mQuatroComRev \\
+\bottomrule
+\end{tabularx}
+\end{table*}
+
+\section{Modelo de AGENTS.md}\label{inv:an:agents}
+\lstinputlisting{\invdir kit/AGENTS_modelo.md}
+
+\section{Modelo de handoff.md}\label{inv:an:handoff}
+\lstinputlisting{\invdir kit/handoff_modelo.md}
+
+\section{Modelo de PROGRESS.md}\label{inv:an:progress}
+\lstinputlisting{\invdir kit/PROGRESS_modelo.md}
+
+\section{Checklist de arranque}\label{inv:an:checklist}
+\lstinputlisting{\invdir kit/checklist_arranque.md}

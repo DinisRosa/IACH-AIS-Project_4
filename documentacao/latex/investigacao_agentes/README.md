@@ -1,16 +1,18 @@
 # Investigação de agentes: comparação dos fluxos de trabalho
 
-[REV-084 | cor #1F4E79] [REV-085 | cor #3C3C3C: texto do documento a preto] [REV-086 | cor #8C6D1F: estilo académico]
+[REV-084 | cor #1F4E79] [REV-085 | cor #3C3C3C: texto do documento a preto] [REV-086 | cor #8C6D1F: estilo académico] [REV-101 | cor #B71C1C: modelo IJCAI e Anexo D do relatório]
 
 Estudo de como o projeto AIS foi feito com agentes de IA ao longo de quatro tentativas
 (quatro repositórios GitHub), para recomeçar bem no próximo projeto.
 
-**Documento:** [`comparacao_workflows.pdf`](comparacao_workflows.pdf) (17 páginas; fonte em
-`comparacao_workflows.tex`). Gerado com IA (Claude Code), como declarado no próprio documento.
+**Documento:** [`comparacao_workflows.pdf`](comparacao_workflows.pdf) (10 páginas, no modelo IJCAI do
+relatório). O texto está em `investigacao_corpo.tex`, lido por `comparacao_workflows.tex` (o PDF separado) e
+pelo Anexo D do relatório: corrigir só aí. Gerado com IA (Claude Code), como declarado no próprio documento.
 
 | Pasta / ficheiro | O que é |
 |---|---|
-| `comparacao_workflows.tex` / `.pdf` | O documento: as quatro tentativas, comparação por eixos, balanço, lições e kit |
+| `investigacao_corpo.tex` | O texto do documento: as quatro tentativas, comparação por eixos, balanço, lições e kit |
+| `comparacao_workflows.tex` / `.pdf` | O PDF separado (preâmbulo IJCAI e título; lê `investigacao_corpo.tex`) |
 | `kit/` | Modelos prontos a copiar: `AGENTS_modelo.md`, `handoff_modelo.md`, `PROGRESS_modelo.md`, `checklist_arranque.md` |
 | `scripts/metricas_git.py` | Lê clones dos quatro repositórios (só leitura) e gera `gerado/` |
 | `gerado/` | `metricas.json`, `metricas.tex` (macros usadas no documento) e as três figuras; não editar à mão |
