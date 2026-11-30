@@ -1326,4 +1326,4 @@ Regras:
 - **Fica com os nomes antigos, de propósito:** os ficheiros gerados que registam o comando usado (`latex/generated/`, `viagens/`, `configs/*protocol*.json`, `modelos/resultados_de_referencia.json`) e as entradas anteriores destes registos.
 - **Correspondência no LaTeX:** **atualizado** (guia; comentário no relatório, sem efeito no PDF).
 - **Validação:** etiqueta local `antes-reorganizacao-src` no estado anterior; `git mv` (histórico mantido); 265 testes; os 42 módulos importam; os 10 programas com argparse respondem a `--help`; exemplo do README executado (só treino); `reproducao.ipynb` executado numa cópia, com «RESULTADOS REPRODUZIDOS» (15 551 valores e 13 números; leituras do `test` e do `validation` ao abrigo de `reproducao.json`, registadas); guia compilado sem avisos e revisto em imagem. Não executados: os programas de treino e de resultados (precisam de `results/` ou de conjuntos reservados).
-- **Pendentes:** nenhum; envio só a pedido.
+- **Pendentes:** nenhum. Enviado a pedido do utilizador (2026-11-30, 15:31 WET), com a etiqueta.

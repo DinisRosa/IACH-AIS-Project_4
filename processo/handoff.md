@@ -9,7 +9,7 @@
 - **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
 - O `README.md` e o guia (13 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` **não** foram enviados: só a pedido.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). O commit que regista este envio ficou só local.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/handoff.md e diz-me o ponto de situação.»
