@@ -1454,3 +1454,20 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (galeria e relatório, a preto).
 - **Validação:** galeria com 6 páginas; relatório com 25, sem `??` nem linhas largas, revisto em imagem; 276 testes.
 - **Pendentes:** leitura do utilizador; envio só a pedido.
+
+### REV-104 — Acabamento do relatório: português, repositório e declaração de uso de agentes de IA
+
+- **Data:** 2026-11-30, 22:55 a 23:10 WET.
+- **Cor:** Azul-vivo `#0057D9`, RGB (0, 87, 217). Marcador no `PROGRESS.md`; no LaTeX, `\revtext{rev104}{…}` em todo o texto novo ou substituído, a pedido do utilizador («fazer uma cor nova, para ver onde alteraste»). A galeria é gerada e fica a preto.
+- **O quê** (pontos 1.2 a 1.7 da revisão pedida pelo utilizador; o 1.1, retirar os números de linha, não se faz: ficam, como nas instruções do modelo):
+  - «Abstract» e «References» passam a «Resumo» e «Referências» (relatório, guia e estudo; ambiente `abstract` e `\refname` redefinidos no preâmbulo, sem tocar no `ijcai26.sty`).
+  - Afiliação em português, «Universidade de Coimbra, Departamento de Engenharia Informática», no relatório, no guia, no estudo e no gerador da galeria (`build_trip_gallery_pdf.py`; galeria regenerada).
+  - Secção 5.7: o repositório público (URL), o `README.md`, `reproducao.ipynb`, `codigo/src/pipeline.ipynb`, o guia e os PDF separados dos Anexos B e C.
+  - Secção nova, sem número, antes das referências: «Declaração de uso de agentes de IA» (Claude Code com Haiku, Sonnet e Opus; Abacus.AI para a segunda implementação do filtro, sem dados; ferramentas das tentativas anteriores; o que decidiu o autor; regras do `AGENTS.md`; remissão para o Anexo B). Factos tirados do estudo do Anexo B.
+  - Secção 4.4: «σ = M/6 ≈ 50,2» sem o espaço depois da vírgula (`\ptnum`).
+  - Secção 3.1: o conjunto de dados passa a citar-se como publicado no Zenodo e espelhado no Kaggle, coerente com a referência e com o código, que descarrega do Zenodo.
+  - Guia: o relatório tem 26 páginas (as referências acabam na página 10).
+- **Porquê:** pedido do utilizador depois da revisão do projeto antes da entrega.
+- **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_desenvolvimento.tex`, `comparacao_workflows.tex`, a cor; galeria a preto).
+- **Validação:** relatório (`watch_latex.sh --once`) com 26 páginas, sem `??`, revisto em imagem (páginas 1, 5, 9 e 10); guia 9 páginas e estudo 10, sem erros (os 21 avisos de *hyperref* do guia já existiam); galeria 6 páginas; 276 testes.
+- **Pendentes:** leitura do utilizador (em especial a declaração: confirmar que descreve bem o que ele fez); as referências passam para a página 10 e os anexos começam na 11 (a página 10 fica com uma coluna de referências); envio só a pedido.

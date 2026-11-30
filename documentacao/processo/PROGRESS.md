@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-103, 2026-11-30)
+## Estado atual (REV-104, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -30,17 +30,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas até às referências, 25 com os anexos; todo a preto, números de linha ligados; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas de texto, referências até à 10, 26 com os anexos; a preto salvo o texto da REV-104, a azul `#0057D9`; números de linha ligados, por decisão do utilizador (REV-104); secção sem número «Declaração de uso de agentes de IA» antes das referências; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-103.
+- **Registo de revisões:** REV-001 a REV-104.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Acabamento (REV-104, 2026-11-30):** os números de linha ficam no PDF de entrega (como nas instruções do modelo); «Resumo» e «Referências»; afiliação em português; o relatório indica o repositório e os notebooks e declara o uso de agentes de IA. Texto desta revisão a azul `#0057D9`, para o utilizador ver as alterações.
 - **Galeria numa coluna (REV-103, 2026-11-30):** no Anexo C e no PDF da galeria, cada viagem (título, imagem e tabela) ocupa uma coluna do texto, com a imagem à largura da coluna; aceite pelo utilizador depois de ver o PDF, sabendo que a letra dentro das imagens fica pequena.
 - **Anexos (REV-102, 2026-11-30):** o guia de desenvolvimento sai do relatório (é uma espécie de README); a comparação dos fluxos com agentes passa a Anexo B e a galeria, por ser só imagens, vai para o fim (Anexo C). Substitui a ordem da REV-101.
 - **Anexos (REV-101, 2026-11-30):** por recomendação do professor, a galeria (Anexo B, completa), o guia (Anexo C) e a comparação dos fluxos com agentes (Anexo D) entram no relatório; os três passam ao modelo IJCAI do relatório e continuam a existir como PDF separados, com o texto num só ficheiro. O limite de 15 páginas conta até ao fim das referências (os anexos ficam de fora). Texto a preto. Etiqueta `antes-anexos-b-c-d`.
@@ -1839,3 +1840,16 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Leitura do utilizador.
+
+### 2026-11-30q — Acabamento do relatório antes da entrega [REV-104 | cor #0057D9]
+
+**Feito**
+- Revisão do projeto inteiro a pedido do utilizador, com um plano por prioridades. O utilizador escolheu os pontos 1.2 a 1.7; o 1.1 (retirar os números de linha) não se faz, por decisão do utilizador (ficam, como nas instruções do modelo).
+- «Resumo» e «Referências»; afiliação em português (relatório, guia, estudo, gerador da galeria); repositório e notebooks na Secção 5.7; secção «Declaração de uso de agentes de IA» antes das referências; «≈ 50,2» sem espaço; dados citados como do Zenodo, espelhados no Kaggle. Texto novo a azul (`#0057D9`), a pedido.
+
+**Validado**
+- Relatório com 26 páginas, sem `??`, revisto em imagem; guia 9 e estudo 10 páginas sem erros; galeria regenerada (6); 276 testes.
+
+**Pendentes**
+- Leitura do utilizador; decidir se a cor azul fica até ao fim ou passa a preto antes da entrega.
+- Restantes pontos da revisão: Figura 3 e 8, legenda da Tabela 4, metadados do PDF, enunciado, sigla IACH/IAHC, acesso ao GitHub, etiqueta `antes-reorganizacao-pastas` só local, LICENSE, REV no README, instalação do zero.

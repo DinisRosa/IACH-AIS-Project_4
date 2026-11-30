@@ -1,9 +1,10 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 22:35 WET (UTC+00:00)** (REV-103: na galeria, cada viagem ocupa uma coluna (25 páginas no relatório); REV-102: o guia sai do relatório; anexos A janelamento, B comparação dos fluxos com agentes, C galeria no fim; REV-101: a galeria, o guia e a comparação dos fluxos com agentes passam ao modelo IJCAI do relatório e entram nele como Anexos B, C e D, com o texto num só ficheiro; REV-100: pastas obrigatórias para correr e comandos da linha de comandos no `README.md`, no pipeline e no guia; REV-099: o pipeline diz de onde vem cada função (`rp.` da reprodução, `pl.` só do pipeline); REV-098: o pipeline descarrega sozinho o CSV do Zenodo e cria `data/` quando falta; REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 23:10 WET (UTC+00:00)** (REV-104, a azul `#0057D9`: «Resumo» e «Referências», afiliação em português, repositório e notebooks na Secção 5.7, secção «Declaração de uso de agentes de IA», «≈ 50,2», dados do Zenodo; os números de linha ficam; relatório com 26 páginas; REV-103: na galeria, cada viagem ocupa uma coluna (25 páginas no relatório); REV-102: o guia sai do relatório; anexos A janelamento, B comparação dos fluxos com agentes, C galeria no fim; REV-101: a galeria, o guia e a comparação dos fluxos com agentes passam ao modelo IJCAI do relatório e entram nele como Anexos B, C e D, com o texto num só ficheiro; REV-100: pastas obrigatórias para correr e comandos da linha de comandos no `README.md`, no pipeline e no guia; REV-099: o pipeline diz de onde vem cada função (`rp.` da reprodução, `pl.` só do pipeline); REV-098: o pipeline descarrega sozinho o CSV do Zenodo e cria `data/` quando falta; REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
+- **REV-104** (2026-11-30, 23:10 WET): o utilizador pediu uma revisão do projeto inteiro antes da entrega e escolheu os pontos 1.2 a 1.7 do plano; o 1.1 (retirar números de linha) **não** se faz (decisão do utilizador: ficam, como nas instruções do modelo). Texto novo a **azul `#0057D9`** no relatório, no guia e no estudo, para o utilizador ver onde mudou. O relatório tem agora **26 páginas**: as referências acabam na página 10 (só a coluna da esquerda) e os anexos começam na 11. Os pontos que ficaram por fazer estão em «Em aberto». Commits locais; envio só a pedido.
 - **Anexos** (REV-101, recomendação do professor; ordem da REV-102): o relatório tem 25 páginas: as 9 do trabalho e os anexos A (janelamento, p. 10), B (comparação dos fluxos com agentes, p. 10 a 19) e C (galeria completa, p. 19 a 25, no fim por ser só imagens; cada viagem numa coluna, seis por página, REV-103). O guia de desenvolvimento **não** entra no relatório (REV-102: é uma espécie de README); o seu texto está todo em `guia_desenvolvimento.tex`. A galeria, o guia e o estudo seguem o modelo IJCAI e continuam como PDF separados; o texto do estudo e o da galeria estão num só ficheiro, lido pelo PDF separado e pelo relatório: `documentacao/latex/investigacao_agentes/investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por `build_trip_gallery_pdf`). O limite de 15 páginas conta até às referências. Etiqueta local `antes-anexos-b-c-d`.
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
 - O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `documentacao/processo/`, relatório em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
@@ -54,6 +55,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao
 | REV-097: `pytest`; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` e `codigo/src/pipeline.ipynb` numa cópia; relatório, guia, investigação e galeria | 272 passaram; sem erros; «RESULTADOS REPRODUZIDOS» (15 551 e 13), pipeline sem erros; 10 páginas sem `??`, texto igual ao PDF de entrega; 14 sem avisos; 17, texto igual; 12, muda só a ligação | 17:55 a 18:03 |
 | REV-098: `pipeline.ipynb` num clone limpo, sem `data/` nem `results/`; `pytest`; guia | descarga do Zenodo com MD5 confirmado, pastas criadas, sem erros (2 min 32 s), saídas iguais do passo 2 em diante; 274 passaram; 14 páginas sem avisos | 18:12 a 18:15 |
 | REV-099: notebook (`nbformat.validate`), `pytest`, guia | válido; 274 passaram; 14 páginas sem avisos | 18:23 |
+| REV-104: galeria regenerada, relatório (`watch_latex.sh --once`), guia e estudo (`pdflatex`), `pytest` | relatório 26 páginas sem `??`, revisto em imagem (p. 1, 5, 9, 10); guia 9 e estudo 10 sem erros; galeria 6; 276 passaram | 23:00 a 23:08 |
 | REV-103: galeria regenerada, relatório (`watch_latex.sh --once`), `pytest` | galeria 6 páginas; relatório 25 páginas sem `??` nem linhas largas, revisto em imagem; 276 passaram | 22:24 a 22:33 |
 | REV-102: relatório (`watch_latex.sh --once`), guia e estudo, galeria regenerada, `pytest` | 32 páginas sem `??`; páginas 1 a 9 iguais às de antes da REV-101 salvo «Anexo C» nas páginas 3 e 5; sem avisos; 276 passaram | 22:12 a 22:18 |
 | REV-101: relatório (`watch_latex.sh --once`), guia e estudo (`pdflatex`), galeria (`build_trip_gallery_pdf`), comparação de páginas e de palavras, `pytest` | 40 páginas sem `??`, páginas 1 a 9 iguais píxel a píxel às anteriores; guia 9 e estudo 10 páginas sem avisos; galeria 13; nenhum texto perdido; 276 passaram | 21:58 a 22:07 |
@@ -73,7 +75,7 @@ Não testado: instalação num ambiente novo, treino completo da baseline (162 �
 | `3afe641` | 2026-11-30 22:07 | Passa o guia e o estudo dos agentes ao modelo IJCAI (REV-101) |
 | `3096439` | 2026-11-30 18:38 | Diz que pastas são precisas e como correr tudo pela linha de comandos (REV-100) |
 
-Os commits da REV-103 vêm a seguir. Os anteriores veem-se com `git log`.
+Os commits da REV-103 e da REV-104 vêm a seguir. Os anteriores veem-se com `git log`.
 
 ## Estado e resultados
 
@@ -94,7 +96,7 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 
 **Onde estão os elementos:** p. 3 Figura 1; p. 4 Figuras 2 e 3 e Tabela 1; p. 6 Tabela 2 e Figuras 4 e 5; p. 7 Figuras 6 e 7 e Tabelas 3 e 4; p. 8 Figura 8 e Tabela 5; p. 10 Tabela 6.
 
-**Cópia de entrega:** `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `documentacao/latex/relatorio/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
+**Cópia de entrega:** `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `documentacao/latex/relatorio/build/` sempre que o relatório mudar. O relatório indica o repositório e os notebooks na Secção 5.7 (REV-104).
 
 **Compilar:** `bash documentacao/latex/relatorio/watch_latex.sh` (local, não versionado; recompila `relatorio_pt.tex` para `documentacao/latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf` com `-jobname`) ou os comandos do `README.md`. Compilar o `.tex` sem `-jobname` (por exemplo, num editor) dá `relatorio_pt.pdf`, com o nome errado. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, ou de mudar um `*_corpo.tex` dos anexos, correr `bash documentacao/latex/relatorio/watch_latex.sh --once` ou reiniciá-lo (e compilar também o PDF separado). Com um vigilante a correr, **não** compilar à mão para `documentacao/latex/relatorio/build/`.
 
@@ -103,7 +105,7 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 - O bloco da Figura 8 está no ficheiro **antes** da subsecção que a cita, de propósito.
 - A Tabela 6 e a legenda estão numa `minipage`, para não se separarem.
 - Os anexos vêm depois de `\bibliography`, com `\clearpage`.
-- Verificar: 25 páginas (os Anexos A e B começam na 10), sem `??`, páginas 1 a 9 iguais às anteriores se só mudarem os anexos, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `documentacao/latex/relatorio/` numa pasta temporária.
+- Verificar: 26 páginas desde a REV-104 (referências até à 10; os Anexos A e B começam na 11), sem `??`, páginas 1 a 9 iguais às anteriores se só mudarem os anexos, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `documentacao/latex/relatorio/` numa pasta temporária.
 
 **Números e figuras** (nunca escrever à mão um número empírico):
 
@@ -175,15 +177,14 @@ A lista completa está no topo do `documentacao/processo/PROGRESS.md`. As que ma
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
 - Documentação: ficam só `documentacao/processo/00` e `documentacao/processo/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. As REV-101 a REV-103 ficaram a preto, por decisão do utilizador. **Próximo ID livre: REV-104.**
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. As REV-101 a REV-103 ficaram a preto, por decisão do utilizador. A REV-104 está a azul `#0057D9`, a pedido («para eu ver onde alteraste»); perguntar antes da entrega se passa a preto. **Próximo ID livre: REV-105.**
 
 ## Em aberto (nada disto bloqueia)
 
-- Decidir se o relatório menciona o notebook.
 
 - **Enunciado:** não está no projeto e não foi visto; convém confirmar se diz alguma coisa sobre a ordem dos anexos.
 - Pequenas coisas de aspeto assinaladas ao utilizador ou notadas, sem decisão: a Figura 3 escreve «50.2» e «0.65» com ponto; a linha temporal da Figura 8 diz «antes» e «depois» em vez de «baseline» e «baseline + pós-processamento»; a legenda da Tabela 4 ainda diz «teste (otimista)», sem a explicação que a Tabela 6 ganhou; nas listagens do kit (Anexo B) alguns números de linha sobrepõem-se (desaparece quando se retirarem os números de linha).
-- Versão final: traduzir «Abstract» e «References» e retirar os números de linha, quando pedido.
+- Restantes pontos da revisão da REV-104 (por decidir): metadados do PDF (título e autor vazios); confirmar o enunciado; sigla IACH (repositório, guia) contra IAHC (PDF); confirmar o acesso do professor ao GitHub; a etiqueta `antes-reorganizacao-pastas` está no `README.md` mas só existe localmente; não há LICENSE; referências REV- no `README.md`; nunca se testou uma instalação do zero (clone, venv novo, notebooks, `pytest`); a página 10 só tem uma coluna de referências.
 - Limitações dos dados: CRS (hipótese WGS84), 128 contra 123 trajetórias, fiabilidade das anotações, cálculo de `distanceToShore`.
 - Arrumação técnica opcional: testes dos programas de treino e de figuras; unificar `class_metrics`.
 
@@ -229,7 +230,7 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-104).
+1. A leitura do utilizador da REV-104 (em especial a declaração de uso de agentes de IA) e os restantes pontos da revisão (REV-105).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
