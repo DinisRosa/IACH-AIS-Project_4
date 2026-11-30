@@ -3,7 +3,7 @@ data/
 data/123_fishing_trajs.csv
 *.csv
 # Manifesto da divisão por ID: versionado (decisão do utilizador, REV-006)
-!manifests/split_manifest_seed42.csv
+!codigo/manifests/split_manifest_seed42.csv
 *.parquet
 *.xlsx
 
@@ -21,7 +21,7 @@ checkpoints/
 models/
 *.pt
 # Modelos congelados da entrega, para o notebook de reprodução (decisão do utilizador, REV-088)
-!modelos/*.pt
+!codigo/modelos/*.pt
 *.pth
 *.ckpt
 *.h5
@@ -29,15 +29,15 @@ results/
 outputs/
 
 # Ficheiros auxiliares do LaTeX
-latex/**/*.aux
-latex/**/*.log
-latex/**/*.out
-latex/**/*.toc
-latex/**/*.bbl
-latex/**/*.blg
-latex/**/*.fls
-latex/**/*.fdb_latexmk
-latex/**/*.synctex.gz
+documentacao/latex/**/*.aux
+documentacao/latex/**/*.log
+documentacao/latex/**/*.out
+documentacao/latex/**/*.toc
+documentacao/latex/**/*.bbl
+documentacao/latex/**/*.blg
+documentacao/latex/**/*.fls
+documentacao/latex/**/*.fdb_latexmk
+documentacao/latex/**/*.synctex.gz
 
 # Sistema operativo e editores
 .DS_Store
@@ -46,11 +46,13 @@ Thumbs.db
 .vscode/
 *.swp
 
-# PDF e auxiliares do relatório gerados por latex/relatorio/watch_latex.sh
-latex/relatorio/build/
+# PDF e auxiliares do relatório gerados por documentacao/latex/relatorio/watch_latex.sh
+documentacao/latex/relatorio/build/
 # Vigilante local do relatório (não faz parte do projeto)
-latex/relatorio/watch_latex.sh
+documentacao/latex/relatorio/watch_latex.sh
 *.egg-info/
 
 # Bibliografia local (PDFs de artigos; não vão para o GitHub, decisão do utilizador 2026-11-25)
-docs/bibliografia/
+documentacao/bibliografia/*
+# ...mas a lista dos artigos vai (REV-097)
+!documentacao/bibliografia/README.md

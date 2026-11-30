@@ -1,4 +1,4 @@
-# Metadados mínimos para tornar `src/ais` importável (instalação editável no venv do projeto).
+# Metadados mínimos para tornar `codigo/src/ais` importável (instalação editável no venv do projeto).
 # As versões das dependências ficam em requirements.txt, a fonte única; não se repetem aqui.
 [build-system]
 requires = ["setuptools"]
@@ -11,8 +11,8 @@ description = "Segmentação de viagens AIS em pesca e navegação com CNN 1D"
 requires-python = ">=3.12"
 
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["codigo/src"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
-pythonpath = ["src"]
+testpaths = ["codigo/tests"]
+pythonpath = ["codigo/src"]

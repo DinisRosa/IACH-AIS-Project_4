@@ -2,7 +2,7 @@
 
 <!-- Gerado por ais.cli.build_trip_gallery. Não editar à mão. -->
 
-Uma imagem por viagem dos conjuntos de teste e de validação, com a classe de cada ponto: **azul** é navegação e **laranja** é pesca. O método e a discussão estão no relatório ([`latex/relatorio/relatorio_pt.tex`](../latex/relatorio/relatorio_pt.tex)).
+Uma imagem por viagem dos conjuntos de teste e de validação, com a classe de cada ponto: **azul** é navegação e **laranja** é pesca. O método e a discussão estão no relatório ([`documentacao/latex/relatorio/relatorio_pt.tex`](../documentacao/latex/relatorio/relatorio_pt.tex)).
 
 | Linha | O que é |
 |---|---|
