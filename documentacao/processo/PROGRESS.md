@@ -1759,4 +1759,4 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - O `README.md` no disco tinha, antes desta alteração, os blocos de comandos da instalação juntos (dois comandos por bloco), diferente do commit `5888227`; não foi feito nesta sessão e ficou de fora do commit, à espera do utilizador.
 
 **Pendentes**
-- Envio para o GitHub, só a pedido; decidir sobre os blocos do `README.md`.
+- Nenhum. Os blocos juntos do `README.md` eram do utilizador e entraram, a seu pedido, em `a9a3211`; enviado a pedido (18:17 WET, `origin/main` em `a9a3211`).

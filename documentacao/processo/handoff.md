@@ -14,7 +14,7 @@
 - **Os LaTeX** (REV-096) estão em `documentacao/latex/`, um por subpasta: `relatorio/` (também a proposta, `build/` e o vigilante), `guia_desenvolvimento/`, `investigacao_agentes/`. Etiqueta local `antes-reorganizacao-latex`.
 - **Os testes** (REV-095) estão nas mesmas pastas que o código (`codigo/tests/README.md`; etiqueta local `antes-reorganizacao-tests`).
 - **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `codigo/src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista esse envio também foi enviado, a pedido (`9f59b47`). A REV-098 só a pedido. Para confirmar: `git status -sb`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-097 estão no `origin/main`: a REV-097 foi enviada a pedido (2026-11-30, 18:05 WET; `origin/main` em `dd2240e`, confirmado com `git ls-remote`). A etiqueta `antes-reorganizacao-pastas` é só local. O commit que regista esse envio também foi enviado, a pedido (`9f59b47`). A REV-098 e os blocos de comandos do `README.md` (alteração do utilizador) foram enviados a pedido (2026-11-30, 18:17 WET; `origin/main` em `a9a3211`, confirmado com `git ls-remote`). O commit que regista este envio fica por enviar. Para confirmar: `git status -sb`.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
 Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao/processo/handoff.md e diz-me o ponto de situação.»
@@ -221,9 +221,8 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 ## O que fazer a seguir
 
 1. Os ajustes que vierem da leitura do utilizador (REV-099).
-2. Decidir com o utilizador os blocos de comandos do `README.md` (alteração no disco, fora dos commits).
-3. Se pedido: os pontos de «Em aberto».
-4. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
+2. Se pedido: os pontos de «Em aberto».
+3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
 ## Regras a não esquecer
 
