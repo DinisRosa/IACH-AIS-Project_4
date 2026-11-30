@@ -24,9 +24,36 @@
 \usepackage{amsmath}
 \usepackage{booktabs}
 \usepackage{xcolor}
+% Para os Anexos C e D (REV-101): o guia e o estudo dos agentes usam estes pacotes.
+\usepackage{tabularx}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{listings}
+\DeclareUnicodeCharacter{2248}{\ensuremath{\approx}}
+% « e » vêm da codificação T1; o resto do texto fica em OT1, como antes.
+\usepackage[T1,OT1]{fontenc}
+\DeclareTextSymbolDefault{\guillemetleft}{T1}
+\DeclareTextSymbolDefault{\guillemetright}{T1}
+\DeclareTextSymbolDefault{\guillemotleft}{T1}
+\DeclareTextSymbolDefault{\guillemotright}{T1}
 
 \renewcommand{\figurename}{Figura}
 \renewcommand{\tablename}{Tabela}
+
+% Anexos B a D (REV-101): os textos da galeria, do guia e do estudo dos agentes são os dos PDF separados.
+% Lá, as secções descem um nível (a secção de cada um passa a subsecção do anexo) e o resumo passa a parágrafo.
+\let\secaoOriginal\section
+\let\subsecaoOriginal\subsection
+\let\subsubsecaoOriginal\subsubsection
+\let\paragrafoOriginal\paragraph
+\newcommand{\anexoDesceNivel}{\let\section\subsecaoOriginal\let\subsection\subsubsecaoOriginal
+  \let\subsubsection\paragrafoOriginal\let\paragraph\subparagraph
+  \renewenvironment{abstract}{\par\noindent\textbf{Resumo.}\ \ignorespaces}{\par}}
+\newcommand{\anexoRepoeNivel}{\let\section\secaoOriginal\let\subsection\subsecaoOriginal
+  \let\subsubsection\subsubsecaoOriginal\let\paragraph\paragrafoOriginal}
+\newcommand{\galdir}{../../../viagens/}
+\newcommand{\invdir}{../investigacao_agentes/}
+\newcommand{\anexosInvestigacao}{}
 
 % Para marcar revisões: \revtext{revNNN}{texto}, com a cor do REVISION_LOG.md. Em REV-072, a pedido, todo o texto está a preto.
 \newcommand{\revtext}[2]{{\color{#1}#2}}
@@ -522,8 +549,37 @@ J50 & Teste & Pesca & \resJCTestePescaReal & \resJCTestePescaPrec & \resJCTesteP
 \section{Anexo: galeria de viagens}
 \label{sec:galeria}
 
-A galeria mostra, viagem a viagem, a classe real e a prevista em cada ponto: nas \resSelViagens{} viagens de teste, pela \emph{baseline}, por J0, por J50 e pela \emph{baseline} com o filtro; nas \resVaViagens{} de validação, pela \emph{baseline} sem e com o filtro. Cada viagem traz a exatidão e o número de segmentos de pesca. Foi gerada a partir das previsões guardadas, só para consulta, e valem as ressalvas da Secção~\ref{sec:limitacoes}. O PDF está no repositório do projeto:
+A galeria mostra, viagem a viagem, a classe real e a prevista em cada ponto: nas \resSelViagens{} viagens de teste, pela \emph{baseline}, por J0, por J50 e pela \emph{baseline} com o filtro; nas \resVaViagens{} de validação, pela \emph{baseline} sem e com o filtro. Cada viagem traz a exatidão e o número de segmentos de pesca. Foi gerada a partir das previsões guardadas, só para consulta, e valem as ressalvas da Secção~\ref{sec:limitacoes}. Reproduz-se a seguir e também está em PDF no repositório do projeto:
 
 {\small\urlstyle{tt}\url{https://github.com/DinisRosa/IACH-AIS-Project_4/blob/main/viagens/galeria_viagens.pdf}}
+
+% A galeria passa a uma coluna nas viagens (\onecolumn dentro do texto), por isso não fica num grupo.
+\anexoDesceNivel
+\input{../../../viagens/galeria_corpo}
+\anexoRepoeNivel
+\twocolumn
+
+% Anexos C e D (REV-101): cada um num grupo, para o estilo do documento não passar para o resto.
+\setcounter{secnumdepth}{3}
+\section{Anexo: guia de desenvolvimento}
+\label{sec:guia}
+
+Este anexo reproduz o guia de desenvolvimento do projeto: como funciona, como se usa e testa e para que serve cada pasta e ficheiro do repositório. Também existe como PDF separado, em \path{documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf}.
+
+\begingroup
+\anexoDesceNivel
+\input{../guia_desenvolvimento/guia_corpo}
+\endgroup
+
+\clearpage
+\section{Anexo: comparação dos fluxos de trabalho com agentes}
+\label{sec:investigacao}
+
+Este anexo reproduz o estudo que compara o fluxo de trabalho com agentes de IA nas quatro tentativas do projeto, com as métricas e os modelos do kit de arranque. Também existe como PDF separado, em \path{documentacao/latex/investigacao_agentes/comparacao_workflows.pdf}.
+
+\begingroup
+\anexoDesceNivel
+\input{../investigacao_agentes/investigacao_corpo}
+\endgroup
 
 \end{document}

@@ -6,7 +6,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `documentacao/latex/relatorio/relatorio_pt.tex`) |
+| **Relatório** | [`documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `documentacao/latex/relatorio/relatorio_pt.tex`). Os anexos trazem a galeria de viagens (B), o guia de desenvolvimento (C) e a comparação dos fluxos de trabalho com agentes (D) |
 | **Ver o projeto a correr, passo a passo** | [`codigo/src/pipeline.ipynb`](codigo/src/pipeline.ipynb) (já vem executado, com as saídas) |
 | **Conferir os resultados do relatório** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
@@ -200,7 +200,7 @@ Verificam o código (não a qualidade do modelo), quase todos com dados inventad
 iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
-Esperado: `274 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
+Esperado: `276 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
 
 ## Usar os modelos em Python
 
@@ -299,8 +299,8 @@ Os PDF dos artigos ficam só na máquina do autor, fora do git; a lista, com tí
 | Subpasta | O que é |
 |---|---|
 | [`relatorio/`](documentacao/latex/relatorio/) | O relatório ([PDF](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
-| [`guia_desenvolvimento/`](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro |
-| [`investigacao_agentes/`](documentacao/latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas |
+| [`guia_desenvolvimento/`](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro (também o Anexo C do relatório; texto em `guia_corpo.tex`) |
+| [`investigacao_agentes/`](documentacao/latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas (também o Anexo D do relatório; texto em `investigacao_corpo.tex`) |
 
 ## Código (`codigo/src/ais/`)
 
@@ -333,12 +333,15 @@ pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAH
 (cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IAHC_DINIS_ROSA)
 ```
 
-Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `documentacao/latex/relatorio/build/`; o de `documentacao/latex/relatorio/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `documentacao/latex/relatorio/generated/`, que não se editam à mão. O Anexo B liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
+Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `documentacao/latex/relatorio/build/`; o de `documentacao/latex/relatorio/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `documentacao/latex/relatorio/generated/`, que não se editam à mão. O Anexo B tem a galeria (`viagens/galeria_corpo.tex`) e liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
+
+Os Anexos B a D lêem o texto dos PDF separados (`viagens/galeria_corpo.tex`, `documentacao/latex/guia_desenvolvimento/guia_corpo.tex` e `documentacao/latex/investigacao_agentes/investigacao_corpo.tex`): uma correção faz-se só nesse ficheiro e aparece nos dois PDF, depois de compilar o relatório e o PDF separado (`pdflatex guia_desenvolvimento.tex` ou `pdflatex comparacao_workflows.tex`, duas vezes, na sua pasta; a galeria com `python -m ais.galeria_viagens.build_trip_gallery_pdf`). O vigilante `watch_latex.sh` só reage a `relatorio_pt.tex` e `references.bib`: depois de mudar um destes ficheiros, correr `bash documentacao/latex/relatorio/watch_latex.sh --once`.
 
 ## Versões anteriores (etiquetas git)
 
 | Etiqueta | O que guarda |
 |---|---|
+| `antes-anexos-b-c-d` | O repositório antes de a galeria, o guia e o estudo dos agentes entrarem no relatório como anexos e passarem ao modelo IJCAI (REV-101) |
 | `antes-reorganizacao-pastas` | O repositório antes de juntar as pastas em `codigo/` e `documentacao/` (REV-097) |
 | `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` (REV-096) |
 | `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas (REV-095) |
