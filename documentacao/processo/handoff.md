@@ -1,29 +1,30 @@
 # Handoff — Projeto AIS
 
-**Atualizado em 2026-11-30 17:01 WET (UTC+00:00)** (REV-096: os três LaTeX em `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/`; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`, o projeto passo a passo; REV-093: o `.tex` volta a `relatorio_pt.tex` e o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf`, com `-jobname`; REV-092: nome do PDF; REV-091: código de `src/ais/` dividido em pastas por parte do trabalho; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
+**Atualizado em 2026-11-30 18:05 WET (UTC+00:00)** (REV-097: pastas juntas em `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/` com `00` e `01`, `bibliografia/` com a lista dos PDF); REV-096: os três LaTeX em `latex/`, um por subpasta; REV-095: `tests/` dividido nas mesmas pastas que `src/ais/`; REV-094: notebook `src/pipeline.ipynb`; REV-091 a REV-093: código em pastas e nome do PDF; antes, REV-088 a REV-090: notebook de reprodução, arrumação para entrega e instruções de uso). Os caminhos entre parênteses são os de cada revisão. As horas são WET, lidas com `date` ou do `git log`. Versões anteriores estão no histórico do git.
 
 ## Ponto de situação
 
 - O trabalho técnico está **feito**: preparação, CNN baseline, janelas (J0, J50), medição final no `validation` e filtro temporal.
-- O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `processo/`, relatório em `latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
-- **`src/pipeline.ipynb`** (REV-094) mostra o projeto a correr, passo a passo (funções em `src/ais/reproducao/pipeline.py`; autorização `configs/authorizations/pipeline.json`; `TREINAR = False` por omissão; viagem do gráfico em `VIAGEM`).
-- **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
-- O `README.md` e o guia (13 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
-- **Os LaTeX** (REV-096) estão em `latex/`, um por subpasta: `relatorio/` (também a proposta, `build/` e o vigilante), `guia_desenvolvimento/`, `investigacao_agentes/`. Etiqueta local `antes-reorganizacao-latex`.
-- **Os testes** (REV-095) estão nas mesmas pastas que o código (`tests/README.md`; etiqueta local `antes-reorganizacao-tests`).
-- **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
-- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-095 foram enviadas; a REV-096 só a pedido. Para confirmar: `git status -sb`.
+- O repositório está **arrumado para entrega** ao professor (REV-089): `README.md` reescrito, ficheiros do trabalho com agentes em `documentacao/processo/`, relatório em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, ficheiros sem uso retirados (etiqueta `antes-da-entrega`).
+- **`codigo/src/pipeline.ipynb`** (REV-094) mostra o projeto a correr, passo a passo (funções em `codigo/src/ais/reproducao/pipeline.py`; autorização `codigo/configs/authorizations/pipeline.json`; `TREINAR = False` por omissão; viagem do gráfico em `VIAGEM`).
+- **`reproducao.ipynb`** (REV-088) repete os resultados com os modelos de `codigo/modelos/` e compara-os com os originais: 15 551 valores e 13 números do relatório iguais.
+- O `README.md` e o guia (14 páginas) explicam como o projeto funciona, como instalar, testar e usar (REV-090).
+- **As pastas** (REV-097): na raiz ficam `codigo/` (código, testes, configurações, manifesto e modelos), `documentacao/` (LaTeX, `processo/` e `bibliografia/`), `viagens/`, `reproducao.ipynb` e os ficheiros de configuração; `data/` e `results/` locais. A pasta `docs/` deixou de existir (`00` e `01` estão em `documentacao/processo/`). Os PDF da bibliografia são locais; a lista vai para o git (`documentacao/bibliografia/README.md`). Etiqueta local `antes-reorganizacao-pastas`.
+- **Os LaTeX** (REV-096) estão em `documentacao/latex/`, um por subpasta: `relatorio/` (também a proposta, `build/` e o vigilante), `guia_desenvolvimento/`, `investigacao_agentes/`. Etiqueta local `antes-reorganizacao-latex`.
+- **Os testes** (REV-095) estão nas mesmas pastas que o código (`codigo/tests/README.md`; etiqueta local `antes-reorganizacao-tests`).
+- **O código está numa pasta por parte do trabalho** (REV-091): `divisao_dados`, `limpeza_dados`, `cnn_comum`, `modelo_baseline`, `modelo_janelas` (J0 e J50), `avaliacao`, `medicao_final`, `pos_processamento`, `galeria_viagens`, `reproducao`. Cada uma tem um `README.md`; `codigo/src/ais/README.md` tem a tabela dos nomes antigos (`ais.cli.…`, `ais.phase1.…`), que ainda aparecem nos ficheiros gerados antes. Etiqueta local `antes-reorganizacao-src`.
+- As REV-088 a REV-090 e a etiqueta `antes-da-entrega` foram enviadas (pedido de 2026-11-30, 13:47 WET). Os commits da REV-091 e a etiqueta `antes-reorganizacao-src` foram enviados a pedido (2026-11-30, 15:31 WET; `origin/main` em `ac45c3c`, confirmado com `git ls-remote`). Os commits que registam o envio também foram enviados, a pedido. As REV-092 a REV-096 estão no `origin/main` (`574e166`, visto com `git status -sb` a 2026-11-30, 17:52 WET); a REV-097 só a pedido. Para confirmar: `git status -sb`.
 - **Próximo passo:** a leitura do relatório pelo utilizador e os ajustes que dela saírem.
 
-Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/handoff.md e diz-me o ponto de situação.»
+Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o documentacao/processo/handoff.md e diz-me o ponto de situação.»
 
 ## Como retomar (ler por esta ordem)
 
 1. `AGENTS.md`: regras fixas (o `CLAUDE.md` manda lê-lo antes de qualquer ação).
-2. Este ficheiro (`processo/handoff.md`).
-3. O topo do `processo/PROGRESS.md` (estado, decisões, pendências).
-4. `latex/relatorio/relatorio_pt.tex` ou o PDF em `latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf`.
-5. Só se for preciso: `docs/00` (modelos, protocolos, acesso e referências verificadas), `docs/01` (dados) e `processo/REVISION_LOG.md`.
+2. Este ficheiro (`documentacao/processo/handoff.md`).
+3. O topo do `documentacao/processo/PROGRESS.md` (estado, decisões, pendências).
+4. `documentacao/latex/relatorio/relatorio_pt.tex` ou o PDF em `documentacao/latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf`.
+5. Só se for preciso: `documentacao/processo/00` (modelos, protocolos, acesso e referências verificadas), `documentacao/processo/01` (dados) e `documentacao/processo/REVISION_LOG.md`.
 6. Antes de agir: `git status -sb`, `git log --oneline -10`, os testes e ver se há um vigilante do LaTeX a correr (o utilizador pode ter alterado o `.tex`).
 
 ## Última validação (2026-11-30)
@@ -46,6 +47,7 @@ Mensagem sugerida para abrir a nova conversa: «Lê o AGENTS.md e o processo/han
 | REV-094: `src/pipeline.ipynb` (`nbconvert --inplace`), `TREINAR = True` no J50, `reproducao.ipynb` numa cópia, `pytest`, guia | correram; números do relatório; 272 passaram; 13 páginas sem avisos | 16:10 a 16:30 |
 | REV-095: `pytest tests/` antes e depois de dividir `tests/` em pastas | 272 recolhidos e a passar, nenhum saltado | 16:41 a 16:44 |
 | REV-096: relatório, guia e investigação compilados nas pastas novas; galeria; `pytest`; `reproducao.ipynb` numa cópia | 10 páginas sem `??`, texto igual; 13 sem avisos; 17, texto igual; 272 passaram | 16:57 a 17:01 |
+| REV-097: `pytest`; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` e `codigo/src/pipeline.ipynb` numa cópia; relatório, guia, investigação e galeria | 272 passaram; sem erros; «RESULTADOS REPRODUZIDOS» (15 551 e 13), pipeline sem erros; 10 páginas sem `??`, texto igual ao PDF de entrega; 14 sem avisos; 17, texto igual; 12, muda só a ligação | 17:55 a 18:03 |
 
 Não testado: instalação num ambiente novo, descarga do CSV pelo notebook, treino completo da baseline (162 épocas), Windows, macOS, outra máquina; o estado do GitHub não foi consultado. O que mudar depois destas horas **não foi** validado por este handoff.
 
@@ -82,20 +84,20 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 
 **Onde estão os elementos:** p. 3 Figura 1; p. 4 Figuras 2 e 3 e Tabela 1; p. 6 Tabela 2 e Figuras 4 e 5; p. 7 Figuras 6 e 7 e Tabelas 3 e 4; p. 8 Figura 8 e Tabela 5; p. 10 Tabela 6.
 
-**Cópia de entrega:** `latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `latex/relatorio/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
+**Cópia de entrega:** `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`; copiar de `documentacao/latex/relatorio/build/` sempre que o relatório mudar. O relatório ainda não menciona o notebook (decisão pendente).
 
-**Compilar:** `bash latex/relatorio/watch_latex.sh` (local, não versionado; recompila `relatorio_pt.tex` para `latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf` com `-jobname`) ou os comandos do `README.md`. Compilar o `.tex` sem `-jobname` (por exemplo, num editor) dá `relatorio_pt.pdf`, com o nome errado. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, correr `bash latex/relatorio/watch_latex.sh --once` ou reiniciá-lo. Com um vigilante a correr, **não** compilar à mão para `latex/relatorio/build/`.
+**Compilar:** `bash documentacao/latex/relatorio/watch_latex.sh` (local, não versionado; recompila `relatorio_pt.tex` para `documentacao/latex/relatorio/build/relatorio_IAHC_DINIS_ROSA.pdf` com `-jobname`) ou os comandos do `README.md`. Compilar o `.tex` sem `-jobname` (por exemplo, num editor) dá `relatorio_pt.pdf`, com o nome errado. O vigilante só reage a `relatorio_pt.tex` e `references.bib`: depois de gerar macros ou figuras, correr `bash documentacao/latex/relatorio/watch_latex.sh --once` ou reiniciá-lo. Com um vigilante a correr, **não** compilar à mão para `documentacao/latex/relatorio/build/`.
 
 **Disposição (frágil; rever depois de mexer em texto ou figuras):**
 - No preâmbulo, `\dbltopfraction` 0,95, `\textfraction` 0,25 e contadores de flutuantes (REV-080, 081).
 - O bloco da Figura 8 está no ficheiro **antes** da subsecção que a cita, de propósito.
 - A Tabela 6 e a legenda estão numa `minipage`, para não se separarem.
 - Os anexos vêm depois de `\bibliography`, com `\clearpage`.
-- Verificar: 10 páginas, sem `??`, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `latex/relatorio/` numa pasta temporária.
+- Verificar: 10 páginas, sem `??`, e números de linha fora das colunas (com `pdftotext -bbox`, a posição horizontal fica antes de 53 pt ou depois de 559 pt). Para comparar disposições, usar uma cópia de `documentacao/latex/relatorio/` numa pasta temporária.
 
 **Números e figuras** (nunca escrever à mão um número empírico):
 
-| Ficheiro em `latex/relatorio/` | Gerado por (programa em `src/ais/<pasta>/`; ver `src/ais/README.md`) |
+| Ficheiro em `documentacao/latex/relatorio/` | Gerado por (programa em `codigo/src/ais/<pasta>/`; ver `codigo/src/ais/README.md`) |
 |---|---|
 | `generated/resultados.tex` | `build_final_results` |
 | `generated/resultados_janelas.tex` | `build_window_results` |
@@ -108,7 +110,7 @@ RQ1: as janelas não superam a viagem completa. RQ2: o filtro reduz muito a frag
 | `generated/resultados_buracos.tex` | `build_window_analysis_macros` |
 | `figures/posproc_janela.png` | `plot_postprocessing_kernel` (dados sintéticos) |
 
-As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que leem previsões guardadas dos conjuntos reservados pedem autorização em `configs/authorizations/` e registam a leitura: não os correr sem pedido do utilizador. As figuras antigas sem uso saíram em REV-089 (os programas voltam a gerá-las se correrem).
+As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que leem previsões guardadas dos conjuntos reservados pedem autorização em `codigo/configs/authorizations/` e registam a leitura: não os correr sem pedido do utilizador. As figuras antigas sem uso saíram em REV-089 (os programas voltam a gerá-las se correrem).
 
 **Decisões sobre o texto (não mudar sem pedido):**
 - **Resumo (REV-068):** sem «este resultado não vem de uma medição independente»; a ressalva mantém-se no corpo.
@@ -123,7 +125,7 @@ As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que le
 - a menor fragmentação de J50 como efeito só da sobreposição (limiar, época e passos também diferem);
 - «até cerca de 20 % da captura mundial» (não está em Agnew) ou o artigo de Cheng como deteção de pesca.
 
-**Bibliografia:** verificação em `docs/00` §9. `ferreira2022full` é a entrada que o relatório usa. Shneiderman, Guo e Lundberg só foram confirmados pelos resumos no arXiv.
+**Bibliografia:** verificação em `documentacao/processo/00` §9. `ferreira2022full` é a entrada que o relatório usa. Shneiderman, Guo e Lundberg só foram confirmados pelos resumos no arXiv.
 
 ## A galeria de viagens
 
@@ -138,31 +140,31 @@ As figuras do esquema e da CNN são TikZ no próprio `.tex`. Os programas que le
 
 ## Reprodução
 
-- `reproducao.ipynb` chama `src/ais/reproducao/reproduce.py`. `modelos/` é gerado por `ais.reproducao.export_reference` a partir de `results/` (não editar à mão).
+- `reproducao.ipynb` chama `codigo/src/ais/reproducao/reproduce.py`. `codigo/modelos/` é gerado por `ais.reproducao.export_reference` a partir de `results/` (não editar à mão).
 - Se se mudar o código de avaliação, correr de novo o notebook e confirmar «RESULTADOS REPRODUZIDOS»:
 
 ```bash
 iach-ais-venv-4/bin/jupyter nbconvert --to notebook --execute --inplace reproducao.ipynb
 ```
 
-- A leitura do `test` e do `validation` pelo notebook está coberta por `configs/authorizations/reproducao.json`; não serve para mais nada.
-- `src/pipeline.ipynb` chama `src/ais/reproducao/pipeline.py` e lê o `test` e o `validation` com `configs/authorizations/pipeline.json` (mesmas condições). Executar de novo depois de mudar o código: `iach-ais-venv-4/bin/jupyter nbconvert --to notebook --execute --inplace src/pipeline.ipynb`.
+- A leitura do `test` e do `validation` pelo notebook está coberta por `codigo/configs/authorizations/reproducao.json`; não serve para mais nada.
+- `codigo/src/pipeline.ipynb` chama `codigo/src/ais/reproducao/pipeline.py` e lê o `test` e o `validation` com `codigo/configs/authorizations/pipeline.json` (mesmas condições). Executar de novo depois de mudar o código: `iach-ais-venv-4/bin/jupyter nbconvert --to notebook --execute --inplace codigo/src/pipeline.ipynb`.
 
 ## Proposta anterior
 
-Em LaTeX já só existe na etiqueta `proposta-pt-v1`. `latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` é a entregue ao professor e não se altera.
+Em LaTeX já só existe na etiqueta `proposta-pt-v1`. `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` é a entregue ao professor e não se altera.
 
 ## Decisões vigentes
 
-A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
+A lista completa está no topo do `documentacao/processo/PROGRESS.md`. As que mais pesam:
 
 - `test` seleciona, `validation` mede; o `validation` está gasto. **Não voltar a correr** `select_on_test`, `select_windows_on_test`, `final_validation` nem `postproc_validation`.
 - Baseline, J0 e J50 fechadas. Sem novos treinos sem decisão do utilizador.
 - Relatório: máximo 15 páginas (alvo 13 ou menos); título mantido; «Figura» e «Tabela» em português; números de linha até à versão final.
 - Perguntas de investigação, objetivos e critérios de sucesso não mudam depois dos resultados (na REV-072 mudou só o nome do modelo).
 - Explicabilidade, calibração e *dashboard*: «previstos, não concluídos nesta fase».
-- Documentação: ficam só `docs/00` e `docs/01`.
-- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-097.**
+- Documentação: ficam só `documentacao/processo/00` e `documentacao/processo/01`.
+- **Cores:** a regra (AGENTS §8) manda marcar a cor, com `\revtext{revNNN}{…}`, o texto novo ou substituído no `.tex`. O utilizador mandou usar preto na REV-072 e na REV-076 («só desta vez») e passou a preto o texto da REV-078; o relatório está todo a preto. Antes da próxima alteração de texto, **perguntar** se quer cor ou preto. Mudanças só de disposição não têm texto para colorir. **Próximo ID livre: REV-098.**
 
 ## Em aberto (nada disto bloqueia)
 
@@ -179,13 +181,13 @@ A lista completa está no topo do `processo/PROGRESS.md`. As que mais pesam:
 | Área | Ficheiros |
 |---|---|
 | Regras | `AGENTS.md`, `CLAUDE.md`, `README.md` |
-| Registos | `processo/PROGRESS.md`, `processo/REVISION_LOG.md`, `processo/handoff.md` |
-| Entrega | `src/pipeline.ipynb`, `reproducao.ipynb`, `modelos/`, `latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, `viagens/` |
-| Relatório | `latex/relatorio/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` |
-| Documentação | `docs/00`, `docs/01`; arquivo na etiqueta `docs-historico-v1` (`docs/00` §11) |
-| Código | `src/ais/`, uma pasta por parte do trabalho, cada uma com `README.md`; resumo e nomes antigos em `src/ais/README.md` |
-| Configuração | `configs/` e `configs/authorizations/` |
-| Só nesta máquina (não vão para o git) | `data/`, `results/` (modelos, previsões, `access_log.jsonl`), `iach-ais-venv-4/`, `docs/bibliografia/`, `latex/relatorio/build/`, `latex/relatorio/watch_latex.sh` |
+| Registos | `documentacao/processo/PROGRESS.md`, `documentacao/processo/REVISION_LOG.md`, `documentacao/processo/handoff.md` |
+| Entrega | `codigo/src/pipeline.ipynb`, `reproducao.ipynb`, `codigo/modelos/`, `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`, `viagens/` |
+| Relatório | `documentacao/latex/relatorio/relatorio_pt.tex`, `references.bib`, `figures/`, `generated/` |
+| Documentação | `documentacao/processo/00`, `documentacao/processo/01`; arquivo na etiqueta `docs-historico-v1` (`documentacao/processo/00` §11) |
+| Código | `codigo/src/ais/`, uma pasta por parte do trabalho, cada uma com `README.md`; resumo e nomes antigos em `codigo/src/ais/README.md` |
+| Configuração | `codigo/configs/` e `codigo/configs/authorizations/` |
+| Só nesta máquina (não vão para o git) | `data/`, `results/` (modelos, previsões, `access_log.jsonl`), `iach-ais-venv-4/`, os PDF de `documentacao/bibliografia/`, `documentacao/latex/relatorio/build/`, `documentacao/latex/relatorio/watch_latex.sh` |
 
 ## Comandos úteis (a partir da raiz)
 
@@ -194,11 +196,11 @@ git status -sb
 ```
 
 ```bash
-iach-ais-venv-4/bin/python -m pytest tests/
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
 ```bash
-bash latex/relatorio/watch_latex.sh
+bash documentacao/latex/relatorio/watch_latex.sh
 ```
 
 ```bash
@@ -208,7 +210,7 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 ## O que falhou ou exigiu correção (nesta conversa)
 
 - PDF com números de linha entre as colunas: poucas passagens de compilação. A validação só via erros e páginas; **rever também as páginas em imagem**.
-- Compilar à mão para `latex/relatorio/build/` com o vigilante a correr estragou uma compilação.
+- Compilar à mão para `documentacao/latex/relatorio/build/` com o vigilante a correr estragou uma compilação.
 - Chamei «página 7» à 8: confirmar a página com `pdftotext` antes de a nomear.
 - A galeria ficou com 3,5 MB, acima do estimado.
 - Pesquisas na Web apontaram para endereços errados (outros artigos): confirmar lendo a página. A regra do IJCAI sobre anexos foi confirmada nas instruções de 2019 e no kit de 2027; as de 2026 não foram lidas.
@@ -216,17 +218,17 @@ iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
 
 ## O que fazer a seguir
 
-1. Os ajustes que vierem da leitura do utilizador (REV-097).
+1. Os ajustes que vierem da leitura do utilizador (REV-098).
 2. Se pedido: os pontos de «Em aberto».
 3. **Push:** só a pedido. Antes de enviar, ver o que vai (`git log '@{u}..HEAD'`); depois confirmar com `git ls-remote`.
 
 ## Regras a não esquecer
 
-- Desenvolvimento só com treino ou dados sintéticos. `test` e `validation` só com autorização explícita, escrita em `configs/authorizations/`; uma flag no código não é autorização.
+- Desenvolvimento só com treino ou dados sintéticos. `test` e `validation` só com autorização explícita, escrita em `codigo/configs/authorizations/`; uma flag no código não é autorização.
 - Todo o número usado como evidência vem de código versionado (AGENTS §10); no LaTeX, só por macros geradas. Valores externos levam citação.
 - **Push (REV-055):** se o utilizador pede, enviar sem mais perguntas; por iniciativa própria, nunca. Sem `--force`.
 - Explicar comandos e alterações antes de os fazer; comunicar em português de Portugal; funções e variáveis em inglês.
-- No fim de cada interação com alterações: `processo/PROGRESS.md` e `processo/REVISION_LOG.md`, e confirmar que `README.md`, `docs/` e o relatório não se contradizem.
+- No fim de cada interação com alterações: `documentacao/processo/PROGRESS.md` e `documentacao/processo/REVISION_LOG.md`, e confirmar que `README.md`, `documentacao/processo/00` e `01` e o relatório não se contradizem.
 - Commits por tema, com mensagem completa e a linha de coautoria.
 
 ## Preferências do utilizador observadas

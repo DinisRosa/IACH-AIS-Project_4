@@ -3,7 +3,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-096, 2026-11-30)
+## Estado atual (REV-097, 2026-11-30)
 
 | Marco | Estado |
 |---|---|
@@ -15,31 +15,33 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | 6 e 7 Congelar e medição final no `validation` | Feito (REV-053), só a baseline |
 | Relatório do trabalho feito | **Completo (REV-065, ajustes até REV-082); falta a leitura do utilizador** |
 | Galeria de viagens | Feita (REV-073, REV-077) |
-| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `latex/guia_desenvolvimento/`; falta a leitura do utilizador |
-| Reprodução (`reproducao.ipynb`, `modelos/`) | Feita (REV-088) |
-| Pipeline passo a passo (`src/pipeline.ipynb`) | Feito (REV-094) |
-| Testes divididos nas pastas do código | Feito (REV-095), `tests/README.md` |
+| Guia de desenvolvimento (pastas e ficheiros) | Feito (REV-087), `documentacao/latex/guia_desenvolvimento/`; falta a leitura do utilizador |
+| Reprodução (`reproducao.ipynb`, `codigo/modelos/`) | Feita (REV-088) |
+| Pipeline passo a passo (`codigo/src/pipeline.ipynb`) | Feito (REV-094) |
+| Testes divididos nas pastas do código | Feito (REV-095), `codigo/tests/README.md` |
 | Arrumação para entrega | Feita (REV-089); envio pedido a 2026-11-30 |
-| Código dividido em pastas por parte do trabalho | Feito (REV-091), `src/ais/README.md` |
-| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `latex/investigacao_agentes/`; falta a leitura do utilizador |
+| Código dividido em pastas por parte do trabalho | Feito (REV-091), `codigo/src/ais/README.md` |
+| Pastas juntas em `codigo/` e `documentacao/` | Feito (REV-097); lista da bibliografia em `documentacao/bibliografia/README.md` |
+| Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `documentacao/latex/investigacao_agentes/`; falta a leitura do utilizador |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
 - **J0 e J50:** a mesma CNN em janelas de 64 pontos, sem sobreposição e com 50 %; épocas 8 e 4, limiares 0,60 e 0,75. No `test`, 93,4 % e 93,7 %; J50 fragmenta menos. Não medidas no `validation`.
-- **Filtro (301 pontos, só a baseline, `validation`):** exatidão 94,4 % → 94,8 %; segmentos de pesca previstos 486 → 32 (reais 18), de navegação 502 → 49 (reais 35); F1 de segmentos de pesca 0,028 → 0,600; melhoram 11 viagens e pioram 7. **Não é uma medição independente** (houve antes uma versão de 13 pontos, `docs/00` §5.3).
+- **Filtro (301 pontos, só a baseline, `validation`):** exatidão 94,4 % → 94,8 %; segmentos de pesca previstos 486 → 32 (reais 18), de navegação 502 → 49 (reais 35); F1 de segmentos de pesca 0,028 → 0,600; melhoram 11 viagens e pioram 7. **Não é uma medição independente** (houve antes uma versão de 13 pontos, `processo/00` §5.3).
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
-- **Fonte dos números:** macros em `latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
+- **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `latex/relatorio/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `latex/relatorio/build/`, com a cópia de entrega em `latex/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (10 páginas, todo a preto, números de linha ligados; anexos depois das referências; Anexo B com a ligação para a galeria), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089); e a galeria `viagens/galeria_viagens.tex` (gerada por código, 12 páginas). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 272 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
-- **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `manifests/split_manifest_seed42.csv`.
+- **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-096.
+- **Registo de revisões:** REV-001 a REV-097.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
-- **Documentação:** `docs/00` e `docs/01` (confirmado pelo utilizador); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
+- **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Pastas (REV-097, 2026-11-30):** `codigo/` com `src/`, `tests/`, `configs/`, `manifests/` e `modelos/`; `documentacao/` com `latex/`, `processo/` (registos, `00` e `01`) e `bibliografia/` (PDF locais; só o `README.md` com a lista vai para o git). `viagens/`, `reproducao.ipynb`, `data/` e `results/` ficam na raiz (a ligação do Anexo B; `results/` não está no git e guarda caminhos antigos). A pasta `docs/` deixou de existir.
 - **LaTeX (REV-096, 2026-11-30):** os três documentos em `latex/`, um por subpasta: `relatorio/` (com a proposta entregue), `guia_desenvolvimento/` e `investigacao_agentes/` (a pasta inteira, com o kit e o script).
 - **Testes (REV-095, 2026-11-30):** `tests/` dividido nas mesmas pastas que `src/ais/`, cada teste na pasta do código que testa.
 - **Pipeline (REV-094, 2026-11-30):** `src/pipeline.ipynb` mostra o projeto passo a passo; mantém-se o `reproducao.ipynb`; pode ler `test` e `validation` nas mesmas condições (`configs/authorizations/pipeline.json`); viagem escolhida numa variável; `TREINAR = False` por omissão.
@@ -61,7 +63,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Nome do modelo (REV-072):** o modelo da viagem completa chama-se **baseline** no relatório, na galeria e nos documentos atuais. O utilizador mandou fazer a revisão a preto e passar todo o texto do relatório a preto.
 - **Relatório (REV-076 a REV-082):** legenda da Tabela 6 a explicar «otimistas»; Anexo B com a ligação para a galeria no GitHub (não mover o PDF); e-mail institucional (alteração do utilizador); Figura 8 antes dos anexos; página 6 aliviada; anexos **depois** das referências, sabendo que difere do modelo IJCAI.
 - **Cores:** o utilizador pediu preto na REV-072, na REV-076 (só dessa vez) e para o texto da REV-078; a regra do AGENTS §8 mantém-se: perguntar antes da próxima alteração de texto.
-- **Documentos fixos:** `latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` não se altera. Autor do dataset: Song Wu, Zenodo 10.5281/zenodo.7283281 (CC BY 4.0); o Kaggle é espelho.
+- **Documentos fixos:** `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` não se altera. Autor do dataset: Song Wu, Zenodo 10.5281/zenodo.7283281 (CC BY 4.0); o Kaggle é espelho.
 
 ## Pendências abertas
 
@@ -72,7 +74,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Enunciado:** não está no projeto; confirmar se diz algo sobre a ordem dos anexos.
 - **Aspeto (sem decisão):** «50.2» e «0.65» com ponto na Figura 3; «antes»/«depois» na linha temporal da Figura 8; «(otimista)» sem explicação na legenda da Tabela 4; coluna direita vazia na página 10.
 - **Por decidir:** traduzir «Abstract» e «References»; versão final sem números de linha (quando pedida).
-- **Verificação bibliográfica (`docs/00` §9):** Shneiderman, Guo e Lundberg só pelos resumos no arXiv; a tese de Ghazizadeh não tem texto extraível (não é citada).
+- **Verificação bibliográfica (`processo/00` §9):** Shneiderman, Guo e Lundberg só pelos resumos no arXiv; a tese de Ghazizadeh não tem texto extraível (não é citada).
 - **Limitação registada:** o critério da menor perda no `test` escolheu épocas muito cedo (4 e 8); mudá-lo seria uma decisão metodológica nova.
 - **Dúvidas de dados:** CRS de longitude e latitude (hipótese WGS84); 128 trajetórias no artigo e 123 no ficheiro; fiabilidade das anotações; cálculo de `distanceToShore`.
 - **Arrumação técnica (opcional):** testes dos programas de treino, de figuras e de resultados; unificar `class_metrics`; execuções antigas em `results/`.
@@ -81,20 +83,21 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 | Ficheiro | Estado |
 |---|---|
-| `README.md` | Apresentação da entrega (REV-089) |
-| `reproducao.ipynb`, `src/pipeline.ipynb`, `src/ais/reproducao/` | Conferência dos resultados (REV-088) e o projeto passo a passo (REV-094) |
-| `modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
-| `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-089 |
-| `docs/00`, `docs/01` | Vigentes; `docs/00` §9 com a verificação bibliográfica |
-| `processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-089 |
-| `latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-091, 13 páginas) |
-| `latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
+| `README.md` | Apresentação da entrega (REV-089; estrutura em REV-097) |
+| `reproducao.ipynb`, `codigo/src/pipeline.ipynb`, `codigo/src/ais/reproducao/` | Conferência dos resultados (REV-088) e o projeto passo a passo (REV-094) |
+| `codigo/modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
+| `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-097 |
+| `documentacao/processo/00`, `01` | Vigentes; `00` §9 com a verificação bibliográfica |
+| `documentacao/processo/PROGRESS.md`, `REVISION_LOG.md`, `handoff.md` | Alinhados em REV-097 |
+| `documentacao/bibliografia/README.md` | Lista dos artigos em PDF (REV-097); os PDF são locais |
+| `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097, 14 páginas) |
+| `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077); não editar à mão |
-| `src/ais/`, `pyproject.toml`, `tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 265 testes |
-| `configs/`, `configs/authorizations/` | Configurações, protocolos e autorizações |
-| `latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
-| `latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
-| `latex/relatorio/build/`, `latex/relatorio/watch_latex.sh`, `docs/bibliografia/` | Locais, não versionados |
+| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 272 testes |
+| `codigo/configs/`, `codigo/configs/authorizations/` | Configurações, protocolos e autorizações |
+| `documentacao/latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
+| `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
+| `documentacao/latex/relatorio/build/`, `documentacao/latex/relatorio/watch_latex.sh`, PDF de `documentacao/bibliografia/` | Locais, não versionados |
 | `data/`, `results/` | Locais, não versionados |
 
 ## Entradas do registo
@@ -1724,6 +1727,19 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório (10 páginas, sem `??`, texto igual), guia (13 páginas, sem avisos) e investigação (17 páginas, texto igual) compilados nas pastas novas; galeria gerada de novo; 272 testes; `reproducao.ipynb` numa cópia.
+
+**Pendentes**
+- Envio para o GitHub, só a pedido.
+
+### 2026-11-30j — Pastas juntas em `codigo/` e `documentacao/` [REV-097 | cor #558B2F]
+
+**Feito**
+- `git mv` para `codigo/` (`src/`, `tests/`, `configs/`, `manifests/`, `modelos/`) e `documentacao/` (`latex/`, `processo/`); `docs/00` e `docs/01` para `documentacao/processo/`; `docs/bibliografia/` (local) para `documentacao/bibliografia/`, com um `README.md` versionado que lista os 16 PDF (título, autores, ano, onde saiu, chave no `references.bib`, se o relatório o cita).
+- Código: a raiz do projeto passa a `parents[4]` nos programas (`parents[3]` nos testes) e os caminhos ganham `codigo/` ou `documentacao/`; configurações de treino, notebooks, `pyproject.toml` (pacote reinstalado em modo editável, sem descargas), `.gitignore`, `README.md`, `AGENTS.md`, `CLAUDE.md`, READMEs das pastas, `00`, `01`, guia (árvore e secção «Documentação») e comentários do relatório. A galeria gerada de novo a partir da página (muda só a ligação ao `.tex`).
+- Linhas históricas (nomes antigos, etiquetas, entradas passadas deste registo) mantêm os caminhos de então.
+
+**Validado**
+- Etiqueta local `antes-reorganizacao-pastas`; 272 testes; import dos 53 módulos e `--help` dos 10 programas; `reproducao.ipynb` numa cópia («RESULTADOS REPRODUZIDOS», 15 551 e 13); `codigo/src/pipeline.ipynb` numa cópia (sem erros, raiz encontrada); relatório (10 páginas, sem `??`, texto igual ao PDF de entrega); guia (14 páginas, sem avisos, revisto em imagem); investigação (17 páginas, texto igual; PDF versionado mantido); galeria (12 páginas, texto igual salvo a ligação); `.gitignore` (PDF da bibliografia, `build/` e vigilante ignorados; manifesto e modelos seguidos).
 
 **Pendentes**
 - Envio para o GitHub, só a pedido.
