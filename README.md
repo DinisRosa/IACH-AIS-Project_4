@@ -32,9 +32,6 @@ Obter o projeto (ou descarregar o ZIP na página do GitHub e extraí-lo):
 
 ```bash
 git clone https://github.com/DinisRosa/IACH-AIS-Project_4.git
-```
-
-```bash
 cd IACH-AIS-Project_4
 ```
 
@@ -42,9 +39,6 @@ Em **Linux ou macOS**, criar o ambiente e instalar as dependências:
 
 ```bash
 python3 -m venv iach-ais-venv-4
-```
-
-```bash
 iach-ais-venv-4/bin/python -m pip install -r requirements.txt
 ```
 
@@ -52,9 +46,6 @@ Em **Windows** (PowerShell ou linha de comandos):
 
 ```bat
 py -m venv iach-ais-venv-4
-```
-
-```bat
 iach-ais-venv-4\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
