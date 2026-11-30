@@ -1185,6 +1185,7 @@ Regras:
 - **Porquê:** pedido do utilizador (se fosse boa ideia). A galeria **não** foi incorporada no relatório: as suas 12 páginas levariam o relatório acima do máximo de 15. A frase da validação ficaria incompleta ao citar a galeria.
 - **Correspondência no LaTeX:** **atualizado**.
 - **Validação:** 10 páginas, sem referências em falta; 662 números de linha nas margens; ligação presente no PDF; endereço público respondeu 200 sem autenticação. Testes não repetidos (sem alterações a código).
+- **Quarta correção (23:27 WET), a pedido:** a declaração do guia passa a «Escrevi este guia com a ajuda de inteligência artificial […]: parte do texto é minha e o resto foi gerado pelo agente», coerente com a nota do Anexo B.
 - **Pendentes:** envio a pedido; leitura do relatório.
 - **Complemento (01:04 WET, mesma revisão):** a pedido do utilizador, o texto desta revisão passou a **preto** (Anexo B e as duas frases ligadas); retirados `\definecolor{rev078}` e os `\revtext{rev078}`. 10 páginas; página 9 revista.
 
