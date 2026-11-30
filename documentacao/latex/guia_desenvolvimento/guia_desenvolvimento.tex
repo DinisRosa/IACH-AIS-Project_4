@@ -80,7 +80,7 @@
 \noindent Este guia explica como funciona o projeto AIS, que segmenta viagens de navios de pesca em
 pesca e navegação com uma rede neuronal convolucional unidimensional (CNN~1D), como se usa e testa e
 como está organizado o repositório. Para cada pasta e ficheiro indica-se o que é, o que faz, porque existe e como se usa, distinguindo
-o que está versionado no git do que existe apenas na máquina do autor. O objetivo é que alguém que
+o que está versionado no git do que existe apenas \revtext{rev104}{localmente, no meu computador}. O objetivo é que alguém que
 retome o projeto, seja uma pessoa ou um agente de IA, perceba rapidamente onde está cada coisa, que
 programas produzem que resultados e que regras protegem os conjuntos de dados reservados. O guia
 descreve o estado do repositório a 30 de novembro de 2026.
@@ -98,7 +98,7 @@ novo. Este guia percorre o repositório pasta a pasta e explica o papel de cada 
 
 Duas distinções atravessam todo o guia. A primeira separa o que está \emph{versionado}, isto é,
 presente no GitHub, do que é \emph{local}: os dados, os resultados, o ambiente Python e o PDF do
-relatório existem apenas na máquina do autor, por decisão explícita (dados e resultados volumosos
+relatório existem apenas \revtext{rev104}{no meu computador, por decisão minha} (dados e resultados volumosos
 não se publicam; as exceções são os três modelos congelados e uma cópia do PDF do relatório, incluídos para a entrega). A segunda separa o que se \emph{escreve à mão} do que é \emph{gerado por código}:
 as macros com os números do relatório, a galeria de viagens e as figuras são produzidas por
 programas do projeto e não devem ser editadas diretamente.
@@ -168,7 +168,7 @@ as previsões guardadas aplica-se depois um filtro temporal (pós-processamento)
 cada passo ficam em \f{results/}, e programas próprios convertem-nos em macros e figuras para o
 relatório (\f{documentacao/latex/relatorio/}) e em imagens para a galeria (\f{viagens/}).
 
-Nota sobre os papéis dos conjuntos: neste projeto, por decisão do utilizador (REV-036), o \f{test}
+Nota sobre os papéis dos conjuntos: neste projeto, por decisão \revtext{rev104}{minha} (REV-036), o \f{test}
 é o conjunto de seleção e o \f{validation} é o conjunto da medição final, o inverso da convenção
 mais habitual. Os nomes dos ficheiros mantiveram-se.
 
@@ -176,7 +176,7 @@ mais habitual. Os nomes dos ficheiros mantiveram-se.
 
 Três regras do \f{AGENTS.md} explicam muitas escolhas de organização. Primeiro, o desenvolvimento,
 a depuração e as figuras usam apenas o treino ou dados sintéticos; abrir o \f{test} ou o
-\f{validation} exige uma autorização escrita do utilizador, guardada em
+\f{validation} exige uma autorização escrita \revtext{rev104}{minha}, guardada em
 \f{codigo/configs/authorizations/}, e cada acesso fica registado. Segundo, qualquer número usado no
 relatório tem de vir de código versionado e testado; por isso existem as macros geradas em
 \f{documentacao/latex/relatorio/generated/}. Terceiro, cada alteração lógica aos documentos recebe um identificador de
@@ -390,7 +390,7 @@ etiqueta \f{docs-historico-v1}.
 \begin{description}
 \item[processo/handoff.md] Ponto de situação para retomar o trabalho numa nova conversa: o que está feito, o
   que ler e por que ordem, a última validação com data e hora, a cronologia dos commits recentes, o
-  que falhou e as preferências do utilizador. É reescrito no fim de cada sessão.
+  que falhou e \revtext{rev104}{as minhas preferências}. É reescrito no fim de cada sessão.
 \item[processo/PROGRESS.md] Estado vivo do projeto (marcos, decisões vigentes, pendências, artefactos) no
   topo, seguido de um registo cronológico das sessões com o que foi feito, validado e decidido.
 \item[processo/REVISION\_LOG.md] Registo das revisões lógicas dos documentos, cada uma com um ID estável,
@@ -608,7 +608,7 @@ filtro (13 e 301 pontos). Declarar o protocolo antes de abrir os dados impede qu
 ajuste aos resultados.
 
 \paragraph{Autorizações (\f{authorizations/}).} Catorze ficheiros JSON, um por autorização concedida
-pelo utilizador para aceder ao \f{test} ou ao \f{validation}. Cada um indica quem autorizou e
+\revtext{rev104}{por mim} para aceder ao \f{test} ou ao \f{validation}. Cada um indica quem autorizou e
 quando, a citação literal do pedido, o conjunto, a finalidade (seleção, medição final, diagnóstico,
 figuras do relatório ou galeria), as decisões que cobre, a fonte de dados e o número máximo de
 rondas; \f{reproducao.json} e \f{pipeline.json} cobrem os dois notebooks. O código de \f{reserved.py} recusa qualquer acesso sem uma autorização compatível.
@@ -763,8 +763,8 @@ no relatório como anexos, REV-101). Por fim, a pasta
 Quem retoma o projeto deve começar por ler o \f{AGENTS.md}, o \f{documentacao/processo/handoff.md} e o topo do
 \f{documentacao/processo/PROGRESS.md}, por esta ordem, e confirmar o estado com \f{git status -sb} e com os testes. Numa
 máquina nova, o ambiente recria-se com os comandos abaixo; os dados e os resultados não estão no
-repositório: o notebook descarrega o CSV, e os resultados intermédios só existem na máquina do
-autor.
+repositório: o notebook descarrega o CSV, e os resultados intermédios só existem \revtext{rev104}{no meu
+computador}.
 
 \begin{lstlisting}
 python3 -m venv iach-ais-venv-4
@@ -774,7 +774,7 @@ iach-ais-venv-4/bin/python -m pytest codigo/tests/
 \end{lstlisting}
 
 Qualquer trabalho novo deve respeitar três cuidados. Os conjuntos \f{test} e \f{validation} não se
-abrem sem autorização escrita do utilizador; o \f{validation} já foi usado para a medição final. Os
+abrem sem autorização escrita \revtext{rev104}{minha}; o \f{validation} já foi usado para a medição final. Os
 números que entram no relatório têm de ser produzidos por um programa e chegar ao LaTeX como
 macros, nunca escritos à mão. E as alterações aos documentos registam-se com um novo identificador
 no \f{documentacao/processo/REVISION\_LOG.md}, com uma entrada no \f{documentacao/processo/PROGRESS.md} e com a
@@ -785,7 +785,7 @@ atualização do \f{documentacao/processo/handoff.md} no fim da sessão.
 \addcontentsline{toc}{section}{Declaração de uso de inteligência artificial}
 
 Este guia foi gerado com inteligência artificial (Claude Code, modelo Claude Opus 5.5, da
-Anthropic), a pedido e sob a orientação de Dinis Rosa. As descrições baseiam-se na leitura dos
+Anthropic), \revtext{rev104}{a meu pedido e sob a minha orientação}. As descrições baseiam-se na leitura dos
 ficheiros versionados (documentação, cabeçalhos e funções do código, configurações) e na listagem
 dos nomes das pastas locais; não se abriram os dados nem os PDF da bibliografia.
 Foi atualizado a 30 de novembro de 2026, após a arrumação do repositório para entrega, com o

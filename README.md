@@ -119,7 +119,7 @@ iach-ais-venv-4/bin/jupyter nbconvert --to html --execute --output-dir results r
 
 ### O que esperar
 
-- Na primeira execução descarrega o conjunto de dados do Zenodo para `data/` e confirma o MD5. Depois, na máquina do autor, a execução demora cerca de um minuto.
+- Na primeira execução descarrega o conjunto de dados do Zenodo para `data/` e confirma o MD5. Depois, no meu computador, a execução demora cerca de um minuto.
 - Cada secção termina com uma frase do tipo `teste: 2319 valores iguais aos originais`.
 - **Correu bem** se a secção 11 terminar com:
 
@@ -184,7 +184,7 @@ iach-ais-venv-4/bin/python -m ais.divisao_dados.count_shared_vessels
 iach-ais-venv-4/bin/python -m ais.limpeza_dados.build_clean_dataset --split train
 iach-ais-venv-4/bin/python -m ais.limpeza_dados.check_units_train
 iach-ais-venv-4/bin/python -m ais.limpeza_dados.count_anomalies_train
-# Treino, 300 épocas cada (na máquina do autor: cerca de 19, 10 e 21 minutos)
+# Treino, 300 épocas cada (no meu computador: cerca de 19, 10 e 21 minutos)
 iach-ais-venv-4/bin/python -m ais.modelo_baseline.train_baseline codigo/configs/phase1_select.json
 iach-ais-venv-4/bin/python -m ais.modelo_janelas.train_windows codigo/configs/windows_j0.json
 iach-ais-venv-4/bin/python -m ais.modelo_janelas.train_windows codigo/configs/windows_j50.json
@@ -292,7 +292,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | [`00_projeto_e_decisoes.md`](documentacao/processo/00_projeto_e_decisoes.md) | Decisões, modelos, protocolos e referências verificadas |
 | [`01_dados_e_preparacao.md`](documentacao/processo/01_dados_e_preparacao.md) | Dados e preparação |
 
-Os PDF dos artigos ficam só na máquina do autor, fora do git; a lista, com títulos, autores e a chave no `references.bib`, está em [`documentacao/bibliografia/README.md`](documentacao/bibliografia/README.md).
+Os PDF dos artigos ficam só localmente, no meu computador, fora do git; a lista, com títulos, autores e a chave no `references.bib`, está em [`documentacao/bibliografia/README.md`](documentacao/bibliografia/README.md).
 
 ### A pasta `documentacao/latex/`
 
@@ -319,7 +319,7 @@ O código está dividido numa pasta por parte do trabalho. Cada pasta tem um `RE
 | [`galeria_viagens/`](codigo/src/ais/galeria_viagens/) | As imagens viagem a viagem e o PDF da galeria |
 | [`reproducao/`](codigo/src/ais/reproducao/) | As funções dos dois notebooks e a exportação dos modelos congelados |
 
-Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>`, por exemplo `python -m ais.limpeza_dados.build_clean_dataset --split train`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir resultados, usar o notebook. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
+Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com `iach-ais-venv-4/bin/python -m ais.<pasta>.<nome>`, por exemplo `python -m ais.limpeza_dados.build_clean_dataset --split train`. São o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/`, que só existem localmente, no meu computador. Para conferir resultados, usar o notebook. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
 
 ## Compilar o relatório
 

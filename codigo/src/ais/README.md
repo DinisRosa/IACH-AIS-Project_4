@@ -23,7 +23,7 @@ Os ficheiros que são programas correm-se a partir da raiz do projeto com o nome
 iach-ais-venv-4/bin/python -m ais.limpeza_dados.build_clean_dataset --split train
 ```
 
-Os programas são o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/` da máquina do autor. Para conferir os resultados, usar o notebook `reproducao.ipynb`. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
+Os programas são o registo de como os resultados foram produzidos: a maioria precisa de `data/` e `results/`, que só existem localmente, no meu computador. Para conferir os resultados, usar o notebook `reproducao.ipynb`. Os marcados **não repetir** nos `README.md` das pastas abriram ou mediram um conjunto reservado.
 
 Os outros ficheiros são biblioteca: não se correm, são importados pelos programas, pelos testes e pelo notebook (por exemplo, `from ais.cnn_comum.model import build_cnn`).
 
