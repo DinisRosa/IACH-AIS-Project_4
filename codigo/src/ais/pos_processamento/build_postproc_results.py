@@ -12,6 +12,8 @@ Execução (a partir da raiz do projeto, depois de `postproc_validation`):
 Com `--first-version-only` (REV-069) escreve só `documentacao/latex/relatorio/generated/resultados_posproc_v1.tex` (macros \\resPpVi...,
 primeira versão, 13 pontos), a partir dos resumos em `results/postproc_validation/`. Não lê previsões nem faz figuras.
 Com `--results-figure-only` (REV-075) volta a gerar só `posproc_resultados.png`, dos resumos da v2, sem ler previsões.
+Com `--trip-figure-only` (REV-107) volta a gerar só a linha temporal `posproc_viagem.png`, a partir das previsões já
+guardadas da validação, com a autorização `validation_report_figure_postproc.json` e registo da leitura.
 """
 from __future__ import annotations
 
@@ -24,7 +26,7 @@ import pandas as pd
 
 from ais.modelo_baseline.build_final_results import INK2, NAV, PESCA, plt, pt, pct, save, thousands
 from ais.modelo_janelas.build_window_results import point_macros, segment_macros
-from ais.avaliacao.reserved import read_log
+from ais.avaliacao.reserved import log_access, read_log, sha256_of
 from matplotlib.colors import ListedColormap
 
 ROOT = Path(__file__).resolve().parents[4]
@@ -34,6 +36,10 @@ VERSION_V1 = "posproc_validation_v1"  # primeira versão (13 pontos), declarada 
 PP_V1 = ROOT / "results" / "postproc_validation"
 GEN = ROOT / "documentacao" / "latex" / "relatorio" / "generated"
 CMAP = ListedColormap([NAV, PESCA])
+FIG_AUTH = "codigo/configs/authorizations/validation_report_figure_postproc.json"
+# Nomes nas figuras (REV-107): os mesmos do relatório e da galeria, em vez de «antes» e «depois».
+BEFORE = "baseline"
+AFTER = "baseline + pós-processamento"
 
 
 def check_independent(R: dict, V: dict) -> dict:
@@ -113,27 +119,27 @@ def load_checked(folder: Path) -> tuple[dict, dict]:
 
 
 def fig_results(R: dict) -> str:
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.3))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6))
     x = np.arange(2)
     for i, (name, lab) in enumerate((("pesca", "pesca"), ("navegacao", "navegação"))):
         s0, s1 = R["antes"]["segmento"][name], R["depois"]["segmento"][name]
-        a1.bar(i - 0.27, s0["n_pred_segments"], 0.26, color="0.7", label="previstos, antes" if i == 0 else None)
-        a1.bar(i, s1["n_pred_segments"], 0.26, color=INK2, label="previstos, depois" if i == 0 else None)
+        a1.bar(i - 0.27, s0["n_pred_segments"], 0.26, color="0.7", label=f"previstos, {BEFORE}" if i == 0 else None)
+        a1.bar(i, s1["n_pred_segments"], 0.26, color=INK2, label=f"previstos, {AFTER}" if i == 0 else None)
         a1.bar(i + 0.27, s0["n_ref_segments"], 0.26, color=PESCA if name == "pesca" else NAV,
                label="reais" if i == 0 else None)
         for dx, v in ((-0.27, s0["n_pred_segments"]), (0, s1["n_pred_segments"]), (0.27, s0["n_ref_segments"])):
             a1.text(i + dx, v, str(v), ha="center", va="bottom", fontsize=6.5)
-        a2.bar(i - 0.15, s0["f1"], 0.3, color="0.7", label="antes" if i == 0 else None)
-        a2.bar(i + 0.15, s1["f1"], 0.3, color=INK2, label="depois" if i == 0 else None)
+        a2.bar(i - 0.15, s0["f1"], 0.3, color="0.7", label=BEFORE if i == 0 else None)
+        a2.bar(i + 0.15, s1["f1"], 0.3, color=INK2, label=AFTER if i == 0 else None)
         for dx, v in ((-0.15, s0["f1"]), (0.15, s1["f1"])):
             a2.text(i + dx, v, pt(v, 3), ha="center", va="bottom", fontsize=6.5)
     for a in (a1, a2):
         a.set_xticks(x, ["pesca", "navegação"])
     a1.set_title("Segmentos (validação)")
     a2.set_title("F1 de segmentos (IoU ≥ 0,5)")
-    a1.set_xlim(-0.5, 1.75)  # espaço à direita para a legenda não tapar barras (REV-075)
-    a1.legend(fontsize=6.5, frameon=False, loc="upper right")
-    a2.legend(fontsize=6.5, frameon=False)
+    # Legendas por baixo dos gráficos, para os nomes compridos não taparem barras (REV-107; antes, REV-075).
+    a1.legend(fontsize=6.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=3)
+    a2.legend(fontsize=6.5, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.16), ncol=2)
     fig.tight_layout()
     return save(fig, "posproc_resultados.png")
 
@@ -146,7 +152,7 @@ def fig_trip(R: dict) -> tuple[str, str]:
     per = pd.DataFrame(per) if not isinstance(per, pd.DataFrame) else per
     trip = per.sort_values(["n_pred", "id"], ascending=[False, True]).iloc[0]["id"]
     p = df[df["id"] == trip]  # já ordenado por tempo em postproc_validation
-    rows = (("real", "target"), ("antes", "predicted_antes"), ("depois", "predicted_depois"))
+    rows = (("real", "target"), (BEFORE, "predicted_antes"), (AFTER, "predicted_depois"))
     fig, axes = plt.subplots(3, 1, figsize=(6.9, 1.6), sharex=True)
     for ax, (lab, col) in zip(axes, rows):
         ax.imshow(p[col].to_numpy()[None, :], aspect="auto", cmap=CMAP, vmin=0, vmax=1, interpolation="nearest")
@@ -184,11 +190,30 @@ def fig_trips(T: pd.DataFrame) -> str:
     return save(fig, "posproc_viagens.png")
 
 
-def main() -> None:
+def trip_figure() -> tuple[str, str]:
+    """Só a linha temporal da Figura 8, a partir das previsões guardadas, com autorização e registo (REV-107)."""
+    auth = json.loads((ROOT / FIG_AUTH).read_text(encoding="utf-8"))
+    if auth.get("conjuntos_autorizados") != ["validation"] or auth.get("finalidade") != "figuras_relatorio" \
+            or auth.get("validation_autorizado") is not True:
+        raise PermissionError("Autorização inválida para a figura da validação.")
+    R, _ = load_checked(PP)
+    check_logged(VERSION)
+    log_access(ROOT / "results" / "access_log.jsonl",
+               {"event": "report_figures", "split": "validation", "authorization": auth["id"],
+                "file_sha256": sha256_of(PP / "predictions_validation_postproc.csv")})
+    return fig_trip(R)
+
+
+def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--first-version-only", action="store_true", help="só as macros da versão de 13 pontos")
     parser.add_argument("--results-figure-only", action="store_true", help="só a figura dos segmentos e do F1")
-    args = parser.parse_args()
+    parser.add_argument("--trip-figure-only", action="store_true", help="só a linha temporal da Figura 8 (lê previsões guardadas)")
+    args = parser.parse_args(argv)
+    if args.trip_figure_only:
+        path, trip = trip_figure()
+        print(f"escrita {path} (viagem {trip})")
+        return
     GEN.mkdir(parents=True, exist_ok=True)
     if args.first_version_only:
         R, checks = load_checked(PP_V1)

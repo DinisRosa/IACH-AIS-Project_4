@@ -62,6 +62,8 @@
 \definecolor{rev105}{HTML}{E8590C}
 % REV-106 (Roxo-vivo #9C36B5): anexos sem página nova, sigla IACH no nome do PDF.
 \definecolor{rev106}{HTML}{9C36B5}
+% REV-107 (Verde-esmeralda #0CA678): metadados do PDF; legenda da Tabela 4.
+\definecolor{rev107}{HTML}{0CA678}
 % REV-104: «Resumo» e «Referências» em vez de «Abstract» e «References» (o resto como no ijcai26.sty).
 \renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
 \renewcommand{\refname}{\revtext{rev104}{Referências}}
@@ -87,6 +89,9 @@
 \pdfinfo{
 /TemplateVersion (IJCAI.2026.0)
 }
+
+% REV-107: metadados do PDF (título, autor, assunto, palavras-chave, língua).
+\hypersetup{pdftitle={Segmentação semântica de trajetórias AIS para deteção de atividade de pesca usando janelas sobrepostas e pós-processamento temporal},pdfauthor={Dinis Soveral Botelho Rosa},pdfsubject={Inteligência Artificial Centrada no Humano (IACH), Universidade de Coimbra},pdfkeywords={AIS, pesca, segmentação de trajetórias, CNN 1D, pós-processamento temporal},pdflang={pt-PT}}
 
 \title{Segmenta\c{c}\~ao sem\^antica de trajet\'orias AIS para dete\c{c}\~ao de atividade de pesca usando janelas sobrepostas e p\'os-processamento temporal}
 
@@ -419,7 +424,7 @@ Teste & Navegação & \resVaTesteNavReal & \resVaTesteNavPrec & \resVaTesteNavSe
 Teste & Pesca & \resVaTestePescaReal & \resVaTestePescaPrec & \resVaTestePescaSens & \resVaTestePescaF & \resVaTestePescaIoU \\
 \bottomrule
 \end{tabular}
-\caption{\emph{Baseline} por ponto: medição final (validação) e, para comparação, teste (otimista).}
+\caption{\emph{Baseline} por ponto: medição final (validação) e, para comparação, teste (otimista\revtext{rev107}{, porque este conjunto serviu para escolher a época e o limiar}).}
 \label{tab:validacao}
 \end{table}
 

@@ -1,0 +1,13 @@
+{
+  "id": "validation_report_figure_postproc_2026-12-01",
+  "concedida_por": "utilizador (mensagem no chat, 2026-12-01)",
+  "conjuntos_autorizados": ["validation"],
+  "finalidade": "figuras_relatorio",
+  "fonte": "results/postproc_validation_v2/predictions_validation_postproc.csv (previsoes ja guardadas do pos-processamento); sem reabrir o parquet, sem correr a CNN nem voltar a filtrar",
+  "decisoes_cobertas": [
+    "voltar a gerar a linha temporal da Figura 8 com «baseline» e «baseline + pós-processamento» em vez de «antes» e «depois» (REV-107)"
+  ],
+  "validation_autorizado": true,
+  "citacao_literal": "Quero que expliques a 1.8a e modifiques a 1.8b, sim, deve ficar baseline mais pós-processamento.",
+  "nota": "So muda as legendas de uma figura. Nenhuma medicao nem escolha."
+}

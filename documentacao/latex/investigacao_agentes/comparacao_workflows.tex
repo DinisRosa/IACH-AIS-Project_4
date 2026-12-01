@@ -39,6 +39,8 @@
 \newcommand{\revtext}[2]{{\color{#1}#2}}
 % REV-104 (Azul-vivo #0057D9): «Resumo» em vez de «Abstract» e afiliação em português, como no relatório.
 \definecolor{rev104}{HTML}{0057D9}
+% REV-107 (Verde-esmeralda #0CA678): metadados do PDF; legenda da Tabela 4.
+\definecolor{rev107}{HTML}{0CA678}
 \renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
 \renewcommand{\refname}{\revtext{rev104}{Referências}}
 
@@ -55,6 +57,9 @@
 \renewcommand{\textfraction}{0.25}
 \setcounter{dbltopnumber}{4}
 \setcounter{totalnumber}{6}
+
+% REV-107: metadados do PDF (título, autor, assunto, palavras-chave, língua).
+\hypersetup{pdftitle={Do caos ao fluxo: comparação do fluxo de trabalho com agentes de IA nas quatro tentativas do projeto AIS},pdfauthor={Dinis Soveral Botelho Rosa},pdfsubject={Inteligência Artificial Centrada no Humano (IACH), Universidade de Coimbra},pdfkeywords={agentes de IA, fluxo de trabalho, Claude Code, AIS},pdflang={pt-PT}}
 
 \title{Do caos ao fluxo: comparação do fluxo de trabalho com agentes de IA nas quatro tentativas do projeto AIS}
 
