@@ -51,7 +51,9 @@ VARIANTS = {"J0": {"dir": "windows_j0", "label": "j0", "prefix": "JZ", "color": 
 BASE_COLOR = GREY
 NEW_AUTH = "test_selection_windows_2026-11-23"
 OLD_AUTH = "test_selection_2026-11-23"
-FIG_AUTH = "codigo/configs/authorizations/test_report_figures_baseline.json"
+# Autorização das figuras do relatório: a da REV-072 (test_report_figures_baseline.json) foi usada antes; a atual
+# é a da vírgula decimal (REV-109). Cada leitura fica no access_log com o id da autorização usada.
+FIG_AUTH = "codigo/configs/authorizations/test_report_figures_comma.json"
 CLASS_CMAP = ListedColormap([NAV, PESCA])
 
 

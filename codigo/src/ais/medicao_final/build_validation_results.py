@@ -14,6 +14,8 @@ Execução (a partir da raiz do projeto, depois de `final_validation`):
 
 Com `--worst-trip-figure-only` (REV-074) volta a gerar só a linha temporal da viagem de menor exatidão, sem
 reescrever macros nem outras figuras (exige a autorização `validation_report_figure_baseline` e regista a leitura).
+Com `--summary-figure-only` (REV-109) volta a gerar só a parte de cima da Figura 7 (matriz de confusão e exatidão por
+viagem), a partir do resumo `final_validation.json`, sem ler previsões (autorização `validation_report_figure_comma`).
 """
 from __future__ import annotations
 
@@ -35,6 +37,7 @@ FV = ROOT / "results" / "final_validation"
 GEN = ROOT / "documentacao" / "latex" / "relatorio" / "generated"
 AUTH_ID = "validation_final_2026-11-24"
 FIG_AUTH = "codigo/configs/authorizations/validation_report_figure_baseline.json"
+SUMMARY_AUTH = "codigo/configs/authorizations/validation_report_figure_comma.json"
 PREFIX = {"baseline": "Bs", "J0": "JZ", "J50": "JC"}
 NOME = {"baseline": "a referência (viagem completa)", "J0": "J0 (janelas sem sobreposição)",
         "J50": "J50 (janelas com 50\\,\\% de sobreposição)"}
@@ -156,10 +159,29 @@ def worst_trip_figure() -> tuple[str, str]:
     return fig_worst_trip(R)
 
 
+def summary_figure() -> str:
+    """Só a parte de cima da Figura 7, a partir do resumo da medição final, com autorização e registo (REV-109)."""
+    auth = load_json(ROOT / SUMMARY_AUTH)
+    if auth.get("conjuntos_autorizados") != ["validation"] or auth.get("finalidade") != "figuras_relatorio" \
+            or auth.get("validation_autorizado") is not True:
+        raise PermissionError("Autorização inválida para a figura da validação.")
+    source = FV / "final_validation.json"
+    R = load_json(source)
+    log_access(ROOT / "results" / "access_log.jsonl",
+               {"event": "report_figures", "split": "validation", "authorization": auth["id"],
+                "file_sha256": sha256_of(source)})
+    return fig_summary(R)
+
+
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--worst-trip-figure-only", action="store_true", help="só a linha temporal da Figura 7")
-    if parser.parse_args(argv).worst_trip_figure_only:
+    parser.add_argument("--summary-figure-only", action="store_true", help="só a parte de cima da Figura 7 (resumo)")
+    args = parser.parse_args(argv)
+    if args.summary_figure_only:
+        print(f"escrita {summary_figure()}")
+        return
+    if args.worst_trip_figure_only:
         path, trip = worst_trip_figure()
         print(f"escrita {path} (viagem {trip})")
         return

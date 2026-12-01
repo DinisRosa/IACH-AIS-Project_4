@@ -1,0 +1,15 @@
+{
+  "id": "test_report_figures_comma_2026-12-01",
+  "concedida_por": "utilizador (mensagem no chat, 2026-12-01)",
+  "conjuntos_autorizados": [
+    "test"
+  ],
+  "finalidade": "figuras_relatorio",
+  "fonte": "previsoes e resultados ja guardados do test (baseline, J0 e J50); sem reabrir o parquet nem correr a CNN",
+  "decisoes_cobertas": [
+    "voltar a gerar as tres figuras do relatorio feitas por build_window_results --report-figures-only (Figuras 4, 5 e 6), com virgula decimal nos eixos (REV-109)"
+  ],
+  "validation_autorizado": false,
+  "citacao_literal": "Ok, deves corrigir 1.8a. Sim, deves fazer a parte de correr o código e assim, para gerar as imagens novas.",
+  "nota": "So muda a escrita dos numeros nas figuras (regra do portugues). Nenhuma medicao nem escolha."
+}

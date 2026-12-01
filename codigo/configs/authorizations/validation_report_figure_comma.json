@@ -1,0 +1,15 @@
+{
+  "id": "validation_report_figure_comma_2026-12-01",
+  "concedida_por": "utilizador (mensagem no chat, 2026-12-01)",
+  "conjuntos_autorizados": [
+    "validation"
+  ],
+  "finalidade": "figuras_relatorio",
+  "fonte": "results/final_validation/final_validation.json (resumo ja guardado da medicao final); sem reabrir o parquet, sem ler previsoes nem correr a CNN",
+  "decisoes_cobertas": [
+    "voltar a gerar a parte de cima da Figura 7 (matriz de confusao e exatidao por viagem) com virgula decimal (REV-109)"
+  ],
+  "validation_autorizado": true,
+  "citacao_literal": "Ok, deves corrigir 1.8a. Sim, deves fazer a parte de correr o código e assim, para gerar as imagens novas.",
+  "nota": "So muda a escrita dos numeros numa figura (regra do portugues). Nenhuma medicao nem escolha."
+}
