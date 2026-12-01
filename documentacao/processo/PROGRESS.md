@@ -1918,6 +1918,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório 33 páginas sem `??`, página 4 e figuras revistas; 280 testes.
+- Enviado a pedido (00:33 WET): `origin/main` em `fa92f24`, confirmado com `git ls-remote`.
 
 **Decisões**
 - Cores e pontos 2.1/2.3 dados como resolvidos pelo utilizador.
