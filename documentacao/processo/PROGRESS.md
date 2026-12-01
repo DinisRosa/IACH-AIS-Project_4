@@ -1963,7 +1963,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Decisões**
 - Versão final sem cores, a pedido do utilizador, para enviar ao professor.
+- Enviado a pedido (01:01 WET): `origin/main` em `395a449`, confirmado com `git ls-remote`.
 
 **Pendentes**
-- 3.2 (LICENSE); push a pedido.
+- 3.2 (LICENSE).
 
