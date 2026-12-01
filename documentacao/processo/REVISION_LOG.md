@@ -1518,3 +1518,16 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_desenvolvimento.tex`, `comparacao_workflows.tex`; figuras `posproc_resultados.png` e `posproc_viagem.png`).
 - **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, páginas 7 e 8 revistas em imagem; `pdfinfo` com título, autor, assunto e palavras-chave nos três PDF; guia 9 e estudo 10 páginas sem erros; 278 testes.
 - **Pendentes:** 1.8a (só explicado: a Figura 3 e os eixos de algumas figuras usam ponto decimal), 3.2 (LICENSE), 4.1, 4.2, cores para preto.
+
+### REV-108 — Vírgula decimal nas figuras e aviso de que só se testou em Linux
+
+- **Data:** 2026-12-01, 00:28 a 00:35 WET.
+- **Cor:** Ciano `#1098AD`, RGB (16, 152, 173). Marcador nos registos. Sem texto novo no LaTeX (mudam imagens geradas e o `README.md`).
+- **O quê** (pedido do utilizador, pontos 1.8a e 4.2):
+  - **Vírgula decimal, regra do português:** `build_final_results.save` passa a pôr vírgula nos eixos numéricos de todas as figuras do relatório (`CommaFormatter`, `use_decimal_comma`; eixos com rótulos de texto ficam iguais); as percentagens escritas à mão nas matrizes de confusão (`build_final_results`, `build_window_results`, `build_validation_results`) e nas figuras de diagnóstico, e os rótulos «σ» e «limiar» da Figura 3, usam `pt`. Teste sintético novo (`test_decimal_comma.py`).
+  - **Figuras geradas de novo:** Figura 3 (`plot_postprocessing_kernel`, dados sintéticos) e parte de cima da Figura 8 (`build_postproc_results --results-figure-only`, só resumos). **Ficam por gerar** a Figura 6 (eixo da perda) e a parte de cima da Figura 7 (percentagens da matriz de confusão): os seus programas leem dados do `test` e do `validation` e precisam de uma autorização explícita do utilizador, ainda não dada.
+  - **`README.md`:** o projeto foi desenvolvido e testado só em Linux; não foi testado em Windows nem em macOS.
+- **Decisão do utilizador:** as cores e os pontos 2.1 e 2.3 (enunciado e acesso do professor) dão-se como resolvidos e saem da lista.
+- **Correspondência no LaTeX:** **atualizado** (figuras `posproc_janela.png` e `posproc_resultados.png`; o `.tex` não muda).
+- **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 4 revista em imagem e as duas figuras vistas; 280 testes.
+- **Pendentes:** Figuras 6 e 7 (autorização), 3.2 (LICENSE), 4.1 (instalação do zero).

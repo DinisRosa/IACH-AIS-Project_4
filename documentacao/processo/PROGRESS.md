@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-107, 2026-12-01)
+## Estado atual (REV-108, 2026-12-01)
 
 | Marco | Estado |
 |---|---|
@@ -37,7 +37,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-107.
+- **Registo de revisões:** REV-001 a REV-108.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -1910,4 +1910,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - 1.8a (Figura 3 e eixos com ponto decimal), 3.2 (LICENSE), 4.1, 4.2, cores para preto.
+
+### 2026-12-01c — Vírgula decimal nas figuras; aviso Linux [REV-108 | cor #1098AD]
+
+**Feito**
+- Vírgula decimal nos eixos de todas as figuras do relatório (no `save` comum) e nas percentagens e rótulos escritos à mão. Figura 3 e parte de cima da Figura 8 geradas de novo. README: só testado em Linux.
+
+**Validado**
+- Relatório 33 páginas sem `??`, página 4 e figuras revistas; 280 testes.
+
+**Decisões**
+- Cores e pontos 2.1/2.3 dados como resolvidos pelo utilizador.
+
+**Pendentes**
+- Figuras 6 e 7 com ponto decimal até haver autorização para as gerar de novo (leem `test`/`validation`); 3.2 (LICENSE); 4.1 (instalação do zero).
 
