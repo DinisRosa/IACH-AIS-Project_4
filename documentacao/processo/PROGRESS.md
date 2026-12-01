@@ -1906,6 +1906,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório 33 páginas sem `??`, páginas 7 e 8 revistas em imagem; `pdfinfo` dos três PDF; 278 testes.
+- Enviado a pedido (00:27 WET): `origin/main` em `db348b3`, confirmado com `git ls-remote`.
 
 **Pendentes**
 - 1.8a (Figura 3 e eixos com ponto decimal), 3.2 (LICENSE), 4.1, 4.2, cores para preto.
