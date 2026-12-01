@@ -1950,5 +1950,6 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Treinos completos, Windows, macOS, abrir os notebooks no JupyterLab/VS Code.
 
 **Pendentes**
-- 3.2 (LICENSE); push a pedido (commits locais).
+- 3.2 (LICENSE).
+- Enviado a pedido (00:54 WET): `origin/main` em `37e65dc`, confirmado com `git ls-remote`.
 
