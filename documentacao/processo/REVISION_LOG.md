@@ -1506,3 +1506,15 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_corpo.tex`, `guia_desenvolvimento.tex`).
 - **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 10 revista em imagem; guia 9 páginas sem erros; ligações locais do `README.md` existem; notebooks com JSON válido; 276 testes.
 - **Pendentes:** 1.8 (Figuras 3 e 8, legenda da Tabela 4), 1.9 (metadados do PDF), 3.2 (LICENSE), 4.1 (instalação do zero), 4.2 (aviso Windows/macOS), cores para preto antes da entrega.
+
+### REV-107 — Figura 8 com os nomes do relatório, legenda da Tabela 4 e metadados dos PDF
+
+- **Data:** 2026-12-01, 00:16 a 00:30 WET.
+- **Cor:** Verde-esmeralda `#0CA678`, RGB (12, 166, 120). Marcador nos registos; no LaTeX, `\revtext{rev107}{…}` no texto novo da legenda da Tabela 4 (os metadados não são texto visível; a Figura 8 é uma imagem gerada).
+- **O quê** (pedido do utilizador, pontos 1.8b, 1.8c e 1.9):
+  - **Figura 8:** «antes» e «depois» passam a «baseline» e «baseline + pós-processamento», no gráfico de cima (legendas, agora por baixo dos gráficos para não taparem barras) e na linha temporal. `build_postproc_results`: nomes em `BEFORE`/`AFTER` e opção nova `--trip-figure-only`, que refaz só a linha temporal a partir das previsões guardadas da validação, com a autorização nova `codigo/configs/authorizations/validation_report_figure_postproc.json` (citação literal do utilizador) e uma entrada `report_figures` no `results/access_log.jsonl` (2026-12-01 00:21 UTC). Sem medir, filtrar nem escolher nada. Teste sintético novo (`test_postproc_figure_authorization.py`).
+  - **Tabela 4:** a legenda explica que o teste é otimista «porque este conjunto serviu para escolher a época e o limiar».
+  - **Metadados** (`\hypersetup`: título, autor, assunto, palavras-chave, língua `pt-PT`) no relatório, no guia e no estudo. Feito por um subagente (Sonnet), revisto pelo coordenador (diff e `pdfinfo`).
+- **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_desenvolvimento.tex`, `comparacao_workflows.tex`; figuras `posproc_resultados.png` e `posproc_viagem.png`).
+- **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, páginas 7 e 8 revistas em imagem; `pdfinfo` com título, autor, assunto e palavras-chave nos três PDF; guia 9 e estudo 10 páginas sem erros; 278 testes.
+- **Pendentes:** 1.8a (só explicado: a Figura 3 e os eixos de algumas figuras usam ponto decimal), 3.2 (LICENSE), 4.1, 4.2, cores para preto.

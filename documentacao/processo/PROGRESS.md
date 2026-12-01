@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-106, 2026-12-01)
+## Estado atual (REV-107, 2026-12-01)
 
 | Marco | Estado |
 |---|---|
@@ -31,13 +31,13 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Filtro (301 pontos, só a baseline, `validation`):** exatidão 94,4 % → 94,8 %; segmentos de pesca previstos 486 → 32 (reais 18), de navegação 502 → 49 (reais 35); F1 de segmentos de pesca 0,028 → 0,600; melhoram 11 viagens e pioram 7. **Não é uma medição independente** (houve antes uma versão de 13 pontos, `processo/00` §5.3).
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
-- **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
+- **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 2 figuras do relatório (REV-074 e REV-107, esta a linha temporal da Figura 8). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
 - **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas de texto, referências na 10 e anexos logo a seguir (REV-106), 33 com os anexos (D, o guia, desde a REV-105); a preto salvo o texto da REV-104, a azul `#0057D9`; números de linha ligados, por decisão do utilizador (REV-104); secção sem número «Declaração de uso de agentes de IA» antes das referências; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-106.
+- **Registo de revisões:** REV-001 a REV-107.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -1898,3 +1898,15 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - 1.8, 1.9, 3.2, 4.1, 4.2 e as cores para preto antes da entrega.
+
+### 2026-12-01b — Figura 8, Tabela 4 e metadados [REV-107 | cor #0CA678]
+
+**Feito**
+- Figura 8 com «baseline» e «baseline + pós-processamento» (gráfico de cima com as legendas por baixo; linha temporal refeita com `--trip-figure-only` e a autorização `validation_report_figure_postproc.json`, leitura registada). Legenda da Tabela 4. Metadados nos PDF do relatório, do guia e do estudo (subagente Sonnet, revisto).
+
+**Validado**
+- Relatório 33 páginas sem `??`, páginas 7 e 8 revistas em imagem; `pdfinfo` dos três PDF; 278 testes.
+
+**Pendentes**
+- 1.8a (Figura 3 e eixos com ponto decimal), 3.2 (LICENSE), 4.1, 4.2, cores para preto.
+
