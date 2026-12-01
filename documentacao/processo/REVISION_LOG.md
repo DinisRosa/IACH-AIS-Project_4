@@ -1531,3 +1531,16 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (figuras `posproc_janela.png` e `posproc_resultados.png`; o `.tex` não muda).
 - **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 4 revista em imagem e as duas figuras vistas; 280 testes.
 - **Pendentes:** Figuras 6 e 7 (autorização), 3.2 (LICENSE), 4.1 (instalação do zero).
+
+### REV-109 — Figuras 6 e 7 com vírgula decimal
+
+- **Data:** 2026-12-01, 00:36 a 00:41 WET.
+- **Cor:** Verde-relva `#5C940D`, RGB (92, 148, 13). Marcador nos registos. Sem texto novo no LaTeX (mudam imagens geradas).
+- **O quê** (fim do ponto 1.8a, com autorização explícita do utilizador: «Ok, deves corrigir 1.8a. Sim, deves fazer a parte de correr o código e assim, para gerar as imagens novas.»):
+  - Autorizações novas: `test_report_figures_comma.json` (só `test`) e `validation_report_figure_comma.json` (só `validation`), com a citação literal; nenhuma medição nem escolha.
+  - `build_window_results --report-figures-only` passa a usar a autorização nova (a da REV-072 fica no repositório como registo) e voltou a gerar as Figuras 4, 5 e 6 a partir dos resultados guardados do `test`: só a 6 mudou (eixo da perda com vírgula); a 4 e a 5 saíram iguais byte a byte.
+  - `build_validation_results`: opção nova `--summary-figure-only`, que refaz só a parte de cima da Figura 7 a partir do resumo `final_validation.json` (sem ler previsões); percentagens da matriz de confusão com vírgula. Teste sintético novo (recusa uma autorização inválida antes de ler).
+  - Duas entradas `report_figures` no `results/access_log.jsonl` (2026-12-01 00:38 UTC: `test` e `validation`).
+- **Correspondência no LaTeX:** **atualizado** (figuras `janelas_perda.png` e `validacao_resumo.png`; o `.tex` não muda).
+- **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 7 revista em imagem; 281 testes.
+- **Pendentes:** 3.2 (LICENSE), 4.1 (instalação do zero).
