@@ -26,7 +26,10 @@
 
 % Revisões (AGENTS.md §8): o registo usa esta cor; o texto fica a preto por pedido do utilizador.
 \definecolor{rev087}{HTML}{1B5E20}
-\newcommand{\revtext}[2]{{\color{#1}#2}}
+% REV-111 (versão final, a pedido do utilizador): todo o texto a preto. As marcas \revtext{revNNN}{...} ficam no
+% código-fonte, para se saber o que cada revisão mudou, mas já não pintam o texto. Para voltar a ver as cores:
+% \newcommand{\revtext}[2]{{\color{#1}#2}}
+\newcommand{\revtext}[2]{#2}
 % REV-104 (Azul-vivo #0057D9): «Resumo» em vez de «Abstract» e afiliação em português, como no relatório.
 \definecolor{rev104}{HTML}{0057D9}
 % REV-105 (Laranja-vivo #E8590C): o guia volta ao relatório como Anexo D; o texto passa a guia_corpo.tex.

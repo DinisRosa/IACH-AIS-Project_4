@@ -55,7 +55,10 @@
 \newcommand{\abstractIngles}[1]{}
 
 % Para marcar revisões: \revtext{revNNN}{texto}, com a cor do REVISION_LOG.md. Em REV-072, a pedido, todo o texto está a preto.
-\newcommand{\revtext}[2]{{\color{#1}#2}}
+% REV-111 (versão final, a pedido do utilizador): todo o texto a preto. As marcas \revtext{revNNN}{...} ficam no
+% código-fonte, para se saber o que cada revisão mudou, mas já não pintam o texto. Para voltar a ver as cores:
+% \newcommand{\revtext}[2]{{\color{#1}#2}}
+\newcommand{\revtext}[2]{#2}
 % REV-104 (Azul-vivo #0057D9): títulos em português, afiliação, repositório, declaração de uso de agentes de IA.
 \definecolor{rev104}{HTML}{0057D9}
 % REV-105 (Laranja-vivo #E8590C): o guia de desenvolvimento volta como Anexo D, o último.
