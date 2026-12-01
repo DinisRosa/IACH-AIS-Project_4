@@ -66,7 +66,7 @@ A raiz do projeto tem a estrutura da Figura~\ref{gd:estrutura}; as pastas marcad
 \begin{lstlisting}[basicstyle=\ttfamily\footnotesize]
 projeto/
 |-- README.md  reproducao.ipynb  AGENTS.md  CLAUDE.md
-|-- .gitignore  pyproject.toml  requirements.txt
+|-- .gitignore  pyproject.toml  requirements.txt  LICENSE
 |-- codigo/                    código, testes e o que o código lê
 |   |-- src/
 |   |   |-- pipeline.ipynb     o projeto a correr, passo a passo
@@ -322,6 +322,10 @@ configuração do projeto Python. Os ficheiros de continuidade estão em \f{docu
   configuram o pytest (pasta \f{codigo/tests/} e caminho \f{codigo/src/}). Não repete as versões das dependências.
 \item[requirements.txt] Dependências com versões fixas (numpy, pandas, torch para CPU, pytest,
   pyarrow, matplotlib e jupyterlab) e a forma de as instalar no ambiente \f{iach-ais-venv-4}.
+\item[\revtext{rev112}{LICENSE}] \revtext{rev112}{Licenças do repositório: MIT para o código
+  (\f{codigo/src/}, \f{codigo/tests/}, \f{codigo/configs/}, notebooks e scripts) e CC~BY~4.0 para
+  os documentos, as figuras, os modelos treinados e o manifesto da divisão. O modelo do IJCAI-ECAI
+  2026 mantém as suas condições, e o que deriva dos dados do Zenodo leva também a sua atribuição.}
 \end{description}
 
 %% =====================================================================

@@ -1,0 +1,87 @@
+Licenças do Projeto AIS
+=======================
+
+Copyright (c) 2026 Dinis Rosa
+
+Este repositório usa duas licenças, conforme o tipo de ficheiro. Alguns
+ficheiros de terceiros têm as suas próprias condições (ponto 3) e os dados
+de origem não estão no repositório (ponto 4).
+
+1. Código: licença MIT
+----------------------
+
+Aplica-se ao código-fonte e aos ficheiros que o configuram:
+
+- codigo/src/ (pacote ais e o notebook pipeline.ipynb);
+- codigo/tests/ e codigo/configs/;
+- reproducao.ipynb;
+- documentacao/latex/investigacao_agentes/scripts/;
+- pyproject.toml, requirements.txt e .gitignore.
+
+O texto da licença MIT, que tem valor legal, fica no original em inglês:
+
+    MIT License
+
+    Copyright (c) 2026 Dinis Rosa
+
+    Permission is hereby granted, free of charge, to any person obtaining a
+    copy of this software and associated documentation files (the
+    "Software"), to deal in the Software without restriction, including
+    without limitation the rights to use, copy, modify, merge, publish,
+    distribute, sublicense, and/or sell copies of the Software, and to
+    permit persons to whom the Software is furnished to do so, subject to
+    the following conditions:
+
+    The above copyright notice and this permission notice shall be included
+    in all copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
+    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
+    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
+    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
+    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
+    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+2. Documentos, figuras, modelos e manifesto: CC BY 4.0
+------------------------------------------------------
+
+Aplica-se a tudo o resto do repositório, salvo o ponto 3, em particular:
+
+- o relatório, o guia de desenvolvimento, o estudo dos fluxos com agentes e
+  a proposta (documentacao/latex/, código-fonte LaTeX e PDF);
+- os registos e documentos do processo (documentacao/processo/,
+  documentacao/bibliografia/README.md);
+- README.md, AGENTS.md e CLAUDE.md;
+- as figuras e a galeria de viagens (viagens/);
+- os modelos treinados (codigo/modelos/) e o manifesto da divisão
+  (codigo/manifests/split_manifest_seed42.csv).
+
+Licença Creative Commons Atribuição 4.0 Internacional (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+Texto legal: https://creativecommons.org/licenses/by/4.0/legalcode
+
+Pode copiar, redistribuir e adaptar estes materiais para qualquer fim,
+desde que atribua a autoria (Dinis Rosa, Projeto AIS), indique a licença e
+diga se fez alterações.
+
+3. Ficheiros de terceiros (fora das licenças acima)
+---------------------------------------------------
+
+- documentacao/latex/relatorio/FormattingGuidelines-IJCAI-ECAI-26/
+  (ijcai26.sty e named.bst): modelo de formatação do IJCAI-ECAI 2026,
+  distribuído pelos organizadores da conferência nas suas próprias
+  condições. Não é obra deste projeto.
+
+4. Dados de origem
+------------------
+
+Os dados não estão neste repositório. O projeto usa:
+
+    Song Wu, "Detailed Labelled Fishing Trajectories from AIS", Zenodo,
+    2022. DOI: 10.5281/zenodo.7283281. Licença CC BY 4.0.
+
+O manifesto da divisão, os modelos treinados, as figuras, a galeria e os
+resultados do relatório derivam desses dados (divisão por viagem, limpeza,
+cálculo de características, treino e avaliação; ver README.md). Quem os
+reutilizar deve manter também a atribuição acima.

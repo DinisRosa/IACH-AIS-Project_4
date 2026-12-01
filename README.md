@@ -271,6 +271,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | `viagens/` | Galeria gerada por código: uma imagem por viagem de teste e de validação |
 | `AGENTS.md`, `CLAUDE.md` | Regras seguidas pelos agentes de IA que ajudaram no projeto |
 | `pyproject.toml`, `requirements.txt` | Instalação do pacote `ais` e versões das dependências |
+| `LICENSE` | Licenças: MIT para o código, CC BY 4.0 para o resto ([Licença](#licença)) |
 | `data/`, `results/` | Criados localmente; não versionados |
 
 ### A pasta `codigo/`
@@ -338,6 +339,10 @@ pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAC
 Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `documentacao/latex/relatorio/build/`; o de `documentacao/latex/relatorio/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `documentacao/latex/relatorio/generated/`, que não se editam à mão. O Anexo C tem a galeria (`viagens/galeria_corpo.tex`) e liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
 
 Os Anexos B, C e D lêem o texto dos PDF separados (`documentacao/latex/investigacao_agentes/investigacao_corpo.tex`, `viagens/galeria_corpo.tex` e `documentacao/latex/guia_desenvolvimento/guia_corpo.tex`): uma correção faz-se só nesse ficheiro e aparece nos dois PDF, depois de compilar o relatório e o PDF separado (`pdflatex comparacao_workflows.tex` ou `pdflatex guia_desenvolvimento.tex`, duas vezes, na sua pasta; a galeria com `python -m ais.galeria_viagens.build_trip_gallery_pdf`). O guia de desenvolvimento é o Anexo D, o último. O vigilante `watch_latex.sh` só reage a `relatorio_pt.tex` e `references.bib`: depois de mudar um destes ficheiros, correr `bash documentacao/latex/relatorio/watch_latex.sh --once`.
+
+## Licença
+
+O código (`codigo/src/`, `codigo/tests/`, `codigo/configs/`, os notebooks e os scripts) está sob a licença [MIT](https://opensource.org/license/mit). Os documentos, o relatório, as figuras, a galeria, os modelos treinados e o manifesto da divisão estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O modelo de formatação do IJCAI-ECAI 2026 (`ijcai26.sty`, `named.bst`) não é deste projeto e mantém as suas condições. Os dados de origem (Song Wu, Zenodo, CC BY 4.0) não estão no repositório; o que deles deriva leva também essa atribuição. Pormenores em [`LICENSE`](LICENSE).
 
 ## Versões anteriores (etiquetas git)
 
