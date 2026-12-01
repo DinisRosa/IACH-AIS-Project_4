@@ -37,4 +37,4 @@ O pytest procura também dentro das subpastas. Para correr só uma parte, por ex
 | [`reproducao/`](reproducao/) | `test_reproduce.py` | Funções de `reproducao.ipynb` |
 | | `test_pipeline.py` | Funções de `codigo/src/pipeline.ipynb` |
 
-As pastas não têm `__init__.py`: o pytest dispensa-o porque todos os ficheiros têm nomes diferentes. Até à REV-095 os testes estavam todos em `tests/` (desde a REV-097, `codigo/tests/`), e `cnn_comum/test_integration.py` chamava-se `test_integration_phase1.py`; essa versão está na etiqueta git `antes-reorganizacao-tests`.
+As pastas não têm `__init__.py`: o pytest dispensa-o porque todos os ficheiros têm nomes diferentes. Antes de serem divididos em pastas, os testes estavam todos em `tests/` (hoje `codigo/tests/`), e `cnn_comum/test_integration.py` chamava-se `test_integration_phase1.py`; essa versão está na etiqueta git `antes-reorganizacao-tests`.

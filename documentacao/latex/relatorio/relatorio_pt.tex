@@ -1,5 +1,5 @@
 %%%% relatorio_pt.tex
-% O PDF chama-se relatorio_IAHC_DINIS_ROSA.pdf: compilar com -jobname=relatorio_IAHC_DINIS_ROSA (como fazem documentacao/latex/relatorio/watch_latex.sh e os comandos do README.md).
+% O PDF chama-se relatorio_IACH_DINIS_ROSA.pdf (sigla da cadeira, REV-106): compilar com -jobname=relatorio_IACH_DINIS_ROSA (como fazem documentacao/latex/relatorio/watch_latex.sh e os comandos do README.md).
 %%%% Relatório do trabalho feito, no modelo IJCAI--ECAI 26 (REV-065, escrito a preto).
 %%%% A proposta anterior está na etiqueta git proposta-pt-v1.
 %%%% Compilar a partir de documentacao/latex/relatorio/.
@@ -60,6 +60,8 @@
 \definecolor{rev104}{HTML}{0057D9}
 % REV-105 (Laranja-vivo #E8590C): o guia de desenvolvimento volta como Anexo D, o último.
 \definecolor{rev105}{HTML}{E8590C}
+% REV-106 (Roxo-vivo #9C36B5): anexos sem página nova, sigla IACH no nome do PDF.
+\definecolor{rev106}{HTML}{9C36B5}
 % REV-104: «Resumo» e «Referências» em vez de «Abstract» e «References» (o resto como no ijcai26.sty).
 \renewenvironment{abstract}{\centerline{\Large\bf\revtext{rev104}{Resumo}}\vspace{0.5ex}\begin{quote}}{\par\end{quote}\vskip 1ex}
 \renewcommand{\refname}{\revtext{rev104}{Referências}}
@@ -523,7 +525,7 @@ Este trabalho comparou uma CNN 1D aplicada à viagem completa com a mesma rede a
 \bibliographystyle{FormattingGuidelines-IJCAI-ECAI-26/named}
 \bibliography{references}
 
-\clearpage
+% REV-106: os anexos começam logo a seguir às referências, sem página nova, para a página 10 não ficar meio vazia.
 \appendix
 \raggedbottom
 

@@ -27,11 +27,11 @@ Os programas são o registo de como os resultados foram produzidos: a maioria pr
 
 Os outros ficheiros são biblioteca: não se correm, são importados pelos programas, pelos testes e pelo notebook (por exemplo, `from ais.cnn_comum.model import build_cnn`).
 
-## Nomes antigos (até à REV-090)
+## Nomes antigos
 
-Até à REV-091 o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa data (cabeçalhos de `documentacao/latex/relatorio/generated/`, `viagens/proveniencia.json`, `codigo/configs/*protocol*.json`, `codigo/modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
+Antes de ser dividido em pastas, o código estava em `src/ais/phase1/` (biblioteca), `src/ais/cli/` (programas) e `src/ais/reproduce.py`. Os ficheiros gerados antes dessa divisão (cabeçalhos de `documentacao/latex/relatorio/generated/`, `viagens/proveniencia.json`, `codigo/configs/*protocol*.json`, `codigo/modelos/resultados_de_referencia.json`) registam o comando com o nome antigo. O código das funções não mudou, só o lugar. A versão anterior está na etiqueta git `antes-reorganizacao-src`.
 
-Na REV-097, `src/` passou para dentro de `codigo/` (com `tests/`, `configs/`, `manifests/` e `modelos/`); os ficheiros gerados antes registam os caminhos sem `codigo/`. A versão anterior está na etiqueta `antes-reorganizacao-pastas`.
+Mais tarde, `src/` passou para dentro de `codigo/` (com `tests/`, `configs/`, `manifests/` e `modelos/`); os ficheiros gerados antes registam os caminhos sem `codigo/`. A versão anterior está na etiqueta `antes-reorganizacao-pastas`.
 
 | Nome antigo (`ais.…`) | Nome novo (`ais.…`) |
 |---|---|

@@ -6,13 +6,13 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 
 | O quê | Onde |
 |---|---|
-| **Relatório** | [`documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf) (fonte: `documentacao/latex/relatorio/relatorio_pt.tex`). Os anexos trazem a comparação dos fluxos de trabalho com agentes (B), a galeria de viagens (C) e, no fim, o guia de desenvolvimento (D) |
+| **Relatório** | [`documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf`](documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf) (fonte: `documentacao/latex/relatorio/relatorio_pt.tex`). Os anexos trazem a comparação dos fluxos de trabalho com agentes (B), a galeria de viagens (C) e, no fim, o guia de desenvolvimento (D) |
 | **Ver o projeto a correr, passo a passo** | [`codigo/src/pipeline.ipynb`](codigo/src/pipeline.ipynb) (já vem executado, com as saídas) |
 | **Conferir os resultados do relatório** | [`reproducao.ipynb`](reproducao.ipynb) (já vem executado, com as saídas) |
 | **Previsões viagem a viagem** | [`viagens/README.md`](viagens/README.md) ou em [PDF](viagens/galeria_viagens.pdf) |
 | Código e testes | [`codigo/src/ais/`](codigo/src/ais/), [`codigo/tests/`](codigo/tests/) |
 | Modelos treinados (congelados) | [`codigo/modelos/`](codigo/modelos/) |
-| Proposta entregue no início | [`documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf`](documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf) |
+| Proposta entregue no início | [`documentacao/latex/relatorio/proposta_IACH_DINIS_ROSA.pdf`](documentacao/latex/relatorio/proposta_IACH_DINIS_ROSA.pdf) |
 
 ## Como o projeto funciona
 
@@ -22,7 +22,7 @@ Dada uma viagem de um navio de pesca registada por AIS, classificar **cada ponto
 4. **Escolha:** a época e o limiar de decisão escolhem-se no teste; o modelo fica congelado e mede-se uma vez na validação.
 5. **Filtro:** uma média gaussiana das probabilidades vizinhas reduz os blocos curtos de erro.
 
-Cada pasta e ficheiro está explicado no [guia de desenvolvimento](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf).
+Cada pasta e ficheiro está explicado no [guia de desenvolvimento](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf); o método e a discussão, no [relatório](documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf).
 
 ## Instalação
 
@@ -298,7 +298,7 @@ Os PDF dos artigos ficam só localmente, no meu computador, fora do git; a lista
 
 | Subpasta | O que é |
 |---|---|
-| [`relatorio/`](documentacao/latex/relatorio/) | O relatório ([PDF](documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
+| [`relatorio/`](documentacao/latex/relatorio/) | O relatório ([PDF](documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf)), com as figuras, as macros geradas, a bibliografia, o estilo IJCAI e a proposta entregue no início |
 | [`guia_desenvolvimento/`](documentacao/latex/guia_desenvolvimento/guia_desenvolvimento.pdf) | O que é e para que serve cada pasta e ficheiro (também o Anexo D do relatório; texto em `guia_corpo.tex`) |
 | [`investigacao_agentes/`](documentacao/latex/investigacao_agentes/comparacao_workflows.pdf) | Comparação dos fluxos de trabalho com agentes em quatro tentativas, com um kit de arranque e o script das métricas (também o Anexo B do relatório; texto em `investigacao_corpo.tex`) |
 
@@ -326,26 +326,26 @@ Com o pacote instalado (ver acima), os programas correm-se a partir da raiz com 
 A partir de `documentacao/latex/relatorio/`:
 
 ```bash
-pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IAHC_DINIS_ROSA relatorio_pt.tex
+pdflatex -interaction=nonstopmode -output-directory=build -jobname=relatorio_IACH_DINIS_ROSA relatorio_pt.tex
 ```
 
 ```bash
-(cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IAHC_DINIS_ROSA)
+(cd build && BIBINPUTS=..: BSTINPUTS=..: bibtex relatorio_IACH_DINIS_ROSA)
 ```
 
 Depois, repetir o primeiro comando pelo menos três vezes, até o `.aux` deixar de mudar: com menos passagens, alguns números de linha aparecem entre as colunas. O PDF fica em `documentacao/latex/relatorio/build/`; o de `documentacao/latex/relatorio/` é uma cópia da versão entregue. Os números do relatório vêm das macros em `documentacao/latex/relatorio/generated/`, que não se editam à mão. O Anexo C tem a galeria (`viagens/galeria_corpo.tex`) e liga a `viagens/galeria_viagens.pdf` no ramo `main`: não mover esse ficheiro.
 
-Os Anexos B, C e D lêem o texto dos PDF separados (`documentacao/latex/investigacao_agentes/investigacao_corpo.tex`, `viagens/galeria_corpo.tex` e `documentacao/latex/guia_desenvolvimento/guia_corpo.tex`): uma correção faz-se só nesse ficheiro e aparece nos dois PDF, depois de compilar o relatório e o PDF separado (`pdflatex comparacao_workflows.tex` ou `pdflatex guia_desenvolvimento.tex`, duas vezes, na sua pasta; a galeria com `python -m ais.galeria_viagens.build_trip_gallery_pdf`). O guia de desenvolvimento é o Anexo D, o último (REV-105). O vigilante `watch_latex.sh` só reage a `relatorio_pt.tex` e `references.bib`: depois de mudar um destes ficheiros, correr `bash documentacao/latex/relatorio/watch_latex.sh --once`.
+Os Anexos B, C e D lêem o texto dos PDF separados (`documentacao/latex/investigacao_agentes/investigacao_corpo.tex`, `viagens/galeria_corpo.tex` e `documentacao/latex/guia_desenvolvimento/guia_corpo.tex`): uma correção faz-se só nesse ficheiro e aparece nos dois PDF, depois de compilar o relatório e o PDF separado (`pdflatex comparacao_workflows.tex` ou `pdflatex guia_desenvolvimento.tex`, duas vezes, na sua pasta; a galeria com `python -m ais.galeria_viagens.build_trip_gallery_pdf`). O guia de desenvolvimento é o Anexo D, o último. O vigilante `watch_latex.sh` só reage a `relatorio_pt.tex` e `references.bib`: depois de mudar um destes ficheiros, correr `bash documentacao/latex/relatorio/watch_latex.sh --once`.
 
 ## Versões anteriores (etiquetas git)
 
 | Etiqueta | O que guarda |
 |---|---|
-| `antes-anexos-b-c-d` | O repositório antes de a galeria, o guia e o estudo dos agentes passarem ao modelo IJCAI e os anexos mudarem (REV-101, REV-102) |
-| `antes-reorganizacao-pastas` | O repositório antes de juntar as pastas em `codigo/` e `documentacao/` (REV-097) |
-| `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` (REV-096) |
-| `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas (REV-095) |
-| `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas (REV-091) |
+| `antes-anexos-b-c-d` | O repositório antes de a galeria, o guia e o estudo dos agentes passarem ao modelo IJCAI e os anexos mudarem |
+| `antes-reorganizacao-pastas` | O repositório antes de juntar as pastas em `codigo/` e `documentacao/` |
+| `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` |
+| `antes-reorganizacao-tests` | Os testes antes da divisão de `tests/` em pastas |
+| `antes-reorganizacao-src` | O código antes da divisão de `src/ais/` em pastas |
 | `antes-da-entrega` | O repositório antes desta arrumação (com os ficheiros retirados) |
 | `proposta-pt-v1` | A proposta em LaTeX, antes de ser substituída pelo relatório |
 | `docs-historico-v1` | Os documentos de fase já concluídos (`docs/02` a `docs/06`) |
