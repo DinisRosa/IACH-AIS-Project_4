@@ -1,5 +1,7 @@
 # REVISION_LOG — Projeto AIS
 
+> **Registo interno.** Histórico de cada revisão dos documentos (identificador, cor, o quê e porquê), escrito pelos agentes de IA ao longo do projeto. Não é preciso para avaliar nem para correr o projeto: para isso, ver o `README.md` e o relatório. [REV-106 | cor #9C36B5]
+
 Registo das revisões lógicas dos documentos (AGENTS.md §8). Cada revisão tem um ID sequencial estável e uma cor. O ID é a referência permanente; a cor é apenas auxiliar.
 
 Regras:
@@ -1489,3 +1491,18 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_desenvolvimento.tex`, `guia_corpo.tex`).
 - **Validação:** relatório (`watch_latex.sh --once`) com 34 páginas, sem `??`; Anexo D nas páginas 26 a 34, revisto em imagem; páginas 1 a 10 com o mesmo texto, salvo «(Anexo D)» na 5; guia 9 páginas sem erros; 276 testes.
 - **Pendentes:** leitura do utilizador; envio só a pedido.
+
+### REV-106 — Página 10 cheia, sigla IACH, README sem REV e nota nos registos
+
+- **Data:** 2026-12-01, 00:05 a 00:15 WET.
+- **Cor:** Roxo-vivo `#9C36B5`, RGB (156, 54, 181). Marcador nos registos; no LaTeX, `\revtext{rev106}{…}` nos nomes de ficheiro mudados e no número de páginas do guia (a mudança da página 10 é só de disposição, sem texto).
+- **O quê** (pedido do utilizador, pontos da revisão antes da entrega):
+  - Os anexos começam logo a seguir às referências (sai o `\clearpage`): a página 10 fica cheia e o relatório passa de 34 para 33 páginas (A e B na 10, C na 20, D na 25).
+  - A sigla da cadeira é **IACH** (Inteligência Artificial Centrada no Humano): `relatorio_IAHC_DINIS_ROSA.pdf` → `relatorio_IACH_DINIS_ROSA.pdf` e `proposta_IAHC_DINIS_ROSA.pdf` → `proposta_IACH_DINIS_ROSA.pdf` (conteúdo igual, `git mv`); `-jobname` no vigilante local e nos comandos; `README.md`, `AGENTS.md`, guia e ligações dos dois notebooks.
+  - `README.md`, `codigo/src/ais/README.md` e `codigo/tests/README.md` sem referências `REV-`.
+  - `PROGRESS.md`, `REVISION_LOG.md` e `handoff.md` com uma nota no topo: registo interno dos agentes, não é preciso para avaliar nem para correr.
+  - Envio da etiqueta `antes-reorganizacao-pastas`, citada no `README.md` (pedido do utilizador).
+- **Decisões do utilizador:** o 2.1 (enunciado) e o 2.3 (acesso do professor ao GitHub) ficam por conta dele e consideram-se feitos; o 3.2 (LICENSE) fica por fazer; as cores mantêm-se por agora e cada alteração nova leva uma cor nova.
+- **Correspondência no LaTeX:** **atualizado** (`relatorio_pt.tex`, `guia_corpo.tex`, `guia_desenvolvimento.tex`).
+- **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 10 revista em imagem; guia 9 páginas sem erros; ligações locais do `README.md` existem; notebooks com JSON válido; 276 testes.
+- **Pendentes:** 1.8 (Figuras 3 e 8, legenda da Tabela 4), 1.9 (metadados do PDF), 3.2 (LICENSE), 4.1 (instalação do zero), 4.2 (aviso Windows/macOS), cores para preto antes da entrega.

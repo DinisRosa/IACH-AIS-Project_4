@@ -1,9 +1,11 @@
 # PROGRESS — Projeto AIS
 
+> **Registo interno.** Estado do projeto e diário das sessões de trabalho com os agentes de IA, escrito por eles ao longo do projeto. Não é preciso para avaliar nem para correr o projeto: para isso, ver o `README.md` e o relatório. [REV-106 | cor #9C36B5]
+
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-105, 2026-11-30)
+## Estado atual (REV-106, 2026-12-01)
 
 | Marco | Estado |
 |---|---|
@@ -30,17 +32,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Perguntas:** RQ1, as janelas não superam a viagem completa; RQ2, o filtro reduz muito a fragmentação, com a ressalva acima; RQ3, sem resposta.
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 2 gerações de figuras do relatório (REV-065 e REV-072) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 1 figura do relatório (REV-074). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
-- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas de texto, referências até à 10, 34 com os anexos (D, o guia, desde a REV-105); a preto salvo o texto da REV-104, a azul `#0057D9`; números de linha ligados, por decisão do utilizador (REV-104); secção sem número «Declaração de uso de agentes de IA» antes das referências; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IAHC_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
+- **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas de texto, referências na 10 e anexos logo a seguir (REV-106), 33 com os anexos (D, o guia, desde a REV-105); a preto salvo o texto da REV-104, a azul `#0057D9`; números de linha ligados, por decisão do utilizador (REV-104); secção sem número «Declaração de uso de agentes de IA» antes das referências; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
 - **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-105.
+- **Registo de revisões:** REV-001 a REV-106.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Sigla e entrega (REV-106, 2026-12-01):** a sigla da cadeira é IACH; os PDF chamam-se `relatorio_IACH_DINIS_ROSA.pdf` e `proposta_IACH_DINIS_ROSA.pdf`. Os anexos começam logo a seguir às referências. Cores mantêm-se até nova ordem, com cor nova por alteração.
 - **Guia como Anexo D (REV-105, 2026-11-30):** o guia de desenvolvimento volta ao relatório como último anexo (D), depois da galeria; texto em `guia_corpo.tex` (substitui a REV-102 nesse ponto). Texto novo a laranja `#E8590C`.
 - **Acabamento (REV-104, 2026-11-30):** os números de linha ficam no PDF de entrega (como nas instruções do modelo); «Resumo» e «Referências»; afiliação em português; o relatório indica o repositório e os notebooks e declara o uso de agentes de IA. Texto desta revisão a azul `#0057D9`, para o utilizador ver as alterações.
 - **Galeria numa coluna (REV-103, 2026-11-30):** no Anexo C e no PDF da galeria, cada viagem (título, imagem e tabela) ocupa uma coluna do texto, com a imagem à largura da coluna; aceite pelo utilizador depois de ver o PDF, sabendo que a letra dentro das imagens fica pequena.
@@ -51,7 +54,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **LaTeX (REV-096, 2026-11-30):** os três documentos em `latex/`, um por subpasta: `relatorio/` (com a proposta entregue), `guia_desenvolvimento/` e `investigacao_agentes/` (a pasta inteira, com o kit e o script).
 - **Testes (REV-095, 2026-11-30):** `tests/` dividido nas mesmas pastas que `src/ais/`, cada teste na pasta do código que testa.
 - **Pipeline (REV-094, 2026-11-30):** `src/pipeline.ipynb` mostra o projeto passo a passo; mantém-se o `reproducao.ipynb`; pode ler `test` e `validation` nas mesmas condições (`configs/authorizations/pipeline.json`); viagem escolhida numa variável; `TREINAR = False` por omissão.
-- **Nome do relatório (REV-092, REV-093, 2026-11-30):** o `.tex` mantém o nome `latex/relatorio/relatorio_pt.tex`; o PDF chama-se `relatorio_IAHC_DINIS_ROSA.pdf` (sem acento), com `-jobname` no vigilante e nos comandos do README.
+- **Nome do relatório (REV-092, REV-093, 2026-11-30):** o `.tex` mantém o nome `latex/relatorio/relatorio_pt.tex`; o PDF chama-se `relatorio_IACH_DINIS_ROSA.pdf` (sem acento), com `-jobname` no vigilante e nos comandos do README.
 - **Código (REV-091, 2026-11-30):** `src/ais/` dividido numa pasta por parte do trabalho, com nomes em português sem acentos; J0 e J50 juntos em `modelo_janelas/`. Os ficheiros gerados antes guardam os nomes antigos (tabela em `src/ais/README.md`).
 - **Entrega (REV-088, REV-089, 2026-11-30):** modelos congelados versionados em `modelos/`; o notebook pode voltar a ler `test` e `validation` só para reproduzir; ficheiros do trabalho com agentes em `processo/`; retirado o que não se usa, com a etiqueta `antes-da-entrega`.
 
@@ -1682,7 +1685,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 ### 2026-11-30e — Nome do relatório [REV-092 | cor #2E6B5E]
 
 **Feito**
-- `latex/relatorio_pt.tex` e `.pdf` passam a `relatorio_IAHC_DINIS_ROSA.tex` e `.pdf`; referências, vigilante, galeria e guia atualizados.
+- `latex/relatorio_pt.tex` e `.pdf` passam a `relatorio_IACH_DINIS_ROSA.tex` e `.pdf`; referências, vigilante, galeria e guia atualizados.
 
 **Validado**
 - Relatório compilado (10 páginas, sem `??`, texto igual ao anterior); galeria e guia gerados de novo; 265 testes.
@@ -1693,7 +1696,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 ### 2026-11-30f — O `.tex` volta a `relatorio_pt.tex` [REV-093 | cor #8E3B46]
 
 **Feito**
-- `latex/relatorio_pt.tex` reposto; o PDF continua `relatorio_IAHC_DINIS_ROSA.pdf`, com `-jobname` no vigilante e nos comandos do README; referências, galeria e guia atualizados.
+- `latex/relatorio_pt.tex` reposto; o PDF continua `relatorio_IACH_DINIS_ROSA.pdf`, com `-jobname` no vigilante e nos comandos do README; referências, galeria e guia atualizados.
 
 **Validado**
 - Relatório compilado (10 páginas, sem `??`, texto igual); galeria e guia gerados de novo; 265 testes.
@@ -1880,3 +1883,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Leitura do utilizador; push a pedido; os restantes pontos da revisão só quando o utilizador aceitar.
+
+### 2026-12-01 — Página 10 cheia, sigla IACH, README sem REV [REV-106 | cor #9C36B5]
+
+**Feito**
+- Anexos logo a seguir às referências (página 10 cheia; 33 páginas). PDF do relatório e da proposta com a sigla IACH (`relatorio_IACH_DINIS_ROSA.pdf`, `proposta_IACH_DINIS_ROSA.pdf`; conteúdo da proposta igual). README sem `REV-`. Nota «registo interno» no topo dos três registos. Etiqueta `antes-reorganizacao-pastas` enviada.
+
+**Validado**
+- Relatório 33 páginas sem `??`, página 10 revista em imagem; guia 9 páginas sem erros; ligações do README; 276 testes.
+
+**Decisões**
+- Sigla IACH. 2.1 e 2.3 ficam com o utilizador (dados como feitos). LICENSE por fazer. Cores mantêm-se; cada alteração nova com cor nova.
+
+**Pendentes**
+- 1.8, 1.9, 3.2, 4.1, 4.2 e as cores para preto antes da entrega.
