@@ -1891,6 +1891,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório 33 páginas sem `??`, página 10 revista em imagem; guia 9 páginas sem erros; ligações do README; 276 testes.
+- Enviado a pedido (00:12 WET): `origin/main` em `aa0c4ad` e etiqueta `antes-reorganizacao-pastas`, confirmados com `git ls-remote`.
 
 **Decisões**
 - Sigla IACH. 2.1 e 2.3 ficam com o utilizador (dados como feitos). LICENSE por fazer. Cores mantêm-se; cada alteração nova com cor nova.
