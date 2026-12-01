@@ -1933,6 +1933,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório 33 páginas sem `??`, página 7 revista em imagem; 281 testes.
+- Enviado a pedido (00:40 WET): `origin/main` em `f3277ab`, confirmado com `git ls-remote`.
 
 **Pendentes**
 - 3.2 (LICENSE), 4.1 (instalação do zero).
