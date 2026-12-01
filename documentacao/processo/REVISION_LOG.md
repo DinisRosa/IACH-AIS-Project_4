@@ -1555,3 +1555,12 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (`guia_corpo.tex`; relatório e guia compilados).
 - **Validação:** relatório 33 páginas sem `??`; guia 9 páginas sem erros. A correção está só em commits locais (o utilizador não pediu push nesta tarefa), por isso o novo teste no clone usou a cópia de trabalho do README.
 - **Pendentes:** 3.2 (LICENSE); push a pedido.
+
+### REV-111 — Versão final: todo o texto a preto
+
+- **Data:** 2026-12-01, 00:56 a 01:03 WET.
+- **Cor:** Preto `#000000`, RGB (0, 0, 0) (a revisão tira as cores; não acrescenta texto).
+- **O quê:** a pedido do utilizador, para enviar ao professor, todo o texto passa a preto no relatório, no guia e no estudo dos agentes. A macro `\revtext` passa a `\newcommand{\revtext}[2]{#2}` nos três preâmbulos (`relatorio_pt.tex`, `guia_desenvolvimento.tex`, `comparacao_workflows.tex`); as marcas `\revtext{revNNN}{…}` ficam no código-fonte como registo, e um comentário diz como voltar a ver as cores. A galeria já estava a preto. A moldura clara das listagens do Anexo B e as cores das figuras não são texto e mantêm-se.
+- **Correspondência no LaTeX:** **atualizado** (os três documentos compilados; cópia de entrega atualizada).
+- **Validação:** relatório 33 páginas sem `??`; guia 9 e estudo 10 páginas sem erros; `mutool draw -F stext`: nenhum carácter nas cores das revisões (antes, 3 618 no relatório); só restam os tons dos números dentro dos gráficos do Anexo B.
+- **Pendentes:** 3.2 (LICENSE); envio a pedido.
