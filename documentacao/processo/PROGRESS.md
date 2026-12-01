@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-109, 2026-12-01)
+## Estado atual (REV-110, 2026-12-01)
 
 | Marco | Estado |
 |---|---|
@@ -33,11 +33,11 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Fonte dos números:** macros em `documentacao/latex/relatorio/generated/` e ficheiros em `results/` (não versionados).
 - **Conjuntos reservados (`results/access_log.jsonl`):** `test`: 2 aberturas de seleção; 2 leituras de diagnóstico; e, sobre previsões guardadas, 3 análises de blocos de erro, 1 avaliação de janelas do filtro, 3 gerações de figuras do relatório (REV-065, REV-072 e REV-109) e 2 da galeria. `validation`: aberto 1 vez (medição final, **gasto**); depois, sobre previsões guardadas, 2 versões do filtro, 2 gerações da galeria e 3 figuras do relatório (REV-074; REV-107, a linha temporal da Figura 8; REV-109, o resumo da Figura 7, com vírgula decimal). Os três conjuntos foram lidos por inteiro só para construir as bases limpas (REV-015).
 - **LaTeX:** relatório `documentacao/latex/relatorio/relatorio_pt.tex` (9 páginas de texto, referências na 10 e anexos logo a seguir (REV-106), 33 com os anexos (D, o guia, desde a REV-105); a preto salvo o texto da REV-104, a azul `#0057D9`; números de linha ligados, por decisão do utilizador (REV-104); secção sem número «Declaração de uso de agentes de IA» antes das referências; anexos depois das referências: A janelamento, B comparação dos fluxos com agentes, C galeria de viagens, no fim, REV-102), compilado para `documentacao/latex/relatorio/build/`, com a cópia de entrega em `documentacao/latex/relatorio/relatorio_IACH_DINIS_ROSA.pdf` (REV-089). O texto do estudo e da galeria está em `investigacao_corpo.tex` e `viagens/galeria_corpo.tex` (gerado por código), lidos pelo relatório e pelos PDF separados; o guia (`guia_desenvolvimento.tex`, um só ficheiro) não entra no relatório. Os três no modelo IJCAI (galeria 6 páginas, com cada viagem numa coluna desde a REV-103; guia 9; estudo 10). A proposta em LaTeX está na etiqueta `proposta-pt-v1`.
-- **Testes:** 276 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar.
+- **Testes:** 281 (sintéticos, mais um que lê 3 viagens de treino e é saltado sem dados), a passar; instalação do zero testada a 2026-12-01 (REV-110).
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-109.
+- **Registo de revisões:** REV-001 a REV-110.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -1937,4 +1937,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - 3.2 (LICENSE), 4.1 (instalação do zero).
+
+### 2026-12-01e — Instalação do zero [REV-110 | cor #D6336C]
+
+**Feito**
+- Instalação do zero numa pasta temporária (clone do GitHub, venv novo, `requirements.txt`, pacote editável), testes, os dois notebooks, os programas da linha de comandos sem treino e o exemplo do README: tudo correu. Corrigido o número de testes no README e no guia (276 → 281). Pasta temporária apagada no fim.
+
+**Validado**
+- `pytest` sem dados 280 passaram e 1 saltado; com dados 281; pipeline sem erros (CSV do Zenodo, MD5 confirmado); reprodução «RESULTADOS REPRODUZIDOS» (15551 e 13); relatório 33 páginas sem `??`.
+
+**Não testado**
+- Treinos completos, Windows, macOS, abrir os notebooks no JupyterLab/VS Code.
+
+**Pendentes**
+- 3.2 (LICENSE); push a pedido (commits locais).
 

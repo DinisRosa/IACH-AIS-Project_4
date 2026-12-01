@@ -1544,3 +1544,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (figuras `janelas_perda.png` e `validacao_resumo.png`; o `.tex` não muda).
 - **Validação:** relatório (`watch_latex.sh --once`) com 33 páginas, sem `??`, página 7 revista em imagem; 281 testes.
 - **Pendentes:** 3.2 (LICENSE), 4.1 (instalação do zero).
+
+### REV-110 — Instalação do zero testada; número de testes atualizado
+
+- **Data:** 2026-12-01, 00:42 a 00:58 WET.
+- **Cor:** Rosa-framboesa `#D6336C`, RGB (214, 51, 108). Marcador nos registos; no LaTeX, `\revtext{rev110}{…}` no número de testes do guia (Anexo D).
+- **O quê** (ponto 4.1, pedido do utilizador): instalação do zero numa pasta temporária, como o professor faria: `git clone` do GitHub (commit `f3277ab`), `python3 -m venv`, `pip install -r requirements.txt` e `pip install -e . --no-deps` (Python 3.14.4, Linux; cerca de 2 min, 1,6 GB), `pytest` sem dados (280 passaram, 1 saltado), `pipeline.ipynb` com `nbconvert` (descarregou o CSV do Zenodo, MD5 confirmado; sem erros; 3 min), `reproducao.ipynb` («RESULTADOS REPRODUZIDOS: 15551 valores iguais aos originais e os 13 números do relatório coincidem»; 45 s), os programas da linha de comandos do README sem treino (`verify_trip_count`, `count_shared_vessels`, `build_clean_dataset --split train`, `check_units_train`, `count_anomalies_train`: todos sem erros), o exemplo em Python do README (correu) e `pytest` com dados (281 passaram).
+- **Problema encontrado e corrigido:** o `README.md` dizia «Esperado: `276 passed`» e o guia «276 casos»; há agora 281 testes. Corrigidos para 281 (e `280 passed, 1 skipped` antes de haver dados).
+- **Não testado:** os três treinos de 300 épocas (cerca de 50 min), Windows e macOS, abrir os notebooks no JupyterLab ou no VS Code (só com `nbconvert`).
+- **Correspondência no LaTeX:** **atualizado** (`guia_corpo.tex`; relatório e guia compilados).
+- **Validação:** relatório 33 páginas sem `??`; guia 9 páginas sem erros. A correção está só em commits locais (o utilizador não pediu push nesta tarefa), por isso o novo teste no clone usou a cópia de trabalho do README.
+- **Pendentes:** 3.2 (LICENSE); push a pedido.
