@@ -267,7 +267,7 @@ def fig_matrix(R: dict, name: str) -> str:
         ax.grid(False)
         for i in range(2):
             for j in range(2):
-                ax.text(j, i, f"{100 * rows[i, j]:.1f} %", ha="center", va="center", fontsize=7,
+                ax.text(j, i, f"{pt(100 * rows[i, j], 1)} %", ha="center", va="center", fontsize=7,
                         color=INK if rows[i, j] < 0.6 else "white")
         ax.set_xticks([0, 1], ["nav.", "pesca"], fontsize=7)
         ax.set_yticks([0, 1], ["nav.", "pesca"] if ax is axes[0] else ["", ""], fontsize=7)
@@ -309,7 +309,7 @@ def fig_matrix_all(R: dict) -> str:
         ax.grid(False)
         for i in range(2):
             for j in range(2):
-                ax.text(j, i, f"{100 * rows[i, j]:.1f} %", ha="center", va="center", fontsize=7,
+                ax.text(j, i, f"{pt(100 * rows[i, j], 1)} %", ha="center", va="center", fontsize=7,
                         color=INK if rows[i, j] < 0.6 else "white")
         ax.set_xticks([0, 1], ["nav.", "pesca"], fontsize=7)
         ax.set_yticks([0, 1], ["nav.", "pesca"], fontsize=7)

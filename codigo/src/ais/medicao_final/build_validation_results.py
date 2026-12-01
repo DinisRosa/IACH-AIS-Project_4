@@ -105,7 +105,7 @@ def fig_summary(R: dict) -> str:
     a1.grid(False)
     for i in range(2):
         for j in range(2):
-            a1.text(j, i, f"{100 * rows[i, j]:.1f} %", ha="center", va="center", fontsize=7,
+            a1.text(j, i, f"{pt(100 * rows[i, j], 1)} %", ha="center", va="center", fontsize=7,
                     color=INK if rows[i, j] < 0.6 else "white")
     a1.set_xticks([0, 1], ["nav.", "pesca"], fontsize=7)
     a1.set_yticks([0, 1], ["nav.", "pesca"], fontsize=7)

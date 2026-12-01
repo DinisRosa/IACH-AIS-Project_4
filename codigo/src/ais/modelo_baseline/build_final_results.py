@@ -28,6 +28,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.ticker import ScalarFormatter  # noqa: E402
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 import torch  # noqa: E402
@@ -275,8 +276,24 @@ def latex_macros(R: dict) -> str:
 
 
 # ----------------------------------------------------------------------------- figuras
+class CommaFormatter(ScalarFormatter):
+    """Números dos eixos com vírgula decimal, como no texto do relatório (REV-108)."""
+
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", ",")
+
+
+def use_decimal_comma(fig) -> None:
+    """Põe vírgula decimal nos eixos numéricos da figura; os eixos com rótulos de texto ficam iguais."""
+    for ax in fig.axes:
+        for axis in (ax.xaxis, ax.yaxis):
+            if type(axis.get_major_formatter()) is ScalarFormatter:
+                axis.set_major_formatter(CommaFormatter())
+
+
 def save(fig, name: str) -> str:
     FIG_DIR.mkdir(parents=True, exist_ok=True)
+    use_decimal_comma(fig)
     fig.savefig(FIG_DIR / name, dpi=200, bbox_inches="tight")
     plt.close(fig)
     return f"documentacao/latex/relatorio/figures/{name}"
@@ -307,7 +324,7 @@ def figures(R: dict) -> list[str]:
         ax.grid(False)
         for i in range(2):
             for j in range(2):
-                ax.text(j, i, f"{100 * rows[i, j]:.1f} %", ha="center", va="center", fontsize=7,
+                ax.text(j, i, f"{pt(100 * rows[i, j], 1)} %", ha="center", va="center", fontsize=7,
                         color=INK if rows[i, j] < 0.6 else "white")
         ax.set_xticks([0, 1], ["nav.", "pesca"], fontsize=7)
         ax.set_yticks([0, 1], ["nav.", "pesca"] if ax is axes[0] else ["", ""], fontsize=7)

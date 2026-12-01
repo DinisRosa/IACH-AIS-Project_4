@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import numpy as np
 
-from ais.modelo_baseline.build_final_results import INK, NAV, PESCA, plt, save
+from ais.modelo_baseline.build_final_results import INK, NAV, PESCA, plt, pt, save
 from ais.pos_processamento.postprocessing import gaussian_kernel, smooth_trip
 
 SIZE = 301           # janela da v2 (protocolo posproc_validation_v2)
@@ -40,11 +40,11 @@ def main() -> None:
     a1.fill_between(np.arange(-h, h + 1), w, color=INK, alpha=0.85, lw=0)
     a1.set_xlabel("posição em relação ao ponto (pontos)")
     a1.set_ylabel("peso")
-    a1.set_title(f"Janela gaussiana: {SIZE} pontos, σ = {SIGMA:.1f}", fontsize=9)
+    a1.set_title(f"Janela gaussiana: {SIZE} pontos, σ = {pt(SIGMA, 1)}", fontsize=9)
 
     a2.plot(x, p, ".", color="0.6", ms=2, label="probabilidade da CNN")
     a2.plot(x, s, "-", color=INK, lw=1.4, label="depois do filtro")
-    a2.axhline(THRESHOLD, color="0.3", ls="--", lw=0.8, label=f"limiar {THRESHOLD:.2f}")
+    a2.axhline(THRESHOLD, color="0.3", ls="--", lw=0.8, label=f"limiar {pt(THRESHOLD, 2)}")
     before, after = p >= THRESHOLD, s >= THRESHOLD
     for cls, col in ((True, PESCA), (False, NAV)):
         m = (before != after) & (after == cls)

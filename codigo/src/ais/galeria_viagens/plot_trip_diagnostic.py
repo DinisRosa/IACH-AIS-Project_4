@@ -25,7 +25,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import ListedColormap
 
-from ais.modelo_baseline.build_final_results import GREY, INK, INK2, NAV, PESCA, plt
+from ais.modelo_baseline.build_final_results import GREY, INK, INK2, NAV, PESCA, plt, pt
 
 ROOT = Path(__file__).resolve().parents[4]
 SOURCES = {
@@ -60,7 +60,7 @@ def plot(trip: str, out_dir: Path | None = None) -> tuple[Path, dict]:
     x = np.arange(n)
 
     fig, (ax1, ax2) = plt.subplots(2, 1, figsize=(8.5, 5.2), gridspec_kw={"height_ratios": [1.5, 1.6]}, sharex=True)
-    rows = [("real", target)] + [(f"{k} ({100 * acc[k]:.1f} % certo)", d["predicted"].to_numpy()) for k, d in data.items()]
+    rows = [("real", target)] + [(f"{k} ({pt(100 * acc[k], 1)} % certo)", d["predicted"].to_numpy()) for k, d in data.items()]
     for i, (_, arr) in enumerate(rows):
         ax1.imshow(arr[None, :], extent=(-0.5, n - 0.5, -i - 0.9, -i - 0.1), aspect="auto", cmap=CMAP,
                    vmin=0, vmax=1, interpolation="nearest")
@@ -93,7 +93,7 @@ def plot_xy(trip: str, xy: pd.DataFrame, out_dir: Path | None = None) -> Path:
     df = base.merge(xy[["point_id", "x", "y"]], on="point_id", how="left", validate="one_to_one")
     assert df["x"].notna().all() and df["y"].notna().all(), "Há pontos sem coordenadas."
     panels = [("real", df["target"].to_numpy())] + [
-        (f"{k} ({100 * float((d['predicted'].to_numpy() == df['target'].to_numpy()).mean()):.1f} % certo)",
+        (f"{k} ({pt(100 * float((d['predicted'].to_numpy() == df['target'].to_numpy()).mean()), 1)} % certo)",
          d["predicted"].to_numpy()) for k, d in data.items()]
     fig, axes = plt.subplots(2, 2, figsize=(8.0, 7.4), sharex=True, sharey=True)
     for ax, (title, cls) in zip(axes.ravel(), panels):

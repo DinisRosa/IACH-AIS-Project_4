@@ -26,7 +26,9 @@ Cada pasta e ficheiro está explicado no [guia de desenvolvimento](documentacao/
 
 ## Instalação
 
-**É preciso:** Python 3.12 ou mais recente, ligação à Internet na primeira vez e cerca de 2 GB livres (o ambiente Python ocupa a maior parte; os dados, cerca de 170 MB). Não é preciso placa gráfica. Testado com Python 3.14.4 em Linux.
+**É preciso:** Python 3.12 ou mais recente, ligação à Internet na primeira vez e cerca de 2 GB livres (o ambiente Python ocupa a maior parte; os dados, cerca de 170 MB). Não é preciso placa gráfica.
+
+**Sistema operativo:** o projeto foi desenvolvido e testado só em **Linux** (Python 3.14.4). **Não foi testado em Windows nem em macOS**: os comandos para Windows estão indicados abaixo, mas podem precisar de ajustes, e noutro sistema os números podem diferir ligeiramente (ver «O que esperar»).
 
 Obter o projeto (ou descarregar o ZIP na página do GitHub e extraí-lo):
 
