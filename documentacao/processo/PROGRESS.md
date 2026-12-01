@@ -1876,6 +1876,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Validado**
 - Relatório com 34 páginas, sem `??`, Anexo D (p. 26 a 34) revisto em imagem; páginas 1 a 10 com o mesmo texto salvo «(Anexo D)» na 5; guia 9 páginas sem erros; 276 testes.
+- Enviado a pedido (2026-12-01, 00:02 WET): `origin/main` em `b53d35d`, confirmado com `git ls-remote`.
 
 **Pendentes**
 - Leitura do utilizador; push a pedido; os restantes pontos da revisão só quando o utilizador aceitar.
