@@ -1564,3 +1564,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (os três documentos compilados; cópia de entrega atualizada).
 - **Validação:** relatório 33 páginas sem `??`; guia 9 e estudo 10 páginas sem erros; `mutool draw -F stext`: nenhum carácter nas cores das revisões (antes, 3 618 no relatório); só restam os tons dos números dentro dos gráficos do Anexo B.
 - **Pendentes:** 3.2 (LICENSE); envio a pedido.
+
+### REV-112 — LICENSE: MIT para o código, CC BY 4.0 para o resto
+
+- **Data:** 2026-12-01, 20:12 a 20:21 WET.
+- **Cor:** Índigo-vivo `#364FC7`, RGB (54, 79, 199). Marcador nos registos; no LaTeX, `\revtext{rev112}{…}` na entrada `LICENSE` do guia (Anexo D), com `\definecolor{rev112}` no relatório e no guia. Como `\revtext` não pinta desde a REV-111, o texto aparece a preto. A árvore da raiz (listagem) não admite cor: o `LICENSE` entra nela sem marca.
+- **O quê** (ponto 3.2, pedido do utilizador; licenças escolhidas por ele): `LICENSE` novo na raiz, com MIT (texto legal em inglês) para `codigo/src/`, `codigo/tests/`, `codigo/configs/`, `reproducao.ipynb`, `documentacao/latex/investigacao_agentes/scripts/`, `pyproject.toml`, `requirements.txt` e `.gitignore`; CC BY 4.0 para o resto (documentos, relatório, figuras, galeria, `codigo/modelos/`, manifesto); exceção do modelo IJCAI-ECAI 2026 (`ijcai26.sty`, `named.bst`); atribuição do dataset (Song Wu, Zenodo, DOI 10.5281/zenodo.7283281, CC BY 4.0). `README.md`: linha na tabela «Estrutura» e secção «Licença». Guia: `LICENSE` na árvore e na lista de ficheiros da raiz.
+- **Onde:** branch local `fork` (worktree `../projeto de IA_ AIS-fork`), commit `d63943e`; o `main` não mudou.
+- **Correspondência no LaTeX:** **atualizado** (`guia_corpo.tex`, preâmbulos de `guia_desenvolvimento.tex` e `relatorio_pt.tex`; os dois PDF compilados; cópia de entrega atualizada).
+- **Validação:** guia 9 páginas sem erros; relatório 33 páginas sem `??`, páginas 1 a 24 com o texto igual ao da entrega anterior, página 28 revista em imagem. Testes não corridos de novo depois da alteração (só documentação; 281 passaram no fork antes dela).
+- **Pendentes:** juntar ao `main` e enviar, só a pedido.
+

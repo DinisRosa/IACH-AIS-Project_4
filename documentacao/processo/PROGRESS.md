@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-111, 2026-12-01)
+## Estado atual (REV-112, 2026-12-01)
 
 | Marco | Estado |
 |---|---|
@@ -37,12 +37,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-111.
+- **Registo de revisões:** REV-001 a REV-112.
+- **Licença (REV-112):** `LICENSE` na raiz: MIT para o código, CC BY 4.0 para documentos, figuras, modelos e manifesto; modelo IJCAI excluído; atribuição do dataset do Zenodo. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
+- **Licença e fork (REV-112, 2026-12-01):** o trabalho novo faz-se num fork local (worktree com o branch `fork`, a partir de `31f1cfb`), sem mexer no `main` entregue. Licença: MIT para o código e CC BY 4.0 para o resto (escolha do utilizador). O texto novo no `.tex` leva cor (Índigo-vivo `#364FC7`), com `\revtext` ainda sem pintar.
 - **Sigla e entrega (REV-106, 2026-12-01):** a sigla da cadeira é IACH; os PDF chamam-se `relatorio_IACH_DINIS_ROSA.pdf` e `proposta_IACH_DINIS_ROSA.pdf`. Os anexos começam logo a seguir às referências. Cores mantêm-se até nova ordem, com cor nova por alteração.
 - **Guia como Anexo D (REV-105, 2026-11-30):** o guia de desenvolvimento volta ao relatório como último anexo (D), depois da galeria; texto em `guia_corpo.tex` (substitui a REV-102 nesse ponto). Texto novo a laranja `#E8590C`.
 - **Acabamento (REV-104, 2026-11-30):** os números de linha ficam no PDF de entrega (como nas instruções do modelo); «Resumo» e «Referências»; afiliação em português; o relatório indica o repositório e os notebooks e declara o uso de agentes de IA. Texto desta revisão a azul `#0057D9`, para o utilizador ver as alterações.
@@ -92,7 +94,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 | Ficheiro | Estado |
 |---|---|
-| `README.md` | Apresentação da entrega (REV-089; estrutura em REV-097) |
+| `README.md` | Apresentação da entrega (REV-089; estrutura em REV-097; secção «Licença» em REV-112) |
+| `LICENSE` | MIT para o código, CC BY 4.0 para o resto (REV-112) |
 | `reproducao.ipynb`, `codigo/src/pipeline.ipynb`, `codigo/src/ais/reproducao/` | Conferência dos resultados (REV-088) e o projeto passo a passo (REV-094) |
 | `codigo/modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
 | `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-097 |
@@ -102,7 +105,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097; modelo IJCAI em REV-101; fora do relatório e num só ficheiro em REV-102, 9 páginas) |
 | `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); modelo IJCAI e texto em `investigacao_corpo.tex` (REV-101, 10 páginas); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077; modelo IJCAI e `galeria_corpo.tex` em REV-101); não editar à mão |
-| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 276 testes |
+| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 281 testes |
 | `codigo/configs/`, `codigo/configs/authorizations/` | Configurações, protocolos e autorizações |
 | `documentacao/latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
@@ -1968,3 +1971,17 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 **Pendentes**
 - 3.2 (LICENSE).
 
+### 2026-12-01g — LICENSE, no branch `fork` [REV-112 | cor #364FC7]
+
+**Feito**
+- Fork local para trabalhar à parte: worktree `../projeto de IA_ AIS-fork` com o branch `fork` (a partir de `31f1cfb`), `data/` como atalho para o do `main`, `results/` copiado e venv `iach-ais-venv-4` próprio (o do `main` tem o pacote editável a apontar para o `main`). `/data` em `.git/info/exclude` (o `data/` do `.gitignore` não apanha o atalho).
+- Ponto 3.2: `LICENSE` (MIT para o código; CC BY 4.0 para documentos, relatório, figuras, galeria, modelos e manifesto; modelo IJCAI excluído; atribuição do dataset). README com a linha na estrutura e a secção «Licença»; guia (Anexo D) com o `LICENSE` na árvore e na lista da raiz. Commit `d63943e`.
+
+**Validado**
+- `pytest` no fork: 281 passaram (antes da alteração; nenhum código mudou). Guia 9 páginas sem erros; relatório 33 páginas sem `??`, páginas 1 a 24 com o texto igual, página 28 revista em imagem; cópia de entrega atualizada.
+
+**Decisões**
+- Fork em worktree e licenças MIT + CC BY 4.0, escolhidas pelo utilizador; texto novo no `.tex` a cor (REV-112).
+
+**Pendentes**
+- Juntar o branch `fork` ao `main` e enviar, só a pedido do utilizador.
