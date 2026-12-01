@@ -202,7 +202,7 @@ Verificam o código (não a qualidade do modelo), quase todos com dados inventad
 iach-ais-venv-4/bin/python -m pytest codigo/tests/
 ```
 
-Esperado: `276 passed`. Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado.
+Esperado: `281 passed` (a 1 de dezembro de 2026). Antes de os dados existirem em `data/` (isto é, antes de correr um notebook), um teste é saltado: `280 passed, 1 skipped`.
 
 ## Usar os modelos em Python
 
