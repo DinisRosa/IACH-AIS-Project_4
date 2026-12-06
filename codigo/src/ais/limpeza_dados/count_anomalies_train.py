@@ -68,6 +68,10 @@ def count_per_trip(frame: pd.DataFrame, threshold_kn: float, turn_deg: float = T
 
 
 def describe(series: pd.Series) -> dict:
+    """Resumo estatístico (total, média, mediana, mínimo, máximo, desvio-padrão) de uma contagem por viagem.
+
+    Inclui também quantas viagens têm pelo menos uma ocorrência; o desvio-padrão usa ddof=1.
+    """
     return {
         "total": int(series.sum()),
         "media": float(series.mean()),
@@ -80,6 +84,10 @@ def describe(series: pd.Series) -> dict:
 
 
 def summary(per_trip: pd.DataFrame, threshold_kn: float) -> dict:
+    """Agrega a tabela por viagem num sumário: limiares, totais de pares e estatísticas de saltos e inversões.
+
+    Calcula ainda as taxas de saltos e de inversões por mil pares válidos. Só descreve; não remove nada.
+    """
     total_vel = int(per_trip["pares_velocidade"].sum())
     total_rumo = int(per_trip["pares_rumo"].sum())
     jumps = per_trip["saltos"]
@@ -98,6 +106,10 @@ def summary(per_trip: pd.DataFrame, threshold_kn: float) -> dict:
 
 
 def histogram(values: pd.Series, title: str, xlabel: str, path: Path) -> None:
+    """Grava um histograma do número de ocorrências por viagem, com linhas para a média e a mediana.
+
+    `values` tem uma entrada por viagem; `title` e `xlabel` são os textos da figura e `path` o PNG de saída.
+    """
     fig, ax = plt.subplots(figsize=(7, 4.2))
     upper = max(int(values.max()), 1)
     bins = np.arange(-0.5, upper + 1.5, 1.0) if upper <= 60 else 40
@@ -114,6 +126,10 @@ def histogram(values: pd.Series, title: str, xlabel: str, path: Path) -> None:
 
 
 def main() -> int:
+    """Conta saltos e inversões de rumo por viagem no treino e grava a tabela, o sumário e os histogramas.
+
+    Recusa uma base que não contenha só o conjunto de treino (devolve 2) e não altera nenhum dado.
+    """
     parser = argparse.ArgumentParser(description="Conta saltos e inversões de rumo por viagem (treino).")
     parser.add_argument("--threshold-kn", type=float, default=DEFAULT_THRESHOLD_KN)
     args = parser.parse_args()

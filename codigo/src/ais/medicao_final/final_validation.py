@@ -48,6 +48,9 @@ TEST_TABLES = {"baseline": ("results/baseline_frozen/test_segment_results.json",
 
 
 def macro_f1_of(tables: dict) -> float:
+    """Devolve o F1 médio das duas classes (navegação e pesca) de uma tabela por ponto.
+    É o critério usado para escolher o modelo no conjunto test.
+    """
     c = tables["global"]["por_classe"]
     return (c["navegação"]["f1"] + c["pesca"]["f1"]) / 2
 
@@ -62,6 +65,7 @@ def choose_model(test_tables: dict[str, dict]) -> tuple[str, list[dict]]:
 
 
 def _git_commit(root: Path) -> str:
+    """Devolve o hash do commit atual do repositório, para ficar registado nos resultados."""
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
 
 
@@ -77,6 +81,10 @@ def apply_frozen(model_name: str, ckpt_path: Path, threshold: float, seqs_raw, l
 
 
 def run_final_validation(root: Path = ROOT, device: str = "cpu") -> dict:
+    """Executa a medição final: escolhe o modelo só com o test e mede-o uma única vez no validation.
+    Verifica primeiro que os modelos congelados conferem com o manifesto e que o validation ainda não foi aberto.
+    A escolha é gravada antes de o validation ser aberto; depois de aberto, o programa não se volta a correr.
+    """
     root = Path(root)
     dev = torch.device(device)
     log_path = root / "results" / "access_log.jsonl"
@@ -143,6 +151,7 @@ def run_final_validation(root: Path = ROOT, device: str = "cpu") -> dict:
 
 
 def main() -> None:
+    """Corre a medição final e imprime o modelo escolhido, o número de viagens e pontos e a exatidão."""
     r = run_final_validation()
     g = r["validation"]["global"]
     print(f"modelo escolhido: {r['modelo']} (época {r['epoca']}, limiar {r['limiar']}); "

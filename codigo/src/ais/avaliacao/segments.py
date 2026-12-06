@@ -194,7 +194,10 @@ def match_segments(
 
 
 def _ratio(num: float, den: float):
-    """Divisão que devolve None quando o denominador é 0."""
+    """Divisão que devolve None quando o denominador é 0 (em vez de erro ou infinito).
+
+    Assim as métricas sem exemplos ficam como "indefinidas" e não escondem o caso com um zero.
+    """
     return None if den == 0 else float(num) / float(den)
 
 

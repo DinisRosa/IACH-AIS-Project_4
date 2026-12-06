@@ -78,6 +78,10 @@ def preconditions(root: Path) -> dict:
 
 
 def run_selection(root: Path = ROOT, device: str = "cpu") -> dict:
+    """Escolhe a época e o limiar de J0 e de J50 no conjunto test, que é aberto uma só vez.
+    A abertura é registada antes da leitura e ao abrigo de uma autorização; a baseline congelada é avaliada
+    sobre os mesmos dados, para comparar as três em condições iguais. O validation não é aberto.
+    """
     root = Path(root)
     dev = torch.device(device)
     manifests = preconditions(root)
@@ -170,6 +174,7 @@ def run_selection(root: Path = ROOT, device: str = "cpu") -> dict:
 
 
 def main() -> None:
+    """Corre a seleção no test e imprime, para J0 e J50, a época, o limiar e a exatidão, e o estado da baseline."""
     res = run_selection()
     for v in ("J0", "J50"):
         r = res[v]

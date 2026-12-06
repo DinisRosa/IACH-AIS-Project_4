@@ -208,12 +208,18 @@ def fit_scaler(sequences) -> dict:
 
 
 def save_scaler(scaler: dict, path) -> None:
-    """Grava o scaler em JSON."""
+    """Grava o scaler em JSON, para ficar guardado junto da execução de treino.
+
+    O scaler (média, desvio-padrão e contagens) vem de `fit_scaler`, ajustado só com treino.
+    """
     Path(path).write_text(json.dumps(scaler, indent=2, ensure_ascii=False), encoding="utf-8")
 
 
 def load_scaler(path) -> dict:
-    """Lê o scaler de JSON."""
+    """Lê o scaler de JSON e devolve o dicionário tal como foi gravado por `save_scaler`.
+
+    É o mesmo scaler, ajustado só no treino, que se aplica depois a qualquer outro conjunto.
+    """
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
@@ -272,19 +278,33 @@ def create_internal_training_split(sequences, fraction: float, seed: int):
 # 7. DataLoader
 # --------------------------------------------------------------------------
 class _SequenceDataset(Dataset):
+    """Dataset de PyTorch com uma viagem completa por item, já normalizada (`X`), com o alvo (`y`) e metadados.
+
+    Cada item é uma sequência inteira, sem janelas, padding nem truncagem.
+    """
     def __init__(self, sequences):
+        """Guarda a lista de sequências (cada uma com `X` e `y`, depois de `apply_scaler`)."""
         self.sequences = sequences
 
     def __len__(self):
+        """Número de viagens (sequências) do conjunto."""
         return len(self.sequences)
 
     def __getitem__(self, i):
+        """Devolve a viagem `i` como tensores `X` [7, N] e `y` [1, N] (float32) e os metadados.
+
+        Os metadados (dicionário com `id`, `point_ids` e `t`) permitem ligar cada previsão ao ponto original.
+        """
         s = self.sequences[i]
         meta = {"id": s["id"], "point_ids": s["point_ids"], "t": s["t"]}
         return torch.from_numpy(np.ascontiguousarray(s["X"])), torch.from_numpy(np.ascontiguousarray(s["y"])), meta
 
 
 def _collate_single(batch):
+    """Junta o lote de uma só viagem, acrescentando a dimensão de lote: X [1, 7, N], y [1, 1, N].
+
+    Como o `batch_size` é 1 (viagens de comprimentos diferentes, sem padding), o lote tem sempre um só item.
+    """
     (x, y, meta), = batch  # batch_size=1
     return x.unsqueeze(0), y.unsqueeze(0), meta
 

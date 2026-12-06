@@ -63,6 +63,9 @@ def check_independent(R: dict, V: dict) -> dict:
 
 
 def latex_macros(R: dict) -> str:
+    """Gera o texto do ficheiro LaTeX com as macros do pós-processamento, antes e depois do filtro.
+    Os números do relatório vêm destas macros, para não serem copiados à mão.
+    """
     M = {}
     M.update(point_macros("Pp", R["antes"]["ponto"], "Antes"))
     M.update(point_macros("Pp", R["depois"]["ponto"], "Depois"))
@@ -119,6 +122,9 @@ def load_checked(folder: Path) -> tuple[dict, dict]:
 
 
 def fig_results(R: dict) -> str:
+    """Desenha o efeito do filtro nos segmentos (número de previstos e reais) e no F1, antes e depois.
+    Devolve o caminho da figura.
+    """
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.6))
     x = np.arange(2)
     for i, (name, lab) in enumerate((("pesca", "pesca"), ("navegacao", "navegação"))):
@@ -205,6 +211,9 @@ def trip_figure() -> tuple[str, str]:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Constrói as macros LaTeX e as figuras do pós-processamento a partir dos resultados guardados.
+    As opções `--*-only` refazem só a parte pedida.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--first-version-only", action="store_true", help="só as macros da versão de 13 pontos")
     parser.add_argument("--results-figure-only", action="store_true", help="só a figura dos segmentos e do F1")

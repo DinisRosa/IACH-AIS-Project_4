@@ -72,6 +72,9 @@ def evaluate_frozen_on_train(v: dict, cfg: dict, frz: dict) -> dict:
 
 
 def collect() -> dict:
+    """Reúne os resultados da baseline e das variantes J0 e J50 no test e verifica a proveniência.
+    Confirma pelo registo de acessos que o test foi aberto uma só vez por autorização, antes de usar os números.
+    """
     base = load_json(BASE / "final_results.json")
     base_seg = load_json(BASE / "test_segment_results.json")
     log = read_log(ROOT / "results" / "access_log.jsonl")
@@ -168,6 +171,7 @@ SEG_KEYS = (("NRef", "n_ref_segments", "int"), ("NPred", "n_pred_segments", "int
 
 
 def point_macros(P: str, tables: dict, kind: str) -> dict:
+    """Converte uma tabela por ponto em macros LaTeX, com o prefixo `P` e o sufixo `kind`."""
     g = tables["global"]
     nav, fish = g["por_classe"]["navegação"], g["por_classe"]["pesca"]
     cm = tables["matriz_confusao_linhas_real_colunas_previsto"]
@@ -186,6 +190,7 @@ def point_macros(P: str, tables: dict, kind: str) -> dict:
 
 
 def segment_macros(P: str, seg: dict) -> dict:
+    """Converte a tabela de segmentos (pesca e navegação) em macros LaTeX com o prefixo `P`."""
     M = {}
     for cls, cname in (("pesca", "Pesca"), ("navegacao", "Nav")):
         for key, field, fmt in SEG_KEYS:
@@ -195,6 +200,9 @@ def segment_macros(P: str, seg: dict) -> dict:
 
 
 def latex_macros(R: dict, paired: dict) -> str:
+    """Gera o texto do ficheiro LaTeX com as macros da baseline, de J0 e de J50 e da comparação por viagem.
+    Os números do relatório vêm destas macros, para não serem copiados à mão.
+    """
     M = {}
     M.update(point_macros("Bs", R["baseline"]["treino"], "Treino"))
     M.update(point_macros("Bs", R["baseline"]["test"], "Teste"))
@@ -245,6 +253,9 @@ def latex_macros(R: dict, paired: dict) -> str:
 
 # ----------------------------------------------------------------------------- figuras
 def fig_loss(R: dict, name: str) -> str:
+    """Desenha a perda por ponto no treino e no test ao longo das épocas da variante `name`.
+    Assinala a época escolhida; devolve o caminho da figura.
+    """
     v, r = VARIANTS[name], R["variantes"][name]
     hist, curve, best = r["_hist"], r["_curve"], r["selecao"]["epoca_escolhida"]
     fig, ax = plt.subplots(figsize=(3.3, 2.5))
@@ -260,6 +271,9 @@ def fig_loss(R: dict, name: str) -> str:
 
 
 def fig_matrix(R: dict, name: str) -> str:
+    """Desenha as matrizes de confusão (treino e test) da variante `name`, normalizadas por linha.
+    Devolve o caminho da figura.
+    """
     v, r = VARIANTS[name], R["variantes"][name]
     fig, axes = plt.subplots(1, 2, figsize=(3.4, 1.9))
     for ax, key, title in ((axes[0], "treino", "Treino"), (axes[1], "test", "Teste")):
@@ -323,6 +337,9 @@ def fig_matrix_all(R: dict) -> str:
 
 
 def fig_trips(R: dict) -> str:
+    """Desenha a exatidão por viagem no test da baseline, de J0 e de J50, com as viagens ordenadas pela baseline.
+    Devolve o caminho da figura.
+    """
     bt = {i: m["accuracy"] for i, m in R["baseline"]["test"]["por_viagem"].items()}
     order = sorted(bt, key=lambda i: bt[i])
     x = np.arange(len(order))
@@ -340,6 +357,9 @@ def fig_trips(R: dict) -> str:
 
 
 def fig_segments(R: dict) -> str:
+    """Compara a baseline, J0 e J50 em três medidas de segmentos: F1, fragmentação e erro de fronteira.
+    Devolve o caminho da figura.
+    """
     series = [("baseline", R["baseline"]["segmentos_test"], BASE_COLOR)] + [
         (n, R["variantes"][n]["segmentos_test"], v["color"]) for n, v in VARIANTS.items()]
     panels = [("F1 de segmentos (IoU ≥ 0,5)", "f1", (0, 1.02)),
@@ -422,6 +442,9 @@ def report_figures() -> list[str]:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Constrói as figuras, as macros LaTeX e o resumo dos resultados das variantes de janelas.
+    Com `--report-figures-only` refaz só as três figuras do relatório.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--report-figures-only", action="store_true",
                     help="só as três figuras do relatório; não reescreve resultados nem macros")

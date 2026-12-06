@@ -132,7 +132,11 @@ def change_summary(df: pd.DataFrame) -> dict:
 
 
 def measure(df: pd.DataFrame) -> dict:
-    """Tabelas por ponto e por segmento, antes e depois do filtro."""
+    """Tabelas por ponto e por segmento, antes e depois do filtro.
+
+    Recebe a tabela de previsões com a coluna `predicted_filtrado` e devolve também o resumo das mudanças
+    (pontos corrigidos e estragados), para o relatório do pós-processamento.
+    """
     after = df.drop(columns=["predicted"]).rename(columns={"predicted_filtrado": "predicted"})
     if "label" not in df.columns:  # tables_for usa a etiqueta original, se existir
         df = df.assign(label=df["target"])
@@ -143,6 +147,7 @@ def measure(df: pd.DataFrame) -> dict:
 
 
 def _git_commit(root: Path) -> str:
+    """Devolve o hash do commit atual; falha se não o conseguir ler, para o registo ter proveniência."""
     r = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True)
     if r.returncode != 0 or not r.stdout.strip():
         raise RuntimeError("Não foi possível ler o commit atual (git rev-parse).")
@@ -150,6 +155,10 @@ def _git_commit(root: Path) -> str:
 
 
 def run(root: Path = ROOT, version: str = "posproc_validation_v2") -> dict:
+    """Aplica o filtro fixado em protocolo às previsões já guardadas do validation e mede o resultado.
+    Verifica as pré-condições, calcula tudo em memória e só no fim regista o acesso e grava os ficheiros,
+    para uma falha técnica a meio não gastar a execução única. Uma só aplicação por versão do protocolo.
+    """
     if version not in PROTOCOLS:
         raise ValueError(f"Versão de protocolo desconhecida: {version!r}; escolha uma de {sorted(PROTOCOLS)}.")
     root = Path(root)
@@ -192,6 +201,9 @@ def run(root: Path = ROOT, version: str = "posproc_validation_v2") -> dict:
 
 
 def _write_outputs(out, df, res, root, version, spec, proto, kernel, sigma, threshold) -> None:
+    """Grava as previsões antes e depois do filtro e o JSON de resultados.
+    O JSON leva a proveniência: protocolo, hashes, filtro e commit.
+    """
     df.rename(columns={"predicted": "predicted_antes", "predicted_filtrado": "predicted_depois",
                        "p_fishing_filtrada": "p_fishing_depois"}).to_csv(
         out / "predictions_validation_postproc.csv", index=False)
@@ -212,6 +224,7 @@ def _write_outputs(out, df, res, root, version, spec, proto, kernel, sigma, thre
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Corre o pós-processamento do validation para a versão do protocolo escolhida e imprime o resumo."""
     parser = argparse.ArgumentParser(
         description="Pós-processamento da referência sobre as previsões já guardadas do validation.")
     parser.add_argument("--version", default="posproc_validation_v2", choices=sorted(PROTOCOLS),

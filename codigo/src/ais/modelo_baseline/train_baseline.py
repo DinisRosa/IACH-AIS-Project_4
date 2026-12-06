@@ -36,6 +36,11 @@ from ais.cnn_comum.utils import select_device, set_reproducibility  # noqa: E402
 
 
 def main(cfg_path: str) -> None:
+    """Treina a CNN baseline (viagem completa) só com o treino oficial, segundo o ficheiro de configuração `cfg_path`.
+
+    O scaler é ajustado só com o treino interno, depois de separar a monitorização por id. Grava o scaler,
+    o melhor checkpoint, o histórico, as previsões, as tabelas e o manifesto da execução.
+    """
     cfg = load_phase1_config(cfg_path)
     out = ROOT / cfg["output_dir"]
     out.mkdir(parents=True, exist_ok=True)

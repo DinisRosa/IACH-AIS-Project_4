@@ -30,6 +30,11 @@ def predict(model, seqs, labels, device, threshold) -> pd.DataFrame:
 
 
 def tables_for(pred: pd.DataFrame) -> dict:
+    """Tabelas de métricas por ponto de uma previsão: globais, por viagem, rótulo vs. previsto e confusão.
+
+    Recebe o DataFrame de `predict` (colunas `id`, `label`, `target` e `predicted`). A matriz de confusão tem
+    as linhas da classe real e as colunas da classe prevista (0 = navegação, 1 = pesca).
+    """
     tgt, prd = pred["target"].to_numpy(), pred["predicted"].to_numpy()
     return {
         "global": class_metrics(tgt, prd),

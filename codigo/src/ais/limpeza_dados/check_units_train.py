@@ -52,6 +52,7 @@ COLUMNS = [
 
 
 def sha256_of(path: Path) -> str:
+    """Calcula o sha256 de um ficheiro, lendo-o por blocos de 1 MiB, para registar a proveniência no sumário."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -60,6 +61,7 @@ def sha256_of(path: Path) -> str:
 
 
 def load_train_ids(manifest: Path) -> set[str]:
+    """Devolve o conjunto de ids de viagem que o manifesto atribui ao treino (as únicas que este programa usa)."""
     table = pd.read_csv(manifest, dtype={"id": str, "split": str})
     return set(table.loc[table["split"] == "train", "id"])
 
@@ -80,6 +82,11 @@ def load_train_rows(data: Path, train_ids: set[str]) -> pd.DataFrame:
 
 
 def haversine_m(lat1, lon1, lat2, lon2):
+    """Distância haversine (em metros) entre dois pontos dados por latitude e longitude em graus.
+
+    Aceita escalares ou arrays numpy e usa `EARTH_RADIUS_M`; serve de referência geodésica para confirmar
+    que as coordenadas planas x, y e `distance_gap` estão em metros.
+    """
     lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
     dlat = lat2 - lat1
     dlon = lon2 - lon1
@@ -88,6 +95,11 @@ def haversine_m(lat1, lon1, lat2, lon2):
 
 
 def initial_bearing_deg(lat1, lon1, lat2, lon2):
+    """Rumo inicial, em graus [0, 360), do ponto 1 para o ponto 2 (azimute a partir do norte).
+
+    Recebe latitudes e longitudes em graus (escalares ou arrays) e serve de referência para confirmar a
+    convenção da coluna `bearing` original.
+    """
     lat1, lon1, lat2, lon2 = map(np.radians, (lat1, lon1, lat2, lon2))
     dlon = lon2 - lon1
     y = np.sin(dlon) * np.cos(lat2)
@@ -96,10 +108,15 @@ def initial_bearing_deg(lat1, lon1, lat2, lon2):
 
 
 def wrap_180(angle):
+    """Normaliza ângulos em graus para o intervalo [-180, 180), para comparar rumos sem o salto de 360 graus."""
     return (angle + 180.0) % 360.0 - 180.0
 
 
 def describe(values: np.ndarray) -> dict:
+    """Resumo (n, mediana, percentis 5 e 95, mínimo e máximo) dos valores finitos de um array.
+
+    Ignora NaN e infinitos; se não sobrar nenhum valor, devolve só `{"n": 0}`.
+    """
     values = values[np.isfinite(values)]
     if values.size == 0:
         return {"n": 0}
@@ -144,6 +161,11 @@ def build_consecutive(frame: pd.DataFrame) -> pd.DataFrame:
 
 
 def main() -> int:
+    """Testa, só com o treino, as hipóteses sobre unidades e convenções e grava o sumário JSON e as figuras.
+
+    Compara as colunas originais com o que se calcula a partir de longitude/latitude e de t, em pares
+    consecutivos da mesma viagem. Não altera nenhum dado.
+    """
     if not DATA_PATH.exists() or not MANIFEST_PATH.exists():
         print("Ficheiro de dados ou manifesto não encontrado.", file=sys.stderr)
         return 1
@@ -223,6 +245,7 @@ def main() -> int:
     sample = pairs.iloc[sample_idx]
 
     def save(fig, name):
+        """Ajusta a disposição da figura, grava-a na pasta de saída com o nome dado e fecha-a."""
         fig.tight_layout()
         fig.savefig(OUTPUT_DIR / name, dpi=110)
         plt.close(fig)

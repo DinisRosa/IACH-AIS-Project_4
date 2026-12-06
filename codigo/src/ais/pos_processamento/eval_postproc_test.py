@@ -29,6 +29,7 @@ CHOSEN = 301
 
 
 def summary_row(size: int | None, res: dict, key: str) -> dict:
+    """Resume numa linha as métricas por ponto e por segmento antes (`size` vazio) ou depois do filtro."""
     g = res[key]["ponto"]["global"]
     sp, sn = res[key]["segmento"]["pesca"], res[key]["segmento"]["navegacao"]
     return {"janela": size, "exatidao": g["accuracy"], "erros": g["n_errors"],
@@ -42,6 +43,10 @@ def summary_row(size: int | None, res: dict, key: str) -> dict:
 
 
 def evaluate(df: pd.DataFrame, sizes=SIZES) -> dict:
+    """Avalia no test cada tamanho de janela do filtro e compara-o com as previsões sem filtro.
+    Verifica que as previsões guardadas correspondem ao limiar fixo.
+    Devolve o resumo, a exatidão por viagem e as mudanças.
+    """
     df = order_points(df)
     if not np.array_equal((df["p_fishing"] >= THRESHOLD).astype(int), df["predicted"]):
         raise ValueError("As previsões guardadas não correspondem ao limiar 0,65.")
@@ -58,6 +63,9 @@ def evaluate(df: pd.DataFrame, sizes=SIZES) -> dict:
 
 
 def main() -> None:
+    """Corre a avaliação dos tamanhos de filtro sobre as previsões guardadas do test e grava os resultados.
+    Exige uma autorização que não inclua o validation e regista o acesso ao test.
+    """
     auth = json.loads((ROOT / AUTH).read_text(encoding="utf-8"))
     if "test" not in auth["conjuntos_autorizados"] or auth.get("validation_autorizado"):
         raise PermissionError("Autorização inválida.")

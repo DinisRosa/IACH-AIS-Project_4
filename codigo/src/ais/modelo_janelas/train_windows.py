@@ -44,12 +44,19 @@ DELIVERED_BASELINE = ROOT / "codigo" / "modelos" / "baseline.pt"
 
 
 def _same_scaler(a: dict, b: dict) -> bool:
+    """Diz se dois normalizadores têm as mesmas colunas, médias e desvios padrão.
+    Garante que as variantes de janelas usam o mesmo normalizador da baseline, para a comparação ser justa.
+    """
     return (list(a["feature_cols"]) == list(b["feature_cols"])
             and np.allclose(a["mean"], b["mean"], rtol=0, atol=1e-9)
             and np.allclose(a["std"], b["std"], rtol=0, atol=1e-9))
 
 
 def main(cfg_path: str) -> int:
+    """Treina a CNN sobre janelas de comprimento fixo (J0 ou J50) segundo a configuração em `cfg_path`.
+    Usa só dados de treino, verifica a cobertura das janelas e que o normalizador é o da baseline
+    e guarda os pontos de controlo de cada época. Devolve o código de saída.
+    """
     cfg = load_window_config(cfg_path)
     out = ROOT / cfg["output_dir"]
     (out / "checkpoints").mkdir(parents=True, exist_ok=True)

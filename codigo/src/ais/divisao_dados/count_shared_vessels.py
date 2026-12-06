@@ -103,7 +103,10 @@ def count_shared_vessels(manifest_df: pd.DataFrame, provenance: dict | None = No
 
 
 def _sha256(path: Path) -> str:
-    """Calcula o sha256 de um ficheiro por blocos."""
+    """Calcula o sha256 de um ficheiro, lendo-o por blocos de 1 MiB (não carrega o ficheiro todo para memória).
+
+    Usado para registar, na proveniência do sumário, o manifesto que foi lido.
+    """
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):

@@ -23,6 +23,10 @@ PURPOSE_OF = {"test": "selecao", "validation": "medicao_final"}
 
 
 def sha256_of(path) -> str:
+    """Calcula o sha256 de um ficheiro, lendo-o por blocos de 1 MiB.
+
+    Os hashes ficam no registo de acessos e nos manifestos para provar que os ficheiros não mudaram.
+    """
     h = hashlib.sha256()
     with open(path, "rb") as f:
         for chunk in iter(lambda: f.read(1 << 20), b""):
@@ -31,10 +35,16 @@ def sha256_of(path) -> str:
 
 
 def _read_json(path) -> dict:
+    """Lê um ficheiro JSON (UTF-8) e devolve o dicionário; usado para a autorização e o protocolo."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def read_log(log_path) -> list[dict]:
+    """Lê o registo de acessos (JSON por linha) e devolve a lista de eventos (vazia se o ficheiro não existir).
+
+    É a partir deste registo que `check_access` conta as rondas já usadas e confirma que o
+    `validation` ainda está fechado.
+    """
     p = Path(log_path)
     if not p.exists():
         return []

@@ -83,6 +83,11 @@ def validate(assignment: dict[str, str], counts: dict[str, int], total_rows: int
 
 
 def write_manifest(assignment: dict[str, str], path: Path) -> None:
+    """Grava o manifesto CSV com as colunas `id` e `split`, ordenado por id.
+
+    Cria a pasta de destino se não existir. É este ficheiro que fixa, para todo o projeto, que viagem
+    pertence ao treino, à validação ou ao teste.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     with path.open("w", newline="", encoding="utf-8") as handle:
         writer = csv.writer(handle)
@@ -92,6 +97,7 @@ def write_manifest(assignment: dict[str, str], path: Path) -> None:
 
 
 def main() -> int:
+    """Atribui as viagens aos três conjuntos, valida a atribuição, grava o manifesto e imprime o resumo."""
     if not DATA_PATH.exists():
         print(f"Ficheiro não encontrado: {DATA_PATH}", file=sys.stderr)
         return 1

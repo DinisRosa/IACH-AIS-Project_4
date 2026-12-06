@@ -48,6 +48,11 @@ CMAP = ListedColormap([NAV, PESCA])
 
 
 def collect() -> dict:
+    """Reúne os resultados da medição final e verifica a proveniência antes de os usar.
+    Lê final_validation.json, a escolha do modelo e o registo de acessos, e falha se o validation não tiver sido
+    aberto uma só vez, ao abrigo da autorização certa, depois de a escolha estar gravada. Devolve os resultados
+    acrescentados dos segmentos do test do modelo escolhido e das verificações feitas.
+    """
     R = load_json(FV / "final_validation.json")
     choice = load_json(FV / "model_choice.json")
     log = read_log(ROOT / "results" / "access_log.jsonl")
@@ -74,6 +79,9 @@ def collect() -> dict:
 
 
 def latex_macros(R: dict) -> str:
+    """Gera o texto do ficheiro LaTeX com as macros da medição final (validation e test do modelo escolhido).
+    Os números do relatório vêm destas macros, para não serem copiados à mão.
+    """
     m = R["modelo"]
     g = R["validation"]["global"]
     M = {"Modelo": NOME[m], "Epoca": str(R["epoca"]), "Limiar": pt(R["limiar"], 2),
@@ -174,6 +182,9 @@ def summary_figure() -> str:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Constrói as figuras e as macros LaTeX da medição final a partir de final_validation.json.
+    Com as opções `--*-figure-only` refaz só a figura pedida, sem reescrever macros nem resultados.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--worst-trip-figure-only", action="store_true", help="só a linha temporal da Figura 7")
     parser.add_argument("--summary-figure-only", action="store_true", help="só a parte de cima da Figura 7 (resumo)")

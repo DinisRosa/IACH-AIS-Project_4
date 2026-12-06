@@ -30,6 +30,9 @@ def synthetic_example() -> np.ndarray:
 
 
 def main() -> None:
+    """Desenha o núcleo gaussiano do filtro e um exemplo sintético de uma viagem antes e depois de filtrada.
+    Usa só dados sintéticos.
+    """
     w = gaussian_kernel(SIZE, SIGMA)
     h = SIZE // 2
     p = synthetic_example()

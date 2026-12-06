@@ -25,6 +25,7 @@ FISH_RUNS = "pesca_prevista_no_meio_de_navegacao"
 
 
 def window_row(analysis: dict, size: int) -> dict:
+    """Devolve a linha da análise correspondente ao tamanho de janela `size`; falha se não houver exatamente uma."""
     rows = [r for r in analysis["janelas_candidatas"] if r["janela"] == size]
     if len(rows) != 1:
         raise ValueError(f"A análise não tem exatamente uma linha para a janela de {size} pontos.")
@@ -41,6 +42,9 @@ def check_logged(test: dict, log: list[dict]) -> None:
 
 
 def latex_macros(test: dict, train: dict, size: int) -> str:
+    """Gera o texto do ficheiro LaTeX com as macros da análise dos blocos de erro (test e treino).
+    Inclui a linha da janela escolhida, `size`.
+    """
     runs, row = test["todos"], window_row(test, size)
     M = {
         "BuTesteBlocos": thousands(runs["n_blocos"]),
@@ -68,6 +72,9 @@ def latex_macros(test: dict, train: dict, size: int) -> str:
 
 
 def main() -> None:
+    """Escreve o ficheiro de macros da análise de janelas a partir de test.json e train.json.
+    Antes verifica que o acesso ao test ficou registado, e usa o tamanho de filtro do protocolo.
+    """
     test = json.loads((ANALYSIS / "test.json").read_text(encoding="utf-8"))
     train = json.loads((ANALYSIS / "train.json").read_text(encoding="utf-8"))
     check_logged(test, read_log(ROOT / "results" / "access_log.jsonl"))

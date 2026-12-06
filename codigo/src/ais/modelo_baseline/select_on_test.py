@@ -36,6 +36,14 @@ BOUNDARY_EPOCH = 291  # protocolo: >= 291 => possivelmente não convergiu
 
 def run_selection(run_dir, data_path, manifest_path, auth_path, protocol_path, log_path,
                   device="cpu") -> dict:
+    """Escolhe a época e o limiar no `test` (uma só ronda, com autorização e protocolo).
+
+    Grava `selection_test.json` e as previsões na pasta da execução.
+
+    O scaler vem do treino (guardado no checkpoint) e é lido antes de abrir o `test`. Avalia todos os
+    checkpoints `epoch_*.pt`, escolhe a época pela menor perda por ponto e o limiar pelo F1 médio das duas
+    classes e regista o fim da seleção. Não abre o `validation` nem calcula métricas por segmento.
+    """
     run_dir = Path(run_dir)
     device = torch.device(device)
     ckpt_paths = sorted((run_dir / "checkpoints").glob("epoch_*.pt"))
@@ -96,6 +104,10 @@ def run_selection(run_dir, data_path, manifest_path, auth_path, protocol_path, l
 
 
 def main(run: str | None = None) -> None:
+    """Corre a seleção no `test` com os caminhos fixos do projeto (a pasta da execução é opcional).
+
+    Imprime a época escolhida, o limiar e a exatidão no `test`.
+    """
     run_dir = Path(run) if run else ROOT / "results" / "phase1_select"
     if not run_dir.is_absolute():
         run_dir = ROOT / run_dir

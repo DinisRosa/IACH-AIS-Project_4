@@ -79,6 +79,11 @@ class FullTripCNN(nn.Module):
     """CNN 1D que produz um logit por ponto original de uma viagem completa."""
 
     def __init__(self, model_config: Mapping[str, Any] | None = None, n_channels: int = 7):
+        """Constrói as camadas Conv1d + ReLU e a convolução final de saída, com padding = k // 2 para manter N.
+
+        `model_config` só pode alterar `hidden_channels`, `kernel_sizes` e `output_kernel_size` (validados em
+        `_resolve_config`); `n_channels` é o número de canais de entrada (7 por omissão).
+        """
         super().__init__()
         if int(n_channels) <= 0:
             raise ValueError("n_channels deve ser positivo")
@@ -126,7 +131,11 @@ class FullTripCNN(nn.Module):
 
 
 def build_cnn(model_config: Mapping[str, Any] | None = None, n_channels: int = 7) -> nn.Module:
-    """Constrói a CNN de viagem completa (`FullTripCNN`)."""
+    """Constrói a CNN de viagem completa (`FullTripCNN`); sem `model_config`, usa a configuração por omissão.
+
+    É o ponto de entrada dos programas de treino e de avaliação; devolve o modelo com pesos iniciais
+    aleatórios (a semente é fixada fora, em `set_reproducibility`).
+    """
     return FullTripCNN(model_config=model_config, n_channels=n_channels)
 
 
