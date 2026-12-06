@@ -1983,5 +1983,5 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - Âmbito, sem push e junção ao `fork` no fim, escolhidos pelo utilizador.
 
 **Pendentes**
-- Juntar o `main` ao `fork` (local). Push só a pedido.
+- Juntado ao `fork` por merge (local, 23:03 WET). Enviado a pedido (23:07 WET): `origin/main` em `23c19c6`, confirmado com `git ls-remote`.
 
