@@ -1564,3 +1564,14 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (os três documentos compilados; cópia de entrega atualizada).
 - **Validação:** relatório 33 páginas sem `??`; guia 9 e estudo 10 páginas sem erros; `mutool draw -F stext`: nenhum carácter nas cores das revisões (antes, 3 618 no relatório); só restam os tons dos números dentro dos gráficos do Anexo B.
 - **Pendentes:** 3.2 (LICENSE); envio a pedido.
+
+### REV-114 — Docstrings em todas as funções e classes do código
+
+- **Data:** 2026-12-06, 22:30 a 23:10 WET.
+- **Cor:** Azul-aço `#1C5D99`, RGB (28, 93, 153). Marcador nos registos; sem texto no LaTeX.
+- **O quê** (pedido do utilizador): docstrings em português nas 129 funções e classes de `codigo/src/ais/` que não as tinham; completadas as 12 com menos de 60 caracteres. Docstrings dos módulos e as restantes 154 sem alteração. Frase no `codigo/src/ais/README.md`.
+- **Onde:** branch `main` (as REV-112 e REV-113 estão no branch local `fork`, que recebe esta revisão por merge).
+- **Correspondência no LaTeX:** não aplicável (o relatório e o guia não mudam).
+- **Validação:** AST de cada ficheiro igual à do `HEAD` sem docstrings (54 ficheiros); 281 testes; importação dos 53 módulos e `--help` dos 10 programas; amostra lida contra o código.
+- **Pendentes:** push só a pedido.
+

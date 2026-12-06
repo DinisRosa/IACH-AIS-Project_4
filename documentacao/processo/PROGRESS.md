@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-111, 2026-12-01)
+## Estado atual (REV-114, 2026-12-06)
 
 | Marco | Estado |
 |---|---|
@@ -37,7 +37,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-111.
+- **Registo de revisões:** REV-001 a REV-111 e REV-114 neste branch; REV-112 (LICENSE) e REV-113 (material da defesa) estão no branch local `fork`.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -102,7 +102,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097; modelo IJCAI em REV-101; fora do relatório e num só ficheiro em REV-102, 9 páginas) |
 | `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); modelo IJCAI e texto em `investigacao_corpo.tex` (REV-101, 10 páginas); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077; modelo IJCAI e `galeria_corpo.tex` em REV-101); não editar à mão |
-| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 276 testes |
+| `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), docstrings em todas as funções e classes (REV-114), e 281 testes |
 | `codigo/configs/`, `codigo/configs/authorizations/` | Configurações, protocolos e autorizações |
 | `documentacao/latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
 | `documentacao/latex/relatorio/proposta_IAHC_DINIS_ROSA.pdf` | Entregue ao professor; não se altera |
@@ -1967,4 +1967,21 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - 3.2 (LICENSE).
+
+### 2026-12-06 — Docstrings em todas as funções, no `main` [REV-114 | cor #1C5D99]
+
+**Feito**
+- A pedido do utilizador, para poder abrir o código e ler logo o que cada função faz: docstrings em português nas 129 funções e classes de `codigo/src/ais/` que não as tinham, e completadas as 12 com menos de 60 caracteres; as outras 154 ficaram como estavam, tal como as docstrings dos módulos (quatro programas usam-nas no `--help`). Frase no `codigo/src/ais/README.md`.
+- Três subagentes Sonnet em paralelo (A: `divisao_dados`, `limpeza_dados`, `cnn_comum`, `avaliacao`, `modelo_baseline`; B: `modelo_janelas`, `pos_processamento`, `medicao_final`; C: `galeria_viagens`, `reproducao`), com revisão na sessão principal: três frases corrigidas («CNN de referência» → «CNN baseline»; segmentos «reais» em vez de «de referência»; `removable_table` não usa dados).
+
+**Validado**
+- Script de comparação da árvore sintática (AST) de cada ficheiro com o `HEAD`, sem as docstrings: estrutura do código igual nos 54 ficheiros, docstrings dos módulos iguais, nenhuma função sem docstring.
+- `pytest codigo/tests`: 281 passaram. Importação dos 53 módulos e `--help` dos 10 programas sem erros. Amostra das docstrings lida contra o código.
+- `reproducao.ipynb` não foi corrido de novo: o código executável não mudou (prova pela AST) e o notebook lê o `test` e o `validation`.
+
+**Decisões**
+- Âmbito, sem push e junção ao `fork` no fim, escolhidos pelo utilizador.
+
+**Pendentes**
+- Juntar o `main` ao `fork` (local). Push só a pedido.
 
