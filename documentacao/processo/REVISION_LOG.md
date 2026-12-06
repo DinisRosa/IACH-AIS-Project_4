@@ -1575,3 +1575,13 @@ Regras:
 - **Validação:** guia 9 páginas sem erros; relatório 33 páginas sem `??`, páginas 1 a 24 com o texto igual ao da entrega anterior, página 28 revista em imagem. Testes não corridos de novo depois da alteração (só documentação; 281 passaram no fork antes dela).
 - **Pendentes:** juntar ao `main` e enviar, só a pedido.
 
+### REV-113 — Material para a defesa: apresentação, notas do orador e explicação do código
+
+- **Data:** 2026-12-06, 19:50 a 20:40 WET.
+- **Cor:** Ocre-escuro `#9C6500`, RGB (156, 101, 0). Marcador nos registos. Os documentos são novos e estão todo a preto, como a versão final (REV-111); não há `\revtext` neles.
+- **O quê** (pedido do utilizador para a defesa de 2026-12-07): nova pasta `documentacao/latex/apresentacao_final/` com `apresentacao.tex` (Beamer 16:9, 13 diapositivos principais e 13 de reserva), `notas_orador.tex`, `explicacao_codigo.tex` com `preambulo_codigo.tex`, `partes/codigo_parte1.tex`, `partes/codigo_parte2.tex` e `partes/perguntas.tex`, e os três PDF compilados. Números só por macros geradas (`relatorio/generated/`, `investigacao_agentes/gerado/metricas.tex`).
+- **Onde:** branch local `fork`; o `main` não mudou. O relatório, o guia, o estudo e a galeria não mudaram.
+- **Correspondência no LaTeX:** não aplicável ao relatório (documentos novos e separados).
+- **Validação:** compilação sem erros nem macros indefinidas; revisão em imagem; afirmações dos subagentes conferidas por amostragem no código e no relatório.
+- **Pendentes:** leitura do utilizador; juntar ao `main` e enviar, só a pedido.
+

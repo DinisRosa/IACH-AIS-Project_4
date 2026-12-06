@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-112, 2026-12-01)
+## Estado atual (REV-113, 2026-12-06)
 
 | Marco | Estado |
 |---|---|
@@ -25,6 +25,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Código dividido em pastas por parte do trabalho | Feito (REV-091), `codigo/src/ais/README.md` |
 | Pastas juntas em `codigo/` e `documentacao/` | Feito (REV-097); lista da bibliografia em `documentacao/bibliografia/README.md` |
 | Comparação dos fluxos de trabalho com agentes | Feita (REV-084; texto a preto em REV-085; estilo académico em REV-086), `documentacao/latex/investigacao_agentes/`; no modelo IJCAI e no relatório como Anexo B (REV-101, REV-102); falta a leitura do utilizador |
+| Material da defesa (apresentação, notas do orador, explicação do código) | Feito (REV-113), `documentacao/latex/apresentacao_final/`, no branch `fork` |
 
 - **Baseline:** treinada só com o treino oficial (87 viagens, 300 épocas); época 162 e limiar 0,65, escolhidos no `test` e congelados em `results/baseline_frozen/`. Exatidão por ponto: 94,7 % no `test` (otimista) e 94,4 % no `validation`.
 - **J0 e J50:** a mesma CNN em janelas de 64 pontos, sem sobreposição e com 50 %; épocas 8 e 4, limiares 0,60 e 0,75. No `test`, 93,4 % e 93,7 %; J50 fragmenta menos. Não medidas no `validation`.
@@ -37,7 +38,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-112.
+- **Registo de revisões:** REV-001 a REV-113.
 - **Licença (REV-112):** `LICENSE` na raiz: MIT para o código, CC BY 4.0 para documentos, figuras, modelos e manifesto; modelo IJCAI excluído; atribuição do dataset do Zenodo. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
@@ -105,6 +106,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | `documentacao/latex/guia_desenvolvimento/` | Guia de pastas e ficheiros (atualizado em REV-097; modelo IJCAI em REV-101; fora do relatório e num só ficheiro em REV-102, 9 páginas) |
 | `documentacao/latex/investigacao_agentes/` | Documento, kit, script de métricas e `gerado/` (REV-084); modelo IJCAI e texto em `investigacao_corpo.tex` (REV-101, 10 páginas); `gerado/` não se edita à mão |
 | `viagens/` | Galeria gerada por código (REV-073, REV-077; modelo IJCAI e `galeria_corpo.tex` em REV-101); não editar à mão |
+| `documentacao/latex/apresentacao_final/` | Material da defesa (REV-113): `apresentacao.tex`/`.pdf` (Beamer 16:9), `notas_orador.tex`/`.pdf`, `explicacao_codigo.tex`/`.pdf` com `preambulo_codigo.tex` e `partes/`; números por macros de `relatorio/generated/` |
 | `codigo/src/ais/`, `pyproject.toml`, `codigo/tests/` | Código em dez pastas, cada uma com `README.md` (REV-091), e 281 testes |
 | `codigo/configs/`, `codigo/configs/authorizations/` | Configurações, protocolos e autorizações |
 | `documentacao/latex/relatorio/relatorio_pt.tex`, `.pdf`, `references.bib`, `figures/`, `generated/` | Relatório, cópia de entrega e artefactos gerados por código |
@@ -1985,3 +1987,25 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Juntar o branch `fork` ao `main` e enviar, só a pedido do utilizador.
+
+### 2026-12-06 — Material para a defesa, no branch `fork` [REV-113 | cor #9C6500]
+
+**Feito**
+- Pedido do utilizador (defesa a 2026-12-07, 10 minutos): pasta `documentacao/latex/apresentacao_final/` com três PDF, todos a preto:
+  - `apresentacao.pdf` (Beamer 16:9, 27 páginas): 13 diapositivos principais, «Obrigado. Perguntas?» e 13 de reserva (R1 a R13);
+  - `notas_orador.pdf` (11 páginas): cronograma (9:40), o que dizer e perguntas prováveis por diapositivo;
+  - `explicacao_codigo.pdf` (85 páginas): visão geral, todos os módulos e funções de `codigo/src/ais/` (parte 1: `divisao_dados`, `limpeza_dados`, `cnn_comum`, `avaliacao`; parte 2: o resto, notebooks, testes, configurações e modelos) e um capítulo de perguntas prováveis.
+- Fluxo com subagentes do Claude Code: Opus para a apresentação e as notas, dois Sonnet para as duas partes da explicação do código, em paralelo; coordenação, visão geral, perguntas, revisão e integração na sessão principal.
+
+**Validado**
+- Os três PDF compilam com `pdflatex` sem erros nem macros indefinidas; revistos em imagem (todos os diapositivos, páginas escolhidas das notas e da explicação). Afirmações dos agentes conferidas por amostragem no código (`wrap_180`, `arctan2`, `WINDOW_SIZE = 13`, URL do Zenodo) e no relatório (período dos dados, Anexo B).
+- Nenhum número empírico escrito à mão: vêm de `documentacao/latex/relatorio/generated/` e `investigacao_agentes/gerado/metricas.tex`. Não se leu `data/` nem `results/` e não se correu código do projeto; testes não corridos (nenhum código mudou).
+
+**Problemas**
+- Os agentes assinalaram pequenas incoerências no código, descritas na explicação, sem as corrigir: `WINDOW_SIZE = 13` por omissão em `postprocessing.py` (o 301 é passado explicitamente), `build_clean_dataset` cria as bases reservadas sem ficheiro de autorização (autorização da REV-015, fora do código), dois `wrap_180` com intervalos diferentes, `patience` igual a `max_epochs`, funções sem uso em `build_window_results.py`, `\resVaModelo` ainda diz «a referência».
+
+**Decisões**
+- Formato Beamer em PDF, 10 minutos, notas do orador, perguntas prováveis, diapositivos de reserva e um diapositivo sobre agentes, escolhidos pelo utilizador; tudo numa pasta, `documentacao/latex/apresentacao_final/`.
+
+**Pendentes**
+- Leitura do utilizador antes da defesa. Juntar o branch `fork` ao `main` e enviar, só a pedido.
