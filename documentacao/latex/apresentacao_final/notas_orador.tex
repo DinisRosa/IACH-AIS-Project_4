@@ -1,0 +1,321 @@
+%%%% notas_orador.tex
+%%%% Notas do orador para a defesa (7 de dezembro de 2026, 10 minutos). Acompanham apresentacao.tex:
+%%%% mesmos números e títulos de diapositivos. Nenhum número empírico escrito à mão: vêm das macros geradas.
+%%%% Compilar nesta pasta: pdflatex -interaction=nonstopmode notas_orador.tex (duas vezes).
+\documentclass[12pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{amsmath}
+\usepackage{microtype}
+\usepackage{needspace}
+\usepackage[hidelinks]{hyperref}
+
+\renewcommand{\tablename}{Tabela}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlist{itemsep=2pt,topsep=3pt}
+
+% Número com vírgula decimal em modo matemático (como no relatório).
+\newcommand{\ptnum}[1]{{\mathcode`\,="013B\relax$#1$}}
+
+% Números gerados por código (não editar à mão).
+\input{../relatorio/generated/resultados}
+\input{../relatorio/generated/resultados_janelas}
+\input{../relatorio/generated/resultados_validacao}
+\input{../relatorio/generated/resultados_posproc}
+\input{../relatorio/generated/resultados_posproc_v1}
+\input{../relatorio/generated/resultados_buracos}
+\input{../investigacao_agentes/gerado/metricas}
+
+\definecolor{acento}{HTML}{0B6E75}
+\newcommand{\bl}{\emph{baseline}}
+
+% ---------------------------------------------------------------- Tempos (segundos) de cada diapositivo
+\newcommand{\tUm}{15}
+\newcommand{\tDois}{40}
+\newcommand{\tTres}{40}
+\newcommand{\tQuatro}{50}
+\newcommand{\tCinco}{25}
+\newcommand{\tSeis}{45}
+\newcommand{\tSete}{50}
+\newcommand{\tOito}{60}
+\newcommand{\tNove}{55}
+\newcommand{\tDez}{40}
+\newcommand{\tOnze}{60}
+\newcommand{\tDoze}{40}
+\newcommand{\tTreze}{55}
+\newcommand{\tCatorze}{5}
+
+% mm:ss a partir de segundos
+\newcommand{\mmss}[1]{\the\numexpr(#1-30)/60\relax:\ifnum\numexpr #1-60*((#1-30)/60)\relax<10 0\fi\the\numexpr #1-60*((#1-30)/60)\relax}
+\newcounter{acumtab}
+\newcounter{acumsec}
+\newcommand{\linha}[3]{\addtocounter{acumtab}{#3}#1 & #2 & #3 & \mmss{\value{acumtab}} \\}
+
+% Cabeçalho de cada diapositivo
+\newcommand{\diap}[3]{%
+  \addtocounter{acumsec}{#3}%
+  \section*{\color{acento}#1.\ #2}
+  \textbf{Tempo:} #3~s \quad{\color{gray}(acumulado no fim: \mmss{\value{acumsec}})}\par}
+\newcommand{\dizer}{\par\smallskip\textbf{O que dizer}\par\nopagebreak}
+\newenvironment{perguntas}{\par\smallskip\needspace{4\baselineskip}\textbf{Se perguntarem}\nopagebreak\begin{itemize}[leftmargin=1.2em]}{\end{itemize}}
+\newcommand{\pq}[2]{\item \emph{#1}\\ #2}
+\newcommand{\reserva}[2]{\subsection*{\color{acento}#1.\ #2}}
+\newcommand{\quando}[1]{\textbf{Quando usar:} #1\par}
+\newcommand{\essencial}[1]{\textbf{Dizer:} #1\par}
+
+\begin{document}
+
+{\LARGE\bfseries\color{acento}Notas do orador\par}
+\smallskip
+{\large Defesa do projeto, 7 de dezembro de 2026 (10 minutos)\par}
+\smallskip
+Segmentação semântica de trajetórias AIS para deteção de atividade de pesca usando janelas sobrepostas e pós-processamento temporal. Dinis Soveral Botelho Rosa, IACH, Universidade de Coimbra (DEI).
+
+\medskip
+Os números citados vêm das mesmas macros geradas por código que o relatório usa. O texto de «O que dizer» foi escrito para ler em voz alta, a um ritmo calmo; os tempos somam menos de 10 minutos, para deixar folga.
+
+\section*{Cronograma}
+
+\begin{center}
+\begin{tabular}{@{}rlrr@{}}
+\toprule
+Diap. & Título & Tempo (s) & Acumulado \\
+\midrule
+\linha{1}{Título}{\tUm}
+\linha{2}{Problema e motivação}{\tDois}
+\linha{3}{Objetivos e perguntas de investigação}{\tTres}
+\linha{4}{Dados e preparação}{\tQuatro}
+\linha{5}{Esquema do trabalho}{\tCinco}
+\linha{6}{CNN 1D: uma previsão por ponto}{\tSeis}
+\linha{7}{Janelas e filtro temporal}{\tSete}
+\linha{8}{Protocolo: escolher no teste, medir na validação}{\tOito}
+\linha{9}{RQ1: janelas e sobreposição (conjunto de teste)}{\tNove}
+\linha{10}{Medição final da \bl{} (validação)}{\tDez}
+\linha{11}{RQ2: filtro temporal (validação)}{\tOnze}
+\linha{12}{RQ3, limitações e ética}{\tDoze}
+\linha{13}{Conclusões e uso de agentes de IA}{\tTreze}
+\linha{14}{Obrigado. Perguntas?}{\tCatorze}
+\midrule
+ & \textbf{Total} & & \textbf{\mmss{\value{acumtab}}} \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Pontos de controlo (tempo ao \emph{começar} o diapositivo): 6 $\rightarrow$ 2:50; 9 $\rightarrow$ 5:25; 12 $\rightarrow$ 8:00. Se estiver atrasado, encurto o 4 (dados) e o 12 (limitações), que estão também no relatório. Os diapositivos de reserva (R1 a R13) só se usam nas perguntas.
+
+\section*{Três mensagens a passar}
+\begin{enumerate}[leftmargin=1.5em]
+\item Os papéis dos conjuntos estão \textbf{trocados}: o \emph{teste} serviu para escolher e a \emph{validação} para a medição final. Os resultados no teste são otimistas.
+\item As janelas \textbf{não superam} a \bl{} (a viagem completa). J50 fragmenta menos, mas não se pode atribuir isso só à sobreposição.
+\item O filtro reduz muito a fragmentação, mas \textbf{não é uma medição independente}. A RQ3 fica sem resposta.
+\end{enumerate}
+
+\section*{Cuidados de linguagem}
+\begin{itemize}[leftmargin=1.5em]
+\item Dizer sempre «\bl{}» para o modelo da viagem completa (nunca «referência»).
+\item Nunca dizer que o filtro de \resPpJanela{} pontos foi «medido uma única vez» nem que é uma medição independente.
+\item Não dizer que a janela de \resPpJanela{} foi escolhida comparando várias dimensões: foi escolhida no teste, sem regra declarada antes; a comparação com outras dimensões só se fez depois.
+\item Não dizer que o critério da medição final foi declarado antes de se conhecerem os resultados do teste: foi declarado antes de abrir a validação, já com os resultados do teste conhecidos.
+\item Não afirmar generalização a navios inéditos (a divisão é por viagem).
+\item Explicabilidade, calibração e \emph{dashboard}: «previstos, não concluídos».
+\item O repositório no GitHub é \textbf{privado}.
+\end{itemize}
+
+% ================================================================
+\diap{1}{Título}{\tUm}
+\dizer
+Bom dia. Chamo-me Dinis Rosa e vou apresentar o meu projeto de Inteligência Artificial Centrada no Humano: a segmentação de trajetórias AIS para detetar atividade de pesca, com janelas sobrepostas e um pós-processamento temporal.
+\begin{perguntas}
+\pq{Porquê «segmentação semântica»?}{Porque atribuo uma classe, pesca ou navegação, a cada ponto da trajetória. Os segmentos são os blocos de pontos seguidos com a mesma classe.}
+\end{perguntas}
+
+% ================================================================
+\diap{2}{Problema e motivação}{\tDois}
+\dizer
+A pesca ilegal, não declarada e não regulamentada ameaça a sustentabilidade dos oceanos. Para a fiscalizar, é preciso saber onde e quando os navios pescam. O AIS ajuda, porque os navios difundem a posição, a velocidade e o rumo. O meu problema é classificar cada ponto de uma trajetória como pesca ou navegação. A hipótese de partida era que as previsões ponto a ponto partem os intervalos em muitos fragmentos, como neste esquema, e que janelas sobrepostas e um filtro temporal os podem tornar mais consistentes. O sistema serve para apoiar o inspetor, não para o substituir: ele supervisiona e pode intervir.
+\begin{perguntas}
+\pq{O que quer dizer \emph{human-on-the-loop}?}{O inspetor supervisiona o sistema e pode intervir; o sistema não decide sozinho. Não é \emph{in-the-loop}, em que o humano aprova cada decisão.}
+\pq{Porque não comparou com Wu et al. ou com um HMM?}{Estavam fora do âmbito mínimo. O trabalho estuda, com uma só CNN pequena, o efeito das janelas, da sobreposição e de um filtro. Não me comparo numericamente com esses métodos.}
+\pq{De onde vem a dimensão do problema da IUU?}{De Agnew et al. (2009), citado no relatório: perdas anuais estimadas entre 10 e 23,5 mil milhões de dólares.}
+\end{perguntas}
+
+% ================================================================
+\diap{3}{Objetivos e perguntas de investigação}{\tTres}
+\dizer
+O objetivo era um sistema que detete pesca de forma robusta e interpretável, como apoio ao inspetor. Defini três perguntas. A RQ1: as janelas sobrepostas reduzem a instabilidade das fronteiras, face a janelas sem sobreposição? A RQ2: o pós-processamento reduz a fragmentação e aproxima os segmentos dos anotados? A RQ3: qual é a interação entre as duas? Os critérios de sucesso foram três: caracterizar o efeito de cada componente, aceitando que uma não traga ganho; obter segmentações estáveis; e dar justificações auditáveis ao inspetor.
+\begin{perguntas}
+\pq{Mudou as perguntas depois de ver os resultados?}{Não. As perguntas, os objetivos e os critérios de sucesso mantiveram-se; só mudou o nome do modelo da viagem completa, para «\bl{}».}
+\pq{Como mede a «instabilidade das fronteiras»?}{Pela fragmentação, isto é, segmentos previstos a dividir pelos reais, e pelo erro de fronteira nos pares correspondidos.}
+\pq{Os critérios cumpriram-se?}{O (i) com ressalvas; o (ii) em parte; o (iii) não, porque a explicabilidade e a calibração não foram concluídas.}
+\end{perguntas}
+
+% ================================================================
+\diap{4}{Dados e preparação}{\tQuatro}
+\dizer
+Usei o conjunto público de Song Wu, publicado no Zenodo: navios de pesca em águas dinamarquesas, durante uma semana de novembro de 2021, anotados à mão. São \resDadosViagens{} viagens e \resDadosLinhas{} pontos. Juntei as cinco classes em duas: pesca e navegação. A pesca é a maioria: \resDadosPercPesca{} dos pontos de treino, e mantive esse desequilíbrio. Na preparação, recalculei para cada viagem o intervalo, a distância, o rumo, a variação de rumo e a velocidade. A rede recebe quatro características e três máscaras que dizem quando um valor falta. O normalizador foi ajustado só no treino. E não removi nenhuma linha: os saltos e as anomalias ficam, porque existem nos dados reais.
+\begin{perguntas}
+\pq{O artigo fala em 128 trajetórias. Porque tem \resDadosViagens{}?}{O ficheiro público tem menos viagens e menos pontos do que o artigo refere. Não encontrei explicação; o nome do ficheiro e a página do repositório também indicam 128.}
+\pq{Para que servem as máscaras?}{O primeiro ponto de cada viagem não tem velocidade, variação de rumo nem intervalo, e o segundo não tem variação de rumo. Esses valores ficam a zero depois da normalização, e as máscaras distinguem-nos de um zero real.}
+\pq{Os valores recalculados batem com os originais?}{No treino, o intervalo, a distância e a variação de rumo coincidem em pelo menos \resPrepCoincide{} dos pares. O rumo difere \resPrepBearingMediana{} graus (mediana), pela convergência dos meridianos.}
+\end{perguntas}
+
+% ================================================================
+\diap{5}{Esquema do trabalho}{\tCinco}
+\dizer
+Este é o esquema do trabalho. A preparação é comum. A mesma CNN é usada sobre a viagem completa, a que chamo \bl{}, e sobre janelas, com e sem sobreposição: é a comparação da RQ1. Escolho o modelo no conjunto de teste e aplico-lhe um filtro gaussiano: é a RQ2. No fim, os segmentos são os blocos de pontos seguidos com a mesma classe.
+\begin{perguntas}
+\pq{Porque só a \bl{} foi filtrada?}{Porque foi o modelo escolhido para a medição final, com o maior F1 médio no teste. J0 e J50 nunca foram filtradas, e é por isso que a RQ3 fica sem resposta.}
+\pq{O que são J0 e J50?}{A mesma rede sobre janelas de \resJZL{} pontos: J0 sem sobreposição e J50 com \resJCSobrep{} de sobreposição.}
+\end{perguntas}
+
+% ================================================================
+\diap{6}{CNN 1D: uma previsão por ponto}{\tSeis}
+\dizer
+A rede é uma CNN unidimensional pequena e totalmente convolucional: três convoluções de \emph{kernel} 5, com 32, 64 e 32 filtros, e uma cabeça de \emph{kernel} 1 que dá um \emph{logit} por ponto. O comprimento mantém-se, por isso há uma previsão por ponto. Treino com a \texttt{BCEWithLogitsLoss} sobre os \emph{logits}, e só aplico a sigmoide na inferência. A rede tem \resModParametros{} parâmetros e não foi otimizada com os dados. Um ponto importante: o campo recetivo é de \resModCampo{} pontos. Cada previsão só vê seis pontos para cada lado. Por isso, dar a viagem completa à rede não lhe dá contexto global.
+\begin{perguntas}
+\pq{Porque não pôs a sigmoide na rede?}{A \texttt{BCEWithLogitsLoss} junta a sigmoide e a entropia cruzada de forma numericamente estável. Pôr a sigmoide também na rede aplicá-la-ia duas vezes.}
+\pq{Porque esta arquitetura?}{É uma proposta inicial, não otimizada: dá naturalmente uma previsão por ponto, é leve para treinar só com CPU e tem um contexto local conhecido, o que ajuda a perceber o que as janelas mudam.}
+\pq{Como tratou o desequilíbrio entre classes?}{Não usei pesos de classe nem reamostragem. Isso pode favorecer a classe maioritária, e está nas limitações.}
+\end{perguntas}
+
+% ================================================================
+\diap{7}{Janelas e filtro temporal}{\tSete}
+\dizer
+Na variante com janelas, a mesma rede trabalha sobre janelas de \resJZL{} pontos. J0 não tem sobreposição; J50 tem \resJCSobrep{}, com passo de \resJCPasso{} pontos. A probabilidade de cada ponto é a média das janelas que o cobrem. Isto é uma reconstrução, não uma suavização: junta previsões do mesmo ponto. O filtro temporal é outra coisa: junta previsões de pontos vizinhos. É uma média pesada, com pesos gaussianos, numa janela de \resPpJanela{} pontos, aplicada às probabilidades e sem atravessar viagens. Depois aplico o limiar já fixado. Em baixo, num exemplo sintético, vê-se que os buracos curtos passam à classe dos vizinhos.
+\begin{perguntas}
+\pq{Porque filtrar probabilidades e não classes?}{Para que um vizinho previsto com pouca confiança pese menos do que um previsto com muita.}
+\pq{Porque $\sigma = M/6$?}{É uma escolha de configuração: com $\sigma=M/6\approx{}$\resPpSigma{}, a meia-janela cobre cerca de três desvios-padrão para cada lado.}
+\pq{Porque \resPpJanela{} pontos?}{Usar a reserva R8.}
+\end{perguntas}
+
+% ================================================================
+\diap{8}{Protocolo: escolher no teste, medir na validação}{\tOito}
+\dizer
+Dividi os dados por viagem completa, 70/15/15, com semente \resTrSemente{}. Atenção a um ponto: os papéis dos dois conjuntos reservados estão trocados face ao habitual. O conjunto de teste serviu para escolher a época, o limiar e a janela do filtro. O conjunto de validação serviu para a medição final, aberto uma vez, com o modelo congelado. Por isso, os resultados no teste são otimistas. Os critérios de escolha foram declarados antes de abrir o teste: a época com menor perda e o limiar que maximiza o F1 médio das duas classes. Cada acesso a um conjunto reservado exigiu uma autorização escrita e ficou registado. Avalio por ponto e por segmento: um segmento previsto só conta se o IoU temporal com o real for pelo menos 0,5. A fragmentação é previstos a dividir por reais; o ideal é 1.
+\begin{perguntas}
+\pq{A validação foi usada só uma vez?}{A medição final, sim. Mas as anotações da validação foram usadas três vezes para medir: na medição final e nas duas versões do filtro, sobre as previsões já guardadas e com o protocolo gravado antes de cada uma. Mais tarde serviram para desenhar figuras, sem escolher nem ajustar nada.}
+\pq{Porque trocou os papéis?}{Foi uma decisão minha, no início, mantendo os nomes dos ficheiros. O essencial é que um conjunto só escolhe e o outro só mede; e digo sempre qual é qual.}
+\pq{Generaliza para outros navios?}{Não o afirmo: a divisão é por viagem, e viagens do mesmo navio podem estar em conjuntos diferentes.}
+\end{perguntas}
+
+% ================================================================
+\diap{9}{RQ1: janelas e sobreposição (conjunto de teste)}{\tNove}
+\dizer
+Começo pela RQ1, no conjunto de teste. Os três modelos fragmentam muito: há \resBsSegPescaNRef{} segmentos reais de pesca, e a \bl{} prevê \resBsSegPescaNPred{}, J0 \resJZSegPescaNPred{} e J50 \resJCSegPescaNPred{}. J50 é o que fragmenta menos, mas continua muito acima de 1. Em exatidão por ponto, nenhuma variante com janelas supera a \bl{}: \resBsTesteAcc{}, contra \resJCTesteAcc{} de J50 e \resJZTesteAcc{} de J0. A figura mostra uma viagem; os pequenos cortes são a fragmentação. A minha resposta à RQ1 é que não se conclui que as janelas ou a sobreposição melhorem a segmentação. E a menor fragmentação de J50 não se pode atribuir só à sobreposição, porque J50 e J0 também diferem no limiar, na época e no número de passos.
+\begin{perguntas}
+\pq{A diferença entre J0 e J50 é significativa?}{Com uma só semente e sem intervalos de incerteza, não permite concluir.}
+\pq{Porque é que J0 e J50 ficam em épocas tão cedo?}{A perda no teste sobe com o treino enquanto a do treino desce, o que é compatível com ajuste excessivo (reserva R3).}
+\pq{E o erro de fronteira?}{Não melhora de forma consistente; na pesca assenta em poucos pares (\resBsSegPescaNPar{}, \resJZSegPescaNPar{} e \resJCSegPescaNPar{}). Tabela completa na reserva R1.}
+\end{perguntas}
+
+% ================================================================
+\diap{10}{Medição final da \emph{baseline} (validação)}{\tDez}
+\dizer
+Para a medição final, medi o modelo com maior F1 médio no teste, que foi a \bl{}. Abri a validação uma vez, com a época \resVaEpoca{} e o limiar \resVaLimiar{} fixados. A exatidão por ponto é de \resVaValidAcc{}. Prever sempre a classe maioritária, a pesca, dá \resVaValidAccMaj{}. A pesca é bem detetada, mas a precisão da navegação desce para \resVaValidNavPrec{}. E a segmentação é muito fragmentada: \resVaSegPescaNPred{} segmentos de pesca previstos para \resVaSegPescaNRef{} reais.
+\begin{perguntas}
+\pq{Porque não compara a exatidão do teste com a da validação?}{A proporção de pesca é muito diferente: \resTestePercPesca{} no teste e \resVaPercPesca{} na validação. As exatidões não são diretamente comparáveis.}
+\pq{Porque desce a precisão da navegação?}{Há \resVaValidFN{} pontos de pesca previstos como navegação, contra \resVaValidTN{} pontos de navegação certos, e a navegação é a classe minoritária.}
+\pq{Quando foi declarado o critério de escolha do modelo?}{Antes de abrir a validação, mas já conhecidos os resultados do teste: o maior F1 médio por ponto no teste (\bl{} \resVaFMedioBs{}, J50 \resVaFMedioJC{}, J0 \resVaFMedioJZ{}), com a exatidão a desempatar.}
+\end{perguntas}
+
+% ================================================================
+\diap{11}{RQ2: filtro temporal (validação)}{\tOnze}
+\dizer
+Sobre as previsões guardadas dessa medição apliquei o filtro. Primeiro testei uma janela de \resPpViJanela{} pontos, e o ganho foi pequeno. Passei a \resPpJanela{} pontos. Com ela, os segmentos de pesca previstos descem de \resPpASegPescaNPred{} para \resPpDSegPescaNPred{}, para \resPpASegPescaNRef{} reais, e o F1 de segmentos de pesca sobe de \resPpASegPescaF{} para \resPpDSegPescaF{}. A exatidão por ponto sobe pouco: de \resPpAntesAcc{} para \resPpDepoisAcc{}. Mas o efeito não é igual em todas as viagens: \resPpViagMelhoram{} melhoram e \resPpViagPioram{} pioram. Quando a CNN erra durante muito tempo, o filtro pode alargar o erro. E uma ressalva importante: este resultado não é uma medição independente, porque decidi procurar outra janela depois de ver o resultado do filtro de \resPpViJanela{} pontos na validação. A minha resposta à RQ2 é que o filtro reduz muito a fragmentação, mas falta confirmá-lo em dados novos.
+\begin{perguntas}
+\pq{Como escolheu os \resPpJanela{} pontos?}{Com o conjunto de teste, sem uma regra declarada antes, a partir da distribuição dos erros da \bl{} e de um cálculo aproximado. O efeito no teste, comparado com o de outras dimensões, só foi medido depois da escolha (reserva R8).}
+\pq{O filtro pode apagar segmentos reais?}{Pode, se forem mais curtos do que o que o filtro remove: num cálculo aproximado, blocos isolados de pesca até \resBuRemovePesca{} pontos e de navegação até \resBuRemoveNav{}. O segmento real de navegação mais curto tem \resBuTreinoRealNavMin{} pontos no treino e \resBuTesteRealNavMin{} no teste, e o de pesca \resBuTreinoRealPescaMin{} e \resBuTesteRealPescaMin{}: todos acima desses limites.}
+\pq{Qual foi a pior viagem?}{A \resPpPiorQuedaViagem{}, que desce de \resPpPiorQuedaAntes{} para \resPpPiorQuedaDepois{}; já era a de menor exatidão (reserva R5).}
+\end{perguntas}
+
+% ================================================================
+\diap{12}{RQ3, limitações e ética}{\tDoze}
+\dizer
+A RQ3 fica sem resposta. Só a \bl{} foi filtrada, e já não há um conjunto limpo onde comparar as quatro combinações. Responder exigiria um desenho fatorial, planeado de início. Há outras limitações: o teste é otimista, há uma só semente e poucas viagens, e a divisão é por viagem, por isso não afirmo generalização a navios novos. Na ética: detetar pesca não prova ilegalidade, e a decisão tem de ser humana. A explicabilidade, a calibração e o \emph{dashboard} estavam previstos, mas não foram concluídos.
+\begin{perguntas}
+\pq{O que faria para responder à RQ3?}{Um desenho fatorial planeado de início: sem e com sobreposição, sem e com filtro, com o mesmo critério de seleção, várias sementes e um conjunto final ainda por abrir.}
+\pq{Que riscos éticos vê?}{Usar a deteção automática para fundamentar sanções, sem decisão humana. E não avaliei se o modelo erra mais para certos tipos de navio, regiões ou comunidades de pesca.}
+\pq{Pode mostrar a probabilidade ao inspetor como confiança?}{Não: a probabilidade da CNN não está calibrada e não deve ser apresentada como confiança.}
+\end{perguntas}
+
+% ================================================================
+\diap{13}{Conclusões e uso de agentes de IA}{\tTreze}
+\dizer
+Para concluir. Na RQ1, as janelas não superam a viagem completa. Na RQ2, o filtro reduz muito a fragmentação, mas falta confirmá-lo em dados novos. A RQ3 fica em aberto. Como trabalho futuro: concluir o apoio à decisão, dar mais contexto à rede, usar várias sementes e uma divisão por navio. Sobre o uso de agentes de IA: desenvolvi o projeto com o Claude Code, com os modelos Haiku, Sonnet e Opus. Os agentes trabalharam sob regras que escrevi no \texttt{AGENTS.md}: desenvolvimento só com o treino ou dados sintéticos, nenhum número sem código que o produza, e nada publicado sem o meu pedido. Eu tomei as decisões metodológicas e dei cada autorização. O Anexo B compara as quatro tentativas do projeto: a que terminou tinha as regras certas desde o início.
+\begin{perguntas}
+\pq{Quanto do trabalho foi feito pelo agente?}{Defini o problema, as perguntas e os critérios, e tomei as decisões metodológicas, incluindo cada autorização de acesso. Os agentes escreveram código, testes, documentação e texto sob as minhas regras, e eu revi os resultados e o texto. O Anexo B é a exceção: foi escrito inteiramente pelo agente, sob a minha orientação, e por isso está na terceira pessoa.}
+\pq{Como garante que o agente não inventou números?}{Nenhum número entra no relatório sem código versionado que o produza: entram por macros LaTeX geradas. O \texttt{reproducao.ipynb} volta a calcular os resultados com os modelos congelados.}
+\pq{Que outros agentes usou?}{Nas tentativas anteriores, o GitHub Copilot, o Cline, o Antigravity (Gemini), a Abacus.AI e o opencode (reserva R13).}
+\end{perguntas}
+
+% ================================================================
+\diap{14}{Obrigado. Perguntas?}{\tCatorze}
+\dizer
+Obrigado pela atenção. Fico disponível para perguntas.
+\begin{perguntas}
+\pq{Podemos ver o código?}{O repositório no GitHub é privado; posso dar acesso ou mostrar no meu computador. O \texttt{codigo/src/pipeline.ipynb} percorre o projeto passo a passo e o \texttt{reproducao.ipynb} repete os resultados com os modelos congelados.}
+\end{perguntas}
+
+% ================================================================
+\clearpage
+\section*{\color{acento}Diapositivos de reserva}
+
+\reserva{R1}{Reserva: métricas por segmento no teste}
+\quando{Perguntas sobre o F1 de segmentos, os pares ou o erro de fronteira (RQ1).}
+\essencial{O F1 de pesca é baixo porque há centenas de previstos para \resBsSegPescaNRef{} reais (precisão por segmento da \bl{}: \resBsSegPescaPrec{}). O erro de fronteira da pesca assenta em poucos pares e não mostra um padrão.}
+
+\reserva{R2}{Reserva: métricas por ponto no teste}
+\quando{Perguntas sobre exatidões, épocas, limiares ou F1 por classe.}
+\essencial{Os valores do teste são otimistas. A \bl{} acerta mais na navegação e tem melhor precisão na pesca. A classe maioritária dá \resBsTesteAccMaj{} no teste.}
+
+\reserva{R3}{Reserva: perda ao longo das épocas}
+\quando{«Porque J0 e J50 ficam nas épocas \resJZEpoca{} e \resJCEpoca{}?»}
+\essencial{Nas janelas, a perda no teste sobe enquanto a do treino desce: compatível com ajuste excessivo. Na \bl{} a perda no teste oscila, e a escolha também é sensível a isso.}
+
+\reserva{R4}{Reserva: exatidão por viagem no teste}
+\quando{Perguntas sobre a variação entre viagens na RQ1.}
+\essencial{O valor mais baixo por viagem é de J0 (\resJZTesteViagMin{}); a \bl{} não desce abaixo de \resTesteViagMin{}.}
+
+\reserva{R5}{Reserva: a pior viagem da validação}
+\quando{Perguntas sobre erros longos ou sobre as viagens que pioram com o filtro.}
+\essencial{Na viagem \resVaPiorViagem{} (\resVaViagMin{}) a rede passa a prever quase só navegação a meio da pesca. O filtro não corrige erros tão longos e pode alargá-los.}
+
+\reserva{R6}{Reserva: filtro de \resPpJanela{} pontos, antes e depois}
+\quando{Perguntas sobre os números completos do filtro ou sobre a versão de \resPpViJanela{} pontos.}
+\essencial{O filtro muda \resPpMudam{} pontos: \resPpCorrigidos{} passam a certos e \resPpEstragados{} a errados. Os erros de fronteira antes e depois não comparam os mesmos pares.}
+
+\reserva{R7}{Reserva: o filtro numa viagem da validação}
+\quando{Para mostrar o efeito do filtro numa viagem concreta.}
+\essencial{As interrupções curtas desaparecem; os blocos longos de erro ficam.}
+
+\reserva{R8}{Reserva: porquê uma janela de \resPpJanela{} pontos}
+\quando{«Porquê \resPpJanela{}?» ou «Como escolheu a janela?»}
+\essencial{Escolhi-a no teste, sem regra declarada antes, a partir dos blocos de erro da \bl{} e de um cálculo aproximado; só depois medi, no teste, o efeito de outras dimensões. Abrange \resBuTesteBlocosCobertos{} dos blocos de erro, mas só \resBuTestePontosCobertos{} dos pontos errados.}
+
+\reserva{R9}{Reserva: treino}
+\quando{Perguntas sobre o otimizador, o tempo de treino ou a comparabilidade dos treinos.}
+\essencial{Adam com a taxa por omissão, \resTrEpocas{} épocas, em CPU. Os treinos não são equivalentes: a \bl{} usa uma viagem por passo e as janelas usam lotes; J50 faz \resJCPassosVezes{} vezes os passos de J0.}
+
+\reserva{R10}{Reserva: pormenores do janelamento}
+\quando{Perguntas sobre bordas, janelas curtas, enchimento ou reconstrução.}
+\essencial{Nenhuma janela mistura viagens; a última pode ser mais curta, sem pontos falsos; o enchimento não entra na perda; a probabilidade do ponto é a média das janelas e só depois se aplica o limiar.}
+
+\reserva{R11}{Reserva: reprodutibilidade}
+\quando{Perguntas sobre testes, reprodução ou controlo dos dados reservados.}
+\essencial{Os testes usam dados sintéticos e verificam o código, não a qualidade do modelo. Os números vêm de código; o \texttt{reproducao.ipynb} repete-os com os modelos congelados; cada acesso reservado tem autorização e registo.}
+
+\reserva{R12}{Reserva: definições das métricas}
+\quando{Dúvidas sobre o IoU temporal, a correspondência ou a fragmentação.}
+\essencial{Um previsto e um real da mesma classe correspondem com IoU temporal de pelo menos 0,5, um-para-um. A fragmentação é previstos a dividir por reais (1 é o ideal).}
+
+\reserva{R13}{Reserva: as quatro tentativas com agentes (Anexo B)}
+\quando{Perguntas sobre o uso de agentes ou sobre as tentativas anteriores.}
+\essencial{Só a quarta tentativa terminou, com marcos executáveis, dados reservados isolados de forma auditável, números gerados por código, testes sintéticos e um \texttt{handoff.md} entre sessões. O «muito por pouco» persistiu, deslocado para os registos. O Anexo B foi escrito pelo agente, sob a minha orientação.}
+
+\end{document}

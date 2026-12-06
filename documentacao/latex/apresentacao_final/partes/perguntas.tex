@@ -1,0 +1,164 @@
+%%%% partes/perguntas.tex — perguntas prováveis na defesa, com respostas curtas (REV-113).
+%%%% Números só por macros geradas (documentacao/latex/relatorio/generated/).
+\section{Perguntas prováveis na defesa}
+\label{sec:perguntas}
+
+Respostas curtas, para dizer em voz alta. Entre parênteses, onde está a resposta no código ou no relatório. Os capítulos das partes 1 e 2 terminam também com perguntas sobre cada pasta.
+
+\newcommand{\pergunta}[1]{\par\medskip\noindent\textbf{P: #1}\par\nopagebreak\noindent\ignorespaces}
+
+%----------------------------------------------------------------------
+\subsection{Problema e dados}
+
+\pergunta{Qual é exatamente o problema?}
+Classificar cada ponto de uma trajetória AIS de um navio de pesca como pesca ou navegação, ou seja, segmentação semântica da trajetória com uma previsão por ponto. O sistema é pensado como apoio ao inspetor, que supervisiona e decide (\emph{human-on-the-loop}), e não como prova de pesca ilegal.
+
+\pergunta{De onde vêm os dados?}
+Do conjunto público de Song Wu no Zenodo (espelhado no Kaggle): \resDadosViagens{} trajetórias anotadas, \resDadosLinhas{} pontos, de navios de pesca em águas dinamarquesas. As cinco classes originais agregam-se em duas: pesca (\cod{02-fishing}, \cod{04-fishing}) e navegação (\cod{01}, \cod{03}, \cod{05-sailing}). O notebook do pipeline descarrega o CSV e confirma o MD5 (\cod{get_dataset} em \cod{reproducao/reproduce.py}).
+
+\pergunta{Porque dividiram por viagem e não por ponto?}
+Porque os pontos seguidos de uma viagem são muito parecidos: se a mesma viagem estivesse no treino e no teste, o modelo seria avaliado com pontos quase iguais aos que viu e os resultados ficariam inflacionados. Todas as linhas, sequências e janelas de uma viagem ficam no mesmo conjunto (\cod{divisao_dados/create_split_manifest.py}).
+
+\pergunta{O ficheiro do Zenodo chama-se «128\_fishing\_trajs» e o artigo fala de 128 trajetórias. Porque usam \resDadosViagens?}
+Porque o ficheiro descarregado tem \resDadosViagens{} identificadores de viagem distintos, contados por código (\cod{divisao_dados/verify_trip_count.py}); o nome e a página do Zenodo dizem 128. A diferença não está explicada pela fonte e fica registada como limitação dos dados. O pipeline confirma que o ficheiro é o publicado através do MD5 (\cod{get_dataset}).
+
+\pergunta{Então o modelo generaliza a navios novos?}
+Não se pode afirmar. A divisão é por viagem e viagens diferentes do mesmo navio podem ficar em conjuntos diferentes (\cod{count_shared_vessels.py} conta esses navios). Uma divisão por navio fica como trabalho futuro.
+
+\pergunta{Porque é que o teste escolhe e a validação mede? Não é ao contrário?}
+É ao contrário do habitual, por decisão tomada no início do projeto, e os nomes dos ficheiros mantiveram-se. O que importa é o papel: um conjunto serviu para escolher (época, limiar, janela do filtro) e por isso os resultados nele são otimistas; o outro foi aberto uma só vez, com tudo congelado, para a medição final.
+
+\pergunta{Removeram outliers ou pontos estranhos?}
+Não. Nenhuma linha é removida: saltos de posição, intervalos longos e inversões de rumo existem em dados AIS reais. As anomalias só foram contadas no treino (\cod{count_anomalies_train.py}), como diagnóstico. A robustez do modelo a elas não foi estudada em separado.
+
+%----------------------------------------------------------------------
+\subsection{Preparação}
+
+\pergunta{Que entradas tem o modelo e porquê?}
+Quatro características por ponto: velocidade, variação de rumo com sinal, intervalo de tempo e distância à costa, mais três máscaras de ausência (7 canais). Identificadores, instantes e coordenadas não entram, para o modelo aprender o comportamento do navio e não o sítio ou a hora. As características recalculam-se dentro de cada viagem a partir das coordenadas projetadas e do instante (\cod{limpeza_dados/build_clean_dataset.py}).
+
+\pergunta{Para que servem as máscaras de ausência?}
+O primeiro ponto de uma viagem não tem velocidade, intervalo nem variação de rumo, e o segundo não tem variação de rumo. Depois da normalização esses valores ficam a 0, que é também a média; a máscara diz à rede que ali o valor não existe, em vez de ser um valor médio real (\cod{apply_scaler} em \cod{cnn_comum/data.py}).
+
+\pergunta{Como se evita o vazamento de informação na normalização?}
+A média e o desvio-padrão calculam-se só com as viagens de treino (\cod{fit_scaler}), guardam-se e depois aplicam-se sem reajustar ao teste e à validação (\cod{apply_scaler}). Há testes automáticos que o verificam.
+
+\pergunta{Como se calcula a variação de rumo?}
+O rumo calcula-se a partir das coordenadas projetadas (graus a partir do norte da grelha UTM); a variação é a diferença entre rumos seguidos, trazida para o intervalo $(-180,180]$, para que virar 10° para um lado ou para o outro dê $\pm10$ e não 350.
+
+%----------------------------------------------------------------------
+\subsection{Modelo}
+
+\pergunta{Porquê uma CNN 1D?}
+Porque devolve naturalmente uma previsão por ponto (com \emph{padding} o comprimento mantém-se), é leve o suficiente para treinar só em CPU e tem um contexto local conhecido, o que ajuda a perceber o que as janelas mudam. A arquitetura é uma proposta inicial, não otimizada com os dados.
+
+\pergunta{Descreva a arquitetura.}
+Três \cod{Conv1d} de \emph{kernel} 5 ($7\to32\to64\to32$ canais), cada uma seguida de ReLU, e uma \cod{Conv1d} de \emph{kernel} 1 ($32\to1$) que dá um \emph{logit} por ponto. \emph{Stride} 1, dilatação 1, \emph{padding} 2 (\cod{kernel // 2}). Sem \emph{pooling}, \emph{batch norm} nem \emph{dropout}. São \resModParametros{} parâmetros (\cod{FullTripCNN} em \cod{cnn_comum/model.py}).
+
+\pergunta{O que é o campo recetivo e quanto vale?}
+É o número de pontos de entrada que influenciam uma saída. Cada convolução de \emph{kernel} $k$ junta $k-1$ pontos: $R=1+3\times(5-1)=\resModCampo$. A previsão do ponto $i$ depende só dos pontos $i-6$ a $i+6$ (\cod{receptive_field}). Por isso, dar a viagem completa à rede \textbf{não} lhe dá contexto global.
+
+\pergunta{Porque é que a rede devolve logits e não probabilidades?}
+Porque a perda \cod{BCEWithLogitsLoss} junta a sigmoide e a entropia cruzada de forma numericamente estável. A sigmoide aplica-se uma única vez, na inferência (\cod{cnn_comum/inference.py}); aplicá-la duas vezes seria um erro.
+
+\pergunta{Que perda e que otimizador?}
+Entropia cruzada binária sobre os \emph{logits}, com média sobre os pontos, sem pesos de classe; Adam com taxa de aprendizagem $10^{-3}$ (o valor por omissão), sem decaimento de pesos, \resTrEpocas{} épocas sem paragem antecipada, guardando um modelo por época (\cod{cnn_comum/training.py}, \cod{codigo/configs/phase1_select.json}).
+
+\pergunta{Porque não usaram pesos de classe, se há desequilíbrio?}
+Manteve-se o desequilíbrio natural para não alterar a distribuição; o efeito do desequilíbrio compensa-se em parte com a escolha do limiar, que maximiza a média dos F1 das duas classes. É uma limitação reconhecida: pode favorecer a classe maioritária.
+
+%----------------------------------------------------------------------
+\subsection{Janelas e filtro}
+
+\pergunta{Qual a diferença entre J0 e J50?}
+As duas cortam cada viagem em janelas de \resJZL{} pontos. J0 não tem sobreposição (passo \resJZPasso); J50 tem \resJCSobrep{} (passo \resJCPasso). O código é o mesmo (\cod{modelo_janelas/windows.py}); só muda a configuração (\cod{windows_j0.json}, \cod{windows_j50.json}). As janelas não atravessam viagens e o enchimento da última janela não entra na perda (\cod{masked_bce}).
+
+\pergunta{Como se junta a previsão das janelas numa previsão por ponto?}
+A probabilidade de cada ponto é a média das probabilidades das janelas que o cobrem (\cod{predict_window_probabilities}). Isto é uma reconstrução: junta previsões do \emph{mesmo} ponto. Não é uma suavização temporal, que junta previsões de pontos \emph{vizinhos}.
+
+\pergunta{Como funciona o filtro temporal?}
+Para cada ponto, a probabilidade passa a ser a média pesada das probabilidades dos $M=\resPpJanela$ pontos à volta, com pesos gaussianos $w_k=\exp(-k^2/2\sigma^2)$ e \ptnum{\sigma=M/6\approx\resPpSigma}. Nas pontas da viagem usam-se só os pontos que existem e normalizam-se os pesos; nunca se atravessa viagens. Depois aplica-se o limiar já fixado (\cod{smooth_trip}, \cod{smooth_probabilities} em \cod{pos_processamento/postprocessing.py}).
+
+\pergunta{No código, \cod{postprocessing.py} tem \cod{WINDOW_SIZE = 13}. Então o filtro usado não é o de 301?}
+O valor 13 é o que ficou por omissão, da primeira versão do filtro. A versão de \resPpJanela{} pontos é sempre passada de forma explícita, com \cod{gaussian_kernel(size, size / 6)} e o tamanho lido da configuração, pelos programas que a usam (\cod{postproc_validation} com o protocolo \cod{postproc_protocol_v2.json}, a galeria e os notebooks). É uma fragilidade de código: seria mais claro mudar o valor por omissão ou retirá-lo.
+
+\pergunta{Porquê $\sigma=M/6$?}
+Para que a janela cubra cerca de $\pm3\sigma$, onde está quase todo o peso da gaussiana: os pesos nas pontas da janela são já muito pequenos.
+
+\pergunta{Porque filtrar probabilidades e não classes?}
+Para que um vizinho previsto com pouca confiança pese menos do que um previsto com muita. Filtrar classes (voto da maioria) deitaria fora essa informação.
+
+\pergunta{Como foi escolhido o tamanho 301?}
+Primeiro testou-se uma janela de \resPpViJanela{} pontos na validação, com ganho pequeno. Depois escolheu-se \resPpJanela{} com o conjunto de teste, a partir da distribuição dos comprimentos dos blocos de erro da \emph{baseline} e de um cálculo aproximado (\cod{analyze_error_runs.py}, \cod{max_removable_island}): com probabilidades ideais, remove blocos isolados de pesca até \resBuRemovePesca{} pontos e de navegação até \resBuRemoveNav. Não houve uma regra declarada antes, e o efeito de outras dimensões no teste só se mediu depois da escolha. Por isso o resultado não é uma medição independente.
+
+\pergunta{Porque é que o filtro é assimétrico entre pesca e navegação?}
+Porque o limiar (\resSelLimiar) não está a meio da escala: um bloco de navegação no meio da pesca e um bloco de pesca no meio da navegação precisam de mudar a média em quantidades diferentes para atravessar o limiar.
+
+%----------------------------------------------------------------------
+\subsection{Protocolo e avaliação}
+
+\pergunta{Como se escolheram a época e o limiar?}
+Com critérios declarados antes de abrir o teste e iguais para os três modelos (\cod{avaliacao/selection.py}):\ a época com a menor perda por ponto no teste (\cod{choose_epoch}) e, nessa época, o limiar entre \resSelGrelhaMin{} e \resSelGrelhaMax{} (passo 0,05) que maximiza a média dos F1 das duas classes (\cod{choose_threshold}). Nas janelas, a perda calcula-se depois de reconstruir uma probabilidade por ponto.
+
+\pergunta{Como garantem que não espreitaram o teste e a validação?}
+O carregador do desenvolvimento só aceita o ficheiro de treino. Os conjuntos reservados só se abrem por \cod{load_reserved_data} (\cod{avaliacao/reserved.py}), que exige um ficheiro de autorização escrito em \cod{codigo/configs/authorizations/} (conjuntos, finalidade, número máximo de aberturas e a citação do meu pedido), um protocolo declarado antes e, para a validação, um modelo congelado com \emph{hashes}; cada abertura fica registada em \cod{results/access_log.jsonl} e uma segunda abertura da validação é recusada. Os testes do desenvolvimento usam só treino ou dados sintéticos.
+
+\pergunta{Que métricas usaram?}
+Por ponto: exatidão, precisão, sensibilidade, F1 e IoU de cada classe, comparadas com a regra da classe maioritária (\cod{avaliacao/metrics.py}). Por segmento: F1 de segmentos com correspondência um-para-um por IoU temporal $\geq0{,}5$, fragmentação e erro de fronteira mediano (\cod{avaliacao/segments.py}).
+
+\pergunta{Porque métricas por segmento, se a exatidão já é alta?}
+Porque um inspetor olha para intervalos de pesca, não para pontos soltos. Um modelo com boa exatidão pode partir um intervalo em dezenas de bocados: a exatidão não vê isso, a fragmentação vê.
+
+%----------------------------------------------------------------------
+\subsection{Resultados}
+
+\pergunta{Qual foi o melhor modelo?}
+A \emph{baseline}: no teste tem \resBsTesteAcc{} de exatidão (época \resBsEpoca, limiar \resBsLimiar), contra \resJZTesteAcc{} de J0 e \resJCTesteAcc{} de J50. Foi escolhida pelo maior F1 médio no teste, com um critério declarado antes de abrir a validação.
+
+\pergunta{E na medição final?}
+Na validação, a exatidão por ponto é \resVaValidAcc, contra \resVaValidAccMaj{} da regra que prevê sempre pesca. A pesca é bem detetada; a precisão da navegação desce. A exatidão do teste e da validação não são diretamente comparáveis porque a proporção de pesca é muito diferente.
+
+\pergunta{As janelas ajudaram (RQ1)?}
+Não há base para o concluir. J50 fragmenta menos (\resJCSegPescaNPred{} segmentos de pesca previstos, contra \resJZSegPescaNPred{} de J0 e \resBsSegPescaNPred{} da \emph{baseline}, para \resBsSegPescaNRef{} reais), mas não supera a exatidão da \emph{baseline} e não melhora o erro de fronteira de forma consistente. Além disso, J0 e J50 diferem também no limiar, na época e no número de passos, por isso a menor fragmentação não se pode atribuir só à sobreposição.
+
+\pergunta{Porque é que J0 e J50 pararam tão cedo (épocas \resJZEpoca{} e \resJCEpoca)?}
+Porque a perda no teste sobe com o treino enquanto a do treino desce, o que é compatível com ajuste excessivo às viagens de treino. As janelas fazem muitos mais passos de otimização por época do que a \emph{baseline}, que usa uma viagem por passo.
+
+\pergunta{O filtro ajudou (RQ2)?}
+Muito nos segmentos: os de pesca previstos passam de \resPpASegPescaNPred{} para \resPpDSegPescaNPred{} (reais: \resPpASegPescaNRef) e o F1 de segmentos de pesca de \resPpASegPescaF{} para \resPpDSegPescaF; a exatidão por ponto sobe pouco (\resPpAntesAcc{} $\to$ \resPpDepoisAcc). Mas melhora \resPpViagMelhoram{} das \resPpNViagens{} viagens e piora \resPpViagPioram, e a medição não é independente: falta confirmar em dados novos.
+
+\pergunta{E a RQ3?}
+Fica sem resposta. Seria preciso comparar as quatro combinações (com e sem sobreposição, com e sem filtro) nas mesmas condições, e só a \emph{baseline} foi filtrada, não há um conjunto limpo onde medir e os treinos não são equivalentes. Responder exige um desenho fatorial planeado de início.
+
+\pergunta{Porque é que o filtro piora algumas viagens?}
+Quando a CNN erra durante muito tempo seguido, o bloco de erro é maior do que o filtro consegue remover e a média dos vizinhos pode alargar o erro em vez de o corrigir; e um segmento real mais curto do que esses limites pode ser apagado.
+
+%----------------------------------------------------------------------
+\subsection{Limitações, ética e dimensão humana}
+
+\pergunta{Quais são as principais limitações?}
+Uma só semente e \resVaViagens{} viagens em cada conjunto reservado, sem intervalos de incerteza; o teste é otimista; o filtro não tem medição independente; os treinos com janelas não são equivalentes ao da \emph{baseline}; divisão por viagem; uma semana de dados de uma só região; arquitetura não otimizada e campo recetivo muito menor do que os blocos de erro longos.
+
+\pergunta{Onde está a parte «centrada no humano»?}
+No desenho: o sistema apoia e não substitui o inspetor, e o protocolo é auditável (autorizações, registo de acessos, números gerados por código). A explicabilidade (SHAP), a calibração das probabilidades e o \emph{dashboard} estavam previstos mas não foram concluídos nesta fase. A probabilidade da CNN não é uma confiança calibrada e não deve ser apresentada como tal.
+
+\pergunta{Há riscos éticos?}
+Detetar um comportamento compatível com pesca não prova ilegalidade: o modelo não verifica licenças, quotas nem zonas. A decisão tem de ser humana, e um sistema em uso teria de verificar se erra mais para certos navios, regiões ou comunidades, o que não foi avaliado.
+
+%----------------------------------------------------------------------
+\subsection{Código, reprodutibilidade e agentes}
+
+\pergunta{Como posso confirmar que os resultados são reais?}
+O notebook \cod{reproducao.ipynb} volta a carregar os três modelos congelados (\cod{codigo/modelos/}), refaz as previsões e compara-as com os valores de referência e com os números do relatório, e diz «RESULTADOS REPRODUZIDOS» quando coincidem. Todos os números do relatório vêm de macros geradas por código (\cod{build_*}), nunca escritos à mão.
+
+\pergunta{O que verificam os testes?}
+Com \cod{pytest} e dados sintéticos (e três viagens de treino): alinhamento entre previsão e ponto, separação das viagens, valores em falta, ausência de vazamento na normalização, recusa dos conjuntos reservados, campo recetivo, perda e gradientes, cobertura e reconstrução das janelas, métricas, segmentos e filtro. Verificam o código, não a qualidade do modelo.
+
+\pergunta{Como se corre o projeto?}
+Criar o ambiente (\cod{python3 -m venv iach-ais-venv-4} e \cod{pip install -r requirements.txt}) e abrir \cod{codigo/src/pipeline.ipynb}, que descarrega os dados se faltarem e percorre o projeto passo a passo com os modelos já treinados (\cod{TREINAR = False}); os testes correm com \cod{iach-ais-venv-4/bin/python -m pytest codigo/tests/}.
+
+\pergunta{Os resultados são exatamente reprodutíveis?}
+Com a mesma máquina, a semente 42 e as mesmas versões, o treino repetido deu pesos idênticos nas primeiras épocas; noutro sistema operativo ou versão do PyTorch os números podem diferir ligeiramente. Registam-se a semente, as versões, o normalizador e os \emph{hashes} dos ficheiros.
+
+\pergunta{Que papel tiveram os agentes de IA?}
+Desenvolvi o código, os testes, a documentação e o texto com o Claude Code (modelos Haiku, Sonnet e Opus) e, em tentativas anteriores, com outros agentes. Defini o problema, as perguntas de investigação, os critérios e todas as decisões metodológicas, incluindo cada autorização de acesso aos conjuntos reservados. Os agentes trabalharam sob regras escritas no \cod{AGENTS.md} (desenvolvimento só no treino ou em dados sintéticos, nenhum número sem código, nenhuma publicação sem o meu pedido). O Anexo B do relatório compara os fluxos de trabalho.

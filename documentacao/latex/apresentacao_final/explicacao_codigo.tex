@@ -1,0 +1,119 @@
+%%%% explicacao_codigo.tex
+%%%% Explicação do código do projeto AIS, para preparar a defesa (REV-113). Texto a preto.
+%%%% As partes 1 e 2 (módulo a módulo) estão em partes/; as perguntas prováveis em partes/perguntas.tex.
+%%%% Compilar a partir desta pasta:  pdflatex explicacao_codigo.tex  (duas vezes, para o índice).
+\input{preambulo_codigo}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+
+\title{\textbf{Explicação do código do projeto AIS}\\[4pt]
+\large Segmentação de viagens AIS em pesca e navegação com uma CNN 1D\\[2pt]
+\normalsize Material de apoio à defesa}
+\author{Dinis Soveral Botelho Rosa\\\small Inteligência Artificial Centrada no Humano (IACH), DEI, Universidade de Coimbra}
+\date{7 de dezembro de 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent Este documento explica, módulo a módulo e função a função, o código do pacote \cod{ais} (\cod{codigo/src/ais/}), os dois notebooks, os testes e as configurações. Serve para responder a perguntas sobre o código na defesa: o que cada função faz, o que recebe e devolve, onde é usada e porque foi feita assim. O último capítulo reúne perguntas prováveis com respostas curtas. Os números empíricos vêm das mesmas macros geradas que o relatório usa (\cod{documentacao/latex/relatorio/generated/}); nenhum foi escrito à mão.
+\end{abstract}
+
+\tableofcontents
+\clearpage
+
+%======================================================================
+\section{Visão geral}
+\label{sec:visao}
+
+\subsection{O projeto numa página}
+O objetivo é, dada uma viagem de um navio de pesca registada por AIS, classificar \textbf{cada ponto} como \textbf{pesca} ou \textbf{navegação}. O código faz isto em seis passos, pela ordem em que o trabalho foi feito:
+\begin{enumerate}
+\item \textbf{Divisão} das \resDadosViagens{} viagens em treino, teste e validação (70/15/15), pelo identificador completo da viagem, com semente 42, \emph{antes} de qualquer exploração (\cod{divisao_dados/}). O resultado é um manifesto versionado, \cod{codigo/manifests/split_manifest_seed42.csv}.
+\item \textbf{Limpeza e preparação}: dentro de cada viagem recalculam-se o intervalo de tempo, a distância, a velocidade, o rumo e a variação de rumo; nenhuma linha é removida (\cod{limpeza_dados/}). Para o modelo, cada viagem passa a uma matriz de 7 canais: 4 características normalizadas (velocidade, variação de rumo, intervalo de tempo, distância à costa) e 3 máscaras de ausência (\cod{cnn_comum/data.py}).
+\item \textbf{Modelo}: uma CNN 1D totalmente convolucional (três convoluções de \emph{kernel} 5 com 32, 64 e 32 filtros e uma cabeça de \emph{kernel} 1) que devolve um \emph{logit} por ponto; \resModParametros{} parâmetros, campo recetivo de \resModCampo{} pontos (\cod{cnn_comum/model.py}).
+\item \textbf{Três experiências} com a mesma rede: a \emph{baseline} sobre a viagem completa (\cod{modelo_baseline/}) e J0/J50 sobre janelas de \resJZL{} pontos sem e com \resJCSobrep{} de sobreposição (\cod{modelo_janelas/}).
+\item \textbf{Escolha e medição}: a época e o limiar escolhem-se no conjunto de \textbf{teste}; o modelo escolhido (a \emph{baseline}) mede-se \textbf{uma só vez} no conjunto de \textbf{validação} (\cod{avaliacao/}, \cod{medicao_final/}). Os papéis dos dois conjuntos estão trocados face ao habitual, por decisão do projeto.
+\item \textbf{Filtro temporal}: uma média gaussiana de \resPpJanela{} pontos sobre as probabilidades guardadas da \emph{baseline}, dentro de cada viagem (\cod{pos_processamento/}).
+\end{enumerate}
+O resto do código gera os números e as figuras do relatório (programas \cod{build_*}), a galeria de viagens (\cod{galeria_viagens/}) e os dois notebooks que reproduzem o trabalho (\cod{reproducao/}).
+
+\subsection{Fluxo dos dados}
+\begin{center}
+\begin{tikzpicture}[font=\small, >={Stealth[length=5pt]},
+  box/.style={draw, rounded corners, align=center, minimum height=13mm, text width=4.1cm, fill=gray!8}]
+\node[box] (csv)   at (0,0)     {CSV do Zenodo\\\scriptsize\cod{data/}};
+\node[box] (man)   at (5.3,0)   {Manifesto 70/15/15\\\scriptsize\cod{divisao_dados}};
+\node[box] (clean) at (10.6,0)  {Base limpa (parquet)\\\scriptsize\cod{limpeza_dados}};
+\node[box] (seq)   at (10.6,-2.2) {Sequências de 7 canais e normalizador (treino)\\\scriptsize\cod{cnn_comum/data.py}};
+\node[box] (cnn)   at (5.3,-2.2)  {CNN 1D: baseline, J0, J50\\\scriptsize\cod{cnn_comum}, \cod{modelo_*}};
+\node[box] (sel)   at (0,-2.2)    {Época e limiar no \textbf{teste}\\\scriptsize\cod{avaliacao/selection.py}};
+\node[box] (val)   at (0,-4.4)    {Medição única na \textbf{validação}\\\scriptsize\cod{medicao_final}};
+\node[box] (pp)    at (5.3,-4.4)  {Filtro gaussiano (probabilidades)\\\scriptsize\cod{pos_processamento}};
+\node[box] (rel)   at (10.6,-4.4) {Macros e figuras do relatório\\\scriptsize programas \cod{build_*}};
+\draw[->] (csv) -- (man); \draw[->] (man) -- (clean); \draw[->] (clean) -- (seq);
+\draw[->] (seq) -- (cnn); \draw[->] (cnn) -- (sel); \draw[->] (sel) -- (val);
+\draw[->] (val) -- (pp); \draw[->] (pp) -- (rel);
+\end{tikzpicture}
+\end{center}
+O acesso ao teste e à validação passa sempre por \cod{avaliacao/reserved.py}: só abre com um ficheiro de autorização em \cod{codigo/configs/authorizations/} e um protocolo declarado antes, e cada leitura fica registada em \cod{results/access_log.jsonl}. O carregador do desenvolvimento (\cod{load_training_data}) recusa qualquer ficheiro que não seja de treino.
+
+\subsection{Organização das pastas}
+\begin{center}\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Pasta de \cod{codigo/src/ais/} & O que tem & Relatório \\
+\midrule
+\cod{divisao_dados/} & Manifesto da divisão e verificações dos IDs & Secção 5.1 \\
+\cod{limpeza_dados/} & Base limpa e verificações feitas só no treino & Secção 3.2 \\
+\cod{cnn_comum/} & Sequências, normalizador, CNN, treino, inferência, checkpoints & Secções 3.2, 4.2 \\
+\cod{modelo_baseline/} & CNN sobre a viagem completa: treino, seleção, congelamento, macros & Secções 5.2, 6.1 \\
+\cod{modelo_janelas/} & Janelas J0 e J50 (mesmo código, outra configuração) & Secções 4.3, 6.1, Anexo A \\
+\cod{avaliacao/} & Métricas por ponto e por segmento, regras de seleção, acesso reservado & Secções 5.3, 5.5 \\
+\cod{medicao_final/} & Medição única na validação, macros e figuras & Secções 5.6, 6.2 \\
+\cod{pos_processamento/} & Filtro gaussiano, análise dos blocos de erro, resultados & Secções 4.4, 5.4, 6.3 \\
+\cod{galeria_viagens/} & Imagens viagem a viagem e PDF da galeria & Anexo C \\
+\cod{reproducao/} & Funções dos notebooks e exportação dos modelos congelados & Secção 5.7 \\
+\bottomrule
+\end{tabularx}
+\end{center}
+Fora do pacote: \cod{codigo/tests/} (testes \cod{pytest}, nas mesmas pastas), \cod{codigo/configs/} (configurações de treino, protocolos e autorizações), \cod{codigo/manifests/} (a divisão), \cod{codigo/modelos/} (os três modelos congelados), \cod{codigo/src/pipeline.ipynb} e \cod{reproducao.ipynb}.
+
+\subsection{Programas e bibliotecas}
+Há dois tipos de ficheiros. As \textbf{bibliotecas} (por exemplo \cod{cnn_comum/model.py}) só definem funções e são importadas. Os \textbf{programas} têm uma função \cod{main()} com \cod{argparse} e correm-se a partir da raiz com o nome do módulo:
+\begin{lstlisting}[language=bash]
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.build_clean_dataset --split train
+\end{lstlisting}
+Os programas são o registo de como os resultados foram produzidos. Os que abriram o teste ou a validação (\cod{select_on_test}, \cod{select_windows_on_test}, \cod{final_validation}, \cod{postproc_validation}) \textbf{não se voltam a correr}: o conjunto de validação já foi usado e uma segunda abertura é recusada. Para conferir os resultados usa-se \cod{reproducao.ipynb}.
+
+\subsection{Tecnologias}
+Python 3.12 ou mais recente (desenvolvido em 3.14), PyTorch \resTrTorch{} só em CPU, NumPy, pandas, PyArrow (ficheiros parquet), Matplotlib (figuras), \cod{pytest} (testes) e JupyterLab (notebooks), com as versões fixadas em \cod{requirements.txt}. O pacote instala-se em modo editável (\cod{pyproject.toml}). Testado só em Linux.
+
+\subsection{Glossário rápido}
+\begin{description}[style=nextline,leftmargin=1.2em]
+\item[Logit] Valor real devolvido pela rede antes da sigmoide; $p=\sigma(z)=1/(1+e^{-z})$ é a probabilidade de pesca. A sigmoide aplica-se só na inferência (\cod{cnn_comum/inference.py}), porque a perda \cod{BCEWithLogitsLoss} já a inclui.
+\item[Limiar] Valor a partir do qual a probabilidade passa a «pesca»; escolhido no teste numa grelha de passo 0,05.
+\item[Campo recetivo] Número de pontos de entrada de que depende cada saída: $R=1+\sum_j(k_j-1)=1+3\times4=\resModCampo$.
+\item[Máscara de ausência] Canal 0/1 que indica que a característica não existe nesse ponto (o 1.º ponto de cada viagem não tem velocidade, intervalo nem variação de rumo; o 2.º não tem variação de rumo). Distingue um zero real de um valor em falta.
+\item[Segmento] Bloco máximo de pontos seguidos com a mesma classe dentro de uma viagem.
+\item[Fragmentação] Segmentos previstos a dividir pelos reais (1 = o mesmo número).
+\item[IoU temporal] Interseção a dividir pela união, em segundos, entre um segmento previsto e um real; há correspondência quando é pelo menos 0,5, um-para-um.
+\item[Reconstrução das janelas] Probabilidade de cada ponto = média das probabilidades das janelas que o cobrem. Não é uma suavização temporal.
+\item[Filtro temporal] Média pesada (pesos gaussianos, $\sigma=M/6$) das probabilidades dos pontos vizinhos da mesma viagem.
+\end{description}
+
+\clearpage
+%======================================================================
+\part*{Parte 1 --- Dados, CNN comum e avaliação}
+\addcontentsline{toc}{part}{Parte 1 --- Dados, CNN comum e avaliação}
+\input{partes/codigo_parte1}
+
+\clearpage
+\part*{Parte 2 --- Modelos, filtro, medição final e reprodução}
+\addcontentsline{toc}{part}{Parte 2 --- Modelos, filtro, medição final e reprodução}
+\input{partes/codigo_parte2}
+
+\clearpage
+\input{partes/perguntas}
+
+\end{document}

@@ -1,0 +1,1377 @@
+%%%% codigo_parte2.tex
+%%%% Parte 2 da explicação do código: modelo_baseline, modelo_janelas, pos_processamento, medicao_final,
+%%%% galeria_viagens, reproducao, notebooks, testes, configurações e modelos.
+%%%% Fragmento sem preâmbulo: incluído com \input; o preâmbulo é preambulo_codigo.tex.
+%%%% Os números empíricos vêm das macros \res... geradas por código; as constantes vêm do código ou das configurações.
+
+\emergencystretch=4em % evita linhas largas com caminhos longos (\cod não parte linhas)
+
+% ======================================================================================
+\section{Modelo baseline (\texorpdfstring{\protect\cod{modelo_baseline/}}{modelo_baseline/})}
+\label{sec:p2-baseline}
+
+Esta pasta é a \emph{baseline}: a CNN 1D que recebe cada viagem inteira de uma só vez e devolve uma probabilidade de pesca por ponto. A rede, o treino e a inferência em si estão em \cod{cnn_comum/} (explicados na parte sobre a CNN comum); aqui está só o \emph{fluxo} que usa essas peças. Entra na fase de modelação e sustenta as subsecções «Treino» e «Escolha da época e do limiar» do protocolo experimental e a comparação da \emph{baseline} com J0 e J50 nos resultados (Tabela do treino, Tabela de resultados por ponto, Figuras da perda e da exatidão por viagem), através das macros \cod{\res...} de \cod{resultados.tex}.
+
+Fluxo entre os módulos (a ordem é a do \cod{README.md} da pasta):
+\begin{itemize}
+  \item \cod{train_baseline.py}: treina só com o conjunto de treino e grava um checkpoint por época (\cod{epoch_001.pt} a \cod{epoch_300.pt}) em \cod{results/}\allowbreak \cod{phase1_}\allowbreak \cod{select/};
+  \item \cod{select_on_test.py}: abre o \cod{test} (com autorização escrita) e escolhe a época (menor perda por ponto) e o limiar (maior F1 médio das duas classes);
+  \item \cod{freeze_baseline.py}: copia o checkpoint escolhido para \cod{results/}\allowbreak \cod{baseline_}\allowbreak \cod{frozen/} e escreve um manifesto com hashes, para ninguém poder mudar o modelo depois;
+  \item \cod{build_final_}\allowbreak \cod{results.py}: lê tudo o que já foi gravado e escreve as macros LaTeX (\cod{resultados.tex}) e as figuras. Não abre o \cod{test} nem o \cod{validation}.
+\end{itemize}
+Os papéis dos conjuntos estão trocados face ao habitual: o \cod{test} serve para \emph{escolher} e o \cod{validation} para a \emph{medição final}. Por isso as métricas da baseline no \cod{test} são otimistas (serviram para escolher a época e o limiar) e só as do \cod{validation}, abertas uma vez, são a medição final.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{train_baseline.py}}{train_baseline.py}}
+\modulo{codigo/src/ais/modelo_baseline/train_baseline.py}
+
+\textbf{Para que serve.} Treina a CNN sobre a viagem completa usando \emph{só} as viagens de treino. É um programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_baseline.train_baseline codigo/configs/phase1_select.json
+\end{lstlisting}
+\noindent O argumento é opcional: sem ele usa \cod{codigo/configs/}\allowbreak \cod{phase1_select.}\allowbreak \cod{json}.
+
+\textbf{Lê} o ficheiro de configuração, o parquet de treino (\cod{data/123_}\allowbreak \cod{fishing_trajs_}\allowbreak \cod{clean_train.}\allowbreak \cod{parquet}) e o manifesto da divisão. \textbf{Escreve} em \cod{results/}\allowbreak \cod{phase1_}\allowbreak \cod{select/}: \cod{internal_split.csv}, \cod{scaler.json}, \cod{checkpoint_best.pt}, os checkpoints por época, \cod{training_}\allowbreak \cod{history.csv}, \cod{predictions_}\allowbreak \cod{train.csv}, \cod{tables.json} e \cod{run_manifest.json}. \textbf{Não lê conjuntos reservados}: o carregador \cod{load_training_data} recusa qualquer ficheiro que não seja de treino. \textbf{Ainda deve ser corrido?} Só se for preciso refazer o treino (demora minutos); não precisa de autorização. Os modelos já treinados estão em \cod{codigo/modelos/}.
+
+\funcao{main}{main(cfg_path: str) -> None}
+\textbf{O que faz} (passo a passo):
+\begin{enumerate}
+  \item \cod{load_phase1_config} lê e valida a configuração (seed 42, \cod{lr} 0,001, \cod{max_epochs} 300, \cod{patience} 300, \cod{time_budget_seconds} 1500, \cod{internal_}\allowbreak \cod{monitor_fraction} 0, \cod{checkpoint_}\allowbreak \cod{every_epoch} verdadeiro). \cod{set_reproducibility} fixa as sementes e \cod{select_device} escolhe CPU.
+  \item \cod{load_training_data} + \cod{validate_}\allowbreak \cod{training_data} carregam e verificam a base de treino inteira (ordem temporal, \cod{NaN} esperados).
+  \item \cod{build_full_}\allowbreak \cod{sequences} transforma cada viagem numa sequência \cod{X} de forma [canais, N].
+  \item Se \cod{internal_}\allowbreak \cod{monitor_fraction} fosse maior que 0, \cod{create_internal_}\allowbreak \cod{training_split} separaria viagens de monitorização \emph{por ID antes} de ajustar o normalizador. Na configuração usada é 0, logo as viagens de treino ajustam a rede e o normalizador e \cod{mon_s} fica vazio.
+  \item \cod{fit_scaler} calcula média e desvio só com o treino; \cod{save_scaler} grava-os; \cod{apply_scaler} normaliza as sequências.
+  \item \cod{build_cnn(n_}\allowbreak \cod{channels=N_}\allowbreak \cod{INPUT_CHANNELS)} cria a rede; \cod{train_model} treina com paragem antecipada e orçamento de tempo e guarda \cod{checkpoint_best.pt}. Como não há monitorização, o critério de «melhor modelo» do treino é a perda no próprio treino (isto não é a escolha final da época, que se faz depois no \cod{test}).
+  \item Recarrega o checkpoint do disco (\cod{load_checkpoint}) e faz um \cod{assert} de que a época coincide com a melhor: prova que o ficheiro serve. Gera previsões (\cod{predict}) e tabelas (\cod{tables_for}) para o treino e grava o manifesto da execução (seeds, versões, ids, hashes do scaler).
+\end{enumerate}
+\textbf{Recebe} o caminho da configuração. \textbf{Devolve} \cod{None} (o resultado são ficheiros). \textbf{Onde é usada:} é o ponto de entrada (\cod{if __name__}\allowbreak \cod{ == "__main__"}); \cod{rp.train_}\allowbreak \cod{like_frozen} (reprodução) repete a mesma receita sem passar por este ficheiro. \textbf{Porquê assim:} treinar 300 épocas e guardar um checkpoint por época permite escolher depois a época no \cod{test} sem voltar a treinar; o normalizador ajusta-se só no treino para não haver fuga de informação.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{O treino abre a validação ou o teste?} Não. \cod{load_training_data} só aceita o ficheiro de treino coerente com o manifesto; o programa nem importa \cod{reserved.py}.
+  \item \emph{Porque é que \cod{internal_}\allowbreak \cod{monitor_fraction} é 0?} Para usar todas as viagens de treino a ajustar a rede (a escolha da época faz-se no \cod{test}, por decisão do utilizador); o código suporta a separação interna por ID, que seria feita antes de ajustar o normalizador.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{select_on_test.py}}{select_on_test.py}}
+\modulo{codigo/src/ais/modelo_baseline/select_on_test.py}
+
+\textbf{Para que serve.} Escolhe a época e o limiar da baseline no conjunto \cod{test}, numa só ronda. É um programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_baseline.select_on_test [results/phase1_select]
+\end{lstlisting}
+\noindent
+
+\textbf{Lê} os checkpoints \cod{epoch_*.pt}, o parquet do \cod{test}, o manifesto, o protocolo \cod{codigo/configs/}\allowbreak \cod{selection_}\allowbreak \cod{protocol.json} e a autorização \cod{codigo/configs/}\allowbreak \cod{authorizations/}\allowbreak \cod{test_selection.}\allowbreak \cod{json}. \textbf{Escreve} \cod{selection_test.json} e \cod{predictions_}\allowbreak \cod{test_selected.}\allowbreak \cod{csv} na pasta da execução e acrescenta eventos a \cod{results/}\allowbreak \cod{access_log.}\allowbreak \cod{jsonl}. \textbf{Abre o \cod{test}} (uma ronda, \cod{max_rondas = 1}); nunca abre o \cod{validation}. \textbf{Ainda deve ser corrido?} \emph{Não.} É o registo do que foi feito: o \cod{test} já foi aberto ao abrigo desta autorização e uma segunda abertura é recusada por \cod{check_access}. (O handoff manda não repetir.)
+
+\funcao{BOUNDARY_EPOCH}{BOUNDARY_EPOCH = 291}
+Constante do protocolo: se a época escolhida for maior ou igual a 291, regista-se \cod{possivelmente_}\allowbreak \cod{nao_}\allowbreak \cod{convergiu = True} (a perda ainda estaria a descer perto das 300 épocas) e não se prolonga o treino sem nova decisão do utilizador.
+
+\funcao{run_selection}{run_selection(run_dir, data_path, manifest_path, auth_path, protocol_path, log_path, device="cpu") -> dict}
+\textbf{O que faz:}
+\begin{enumerate}
+  \item Lista os checkpoints \cod{epoch_*.pt} (erro se não houver) e lê o scaler do primeiro --- \emph{antes} de abrir o \cod{test}. Lê o protocolo.
+  \item \cod{load_reserved_}\allowbreak \cod{data("test", ...}\allowbreak \cod{)} verifica a autorização, o protocolo e o número de rondas, \emph{regista a abertura antes de ler} e só então lê o parquet (ver parte sobre a avaliação).
+  \item Normaliza as sequências do \cod{test} com o scaler \emph{do treino}; constrói o \cod{loader} e a perda \cod{build_loss()} (BCE com logits).
+  \item Para cada checkpoint: carrega-o, confirma que o scaler é o mesmo, calcula a perda média por ponto no \cod{test} (\cod{evaluate_}\allowbreak \cod{training_}\allowbreak \cod{subset}) e guarda-a numa curva \cod{época -> perda}.
+  \item \cod{choose_epoch(curve)} devolve a época de menor perda (empate: a menor época). Carrega esse checkpoint e prevê com limiar provisório 0,5.
+  \item \cod{choose_threshold} percorre a grelha 0,05 a 0,95 (passo 0,05) e escolhe o limiar que maximiza a \emph{média dos F1 de navegação e de pesca}; empate: o mais próximo de 0,5. As previsões são recalculadas com esse limiar.
+  \item Grava \cod{selection_test.json} (época, limiar, curva completa, grelha, tabelas por ponto, hashes do checkpoint, do ficheiro \cod{test} e do manifesto) e o evento \cod{selection_done}.
+\end{enumerate}
+\begin{lstlisting}
+curve[int(ck["epoch"])] = float(ev["mean_loss_per_point"])   # por checkpoint
+epoch = choose_epoch(curve)                                  # menor perda
+threshold, grid_rows = choose_threshold(pred["p_fishing"].to_numpy(),
+                                        pred["target"].to_numpy())
+\end{lstlisting}
+\textbf{Recebe} caminhos e o dispositivo. \textbf{Devolve} o dicionário gravado. \textbf{Onde é usada:} \cod{main} e os testes (\cod{test_}\allowbreak \cod{reserved_}\allowbreak \cod{access.py}); \cod{select_}\allowbreak \cod{windows_on_}\allowbreak \cod{test} tem a sua versão para janelas. \textbf{Porquê assim:} a perda (entropia cruzada) é suave e não depende do limiar, por isso escolhe-se a época por ela e só depois o limiar; o F1 médio das duas classes evita que o limiar favoreça a classe maioritária. A época escolhida na baseline foi a \resBsEpoca{} e o limiar \resBsLimiar{} (macros do relatório).
+
+\funcao{main}{main(run: str | None = None) -> None}
+Resolve a pasta da execução (por omissão \cod{results/}\allowbreak \cod{phase1_select}), chama \cod{run_selection} com os caminhos fixos do projeto e imprime época, limiar, exatidão no \cod{test} e se possivelmente não convergiu.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Se escolheu a época no \cod{test}, os números do \cod{test} valem alguma coisa?} São otimistas, e o relatório diz isso: servem para comparar variantes sob o mesmo critério, não como medição final. A medição final é a do \cod{validation}.
+  \item \emph{E se alguém voltar a correr o programa?} \cod{check_access} conta as aberturas já registadas para a mesma autorização e levanta \cod{PermissionError} quando \cod{max_rondas} se esgota.
+  \item \emph{Porque é que o scaler é lido dos checkpoints?} Para garantir que se usa o normalizador ajustado no treino, nunca estatísticas do \cod{test}.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{freeze_baseline.py}}{freeze_baseline.py}}
+\modulo{codigo/src/ais/modelo_baseline/freeze_baseline.py}
+
+\textbf{Para que serve.} «Congela» o modelo escolhido: copia o checkpoint e grava um manifesto com hashes. Serve também a J0 e J50 (parâmetro \cod{label}). É um programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_baseline.freeze_baseline [results/phase1_select] [results/baseline_frozen]
+\end{lstlisting}
+\noindent \textbf{Lê} \cod{selection_test.json} e o checkpoint escolhido; \textbf{escreve} \cod{checkpoint_}\allowbreak \cod{frozen.pt} e \cod{baseline_}\allowbreak \cod{frozen.json}. \textbf{Não abre nenhum conjunto reservado} (só lê o registo de acessos para saber se o \cod{validation} já foi aberto). \textbf{Ainda deve ser corrido?} Não é necessário: o modelo já está congelado e copiado para \cod{codigo/modelos/}.
+
+\funcao{_git_commit}{_git_commit() -> str}
+Devolve o hash do commit atual (\cod{git rev-parse HEAD}); fica no manifesto para ligar o modelo à versão do código.
+
+\funcao{freeze_baseline}{freeze_baseline(run_dir, out_dir, log_path=None, label="baseline") -> dict}
+\textbf{O que faz:} lê \cod{selection_test.json}; vai buscar o nome do ficheiro da época escolhida; \emph{recalcula o SHA-256} do checkpoint e compara com o hash guardado na seleção (se mudou, erro); copia-o para \cod{checkpoint_}\allowbreak \cod{frozen.pt}; abre a cópia para ler scaler, canais de entrada e configuração; verifica no registo se já existe um evento \cod{open} do \cod{validation}; e escreve \cod{<label>_frozen.json} com época, limiar, hashes, ids do protocolo e da autorização, commit e um aviso de que nada muda a partir daí. \textbf{Onde é usada:} \cod{main}; \cod{select_}\allowbreak \cod{windows_on_}\allowbreak \cod{test} (para J0 e J50 com \cod{label="j0"}/\cod{"j50"}); testes. \textbf{Porquê assim:} o hash prova que o modelo medido no \cod{validation} é exatamente o escolhido no \cod{test}.
+
+\funcao{verify_frozen}{verify_frozen(out_dir, label="baseline") -> dict}
+Relê o manifesto e devolve \cod{checkpoint_confere} (hash recalculado igual ao guardado), a época e o limiar. É chamada antes de qualquer medição final por \cod{final_validation}, \cod{preconditions} e \cod{build_}\allowbreak \cod{validation_}\allowbreak \cod{results}.
+
+\funcao{main}{main(run: str | None = None, out: str | None = None) -> None}
+Chama \cod{freeze_baseline} com as pastas por omissão e imprime época, limiar e se o \cod{validation} já foi aberto.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{O que impede de trocar o modelo depois de ver a validação?} O hash no manifesto, verificado por \cod{verify_frozen} antes da medição, e o registo de acessos; não é uma garantia criptográfica contra o autor, mas deixa rasto verificável.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_final_results.py}}{build_final_results.py}}
+\modulo{codigo/src/ais/modelo_baseline/build_final_results.py}
+
+\textbf{Para que serve.} Gera os números do relatório sobre a baseline: o JSON de resultados, as macros \cod{\res...} em \cod{resultados.tex} e as figuras \cod{final_*.png}. Tem também o \emph{estilo dos gráficos} (cores, \cod{rcParams}) e os formatadores de números usados por todos os outros programas de figuras.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_baseline.build_final_results
+\end{lstlisting}
+\noindent \textbf{Lê} só ficheiros já gravados (\cod{selection_test.json}, manifesto de treino e congelação, sumários de limpeza, \cod{access_log.jsonl}) e o parquet de \emph{treino} (para avaliar a baseline congelada nas viagens de treino). \textbf{Não abre} o \cod{test} nem o \cod{validation}: as métricas do \cod{test} vêm de \cod{selection_test.json}. \textbf{Escreve} \cod{results/}\allowbreak \cod{baseline_frozen/}\allowbreak \cod{final_results.}\allowbreak \cod{json}, \cod{documentacao/}\allowbreak \cod{latex/relatorio/}\allowbreak \cod{generated/}\allowbreak \cod{resultados.tex} e as figuras. \textbf{Ainda deve ser corrido?} Só se for preciso regenerar as macros; não precisa de autorização, mas precisa de \cod{results/} (que só existe localmente).
+
+\funcao{load_json}{load_json(path: Path) -> dict}
+Lê um ficheiro JSON em UTF-8. Usada em todos os \cod{build_*}.
+
+\funcao{pt}{pt(x: float, decimals: int) -> str}
+Formata um número com vírgula decimal (\cod{0.7254} com 3 casas vira \cod{0,725}). Só apresentação. Usada pelos programas de macros e figuras.
+
+\funcao{thousands}{thousands(n: int) -> str}
+Inteiro com espaço fino \cod{\,} (em LaTeX) como separador de milhares.
+
+\funcao{pct}{pct(x: float, decimals: int = 1) -> str}
+Percentagem formatada (\cod{100*x}, vírgula decimal, seguida de espaço fino e \cod{\%}).
+
+\funcao{git_info}{git_info() -> dict}
+Commit atual e se há alterações por commitar; vai para o cabeçalho dos ficheiros gerados. A função interna \cod{run} só executa o \cod{git} e devolve o texto.
+
+\funcao{layer_param_counts}{layer_param_counts() -> list[int]}
+Constrói a rede e conta os parâmetros (pesos + enviesamento) de cada \cod{Conv1d}; alimenta as macros \cod{ModParam*}.
+
+\funcao{trip_summary}{trip_summary(por_viagem: dict) -> dict}
+Dada a tabela de métricas por viagem, devolve exatidão mínima, mediana e máxima, a pior viagem e a lista de viagens em que o modelo \emph{não} supera a regra «prever sempre a classe maioritária da viagem». Também é usada por \cod{build_window_}\allowbreak \cod{results} e \cod{build_}\allowbreak \cod{validation_}\allowbreak \cod{results}.
+
+\funcao{evaluate_frozen_on_train}{evaluate_frozen_on_train(frz: dict, cfg: dict) -> tuple[dict, pd.DataFrame]}
+Carrega o checkpoint congelado, lê o treino (política de acesso: só treino), normaliza com o scaler do checkpoint, prevê com o limiar congelado e grava \cod{predictions_}\allowbreak \cod{train_frozen.csv}. Devolve as tabelas e a previsão.
+
+\funcao{collect}{collect() -> dict}
+\textbf{O que faz:} reúne todos os resultados e \emph{verifica a proveniência} antes de os aceitar. Confirma por hash que a base de treino e o manifesto coincidem com os sumários da limpeza, que o checkpoint congelado é o escolhido na seleção, que a seleção é a que foi congelada, que época e limiar coincidem, que o \cod{validation} só foi aberto (no máximo uma vez) pela medição final e que o \cod{test} foi aberto uma só vez ao abrigo da autorização da baseline. Se algo falhar, um \cod{assert} pára tudo. Depois monta o dicionário com dados, modelo, treino, seleção e resultados no treino e no \cod{test}. \textbf{Porquê assim:} os números do relatório só se geram se a cadeia de proveniência estiver íntegra.
+
+\funcao{latex_macros}{latex_macros(R: dict) -> str}
+Converte o dicionário em linhas \cod{\newcommand{\res<Nome>}{<valor>}} formatadas em português (prefixos \cod{Treino} e \cod{Teste} por classe: precisão, sensibilidade, F1, IoU, matriz de confusão). É assim que nenhum número empírico é escrito à mão no \cod{.tex}.
+
+\funcao{CommaFormatter}{class CommaFormatter(ScalarFormatter)}
+Formatador de eixos que troca o ponto decimal por vírgula (REV-108). \cod{__call__} chama o da classe-mãe e substitui \cod{.} por \cod{,}.
+
+\funcao{use_decimal_comma}{use_decimal_comma(fig) -> None}
+Percorre os eixos da figura e troca o formatador dos eixos \emph{numéricos} por \cod{CommaFormatter}; eixos com rótulos de texto ficam como estão. Testada em \cod{test_decimal_}\allowbreak \cod{comma.py}.
+
+\funcao{save}{save(fig, name: str) -> str}
+Aplica a vírgula decimal, grava a figura em \cod{documentacao/}\allowbreak \cod{latex/relatorio/}\allowbreak \cod{figures/<name>} (200 ppp) e fecha-a. Usada por todos os programas de figuras.
+
+\funcao{figures}{figures(R: dict) -> list[str]}
+Desenha três figuras: curva de perda (treino contra \cod{test}, com linha vertical na época escolhida), matrizes de confusão normalizadas por linha (treino e \cod{test}) e exatidão por viagem do \cod{test} com a regra da classe maioritária por viagem. Devolve os caminhos.
+
+\funcao{main}{main() -> None}
+\cod{collect} $\to$ \cod{figures} $\to$ escreve \cod{resultados.tex} e \cod{final_results.json} (sem os dados internos \cod{_hist} e \cod{_curve}).
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{De onde vêm os números do relatório?} De programas \cod{build_*}, que os escrevem em macros \cod{\res...}; o LaTeX nunca tem um número empírico escrito à mão.
+  \item \emph{Este programa abre o \cod{test}?} Não; usa \cod{selection_test.json}, escrito quando o \cod{test} foi aberto sob autorização. O único parquet que lê é o de treino.
+  \item \emph{Porque tantos \cod{assert} em \cod{collect}?} Para garantir que o modelo, a seleção e o registo de acessos são coerentes antes de produzir números para o relatório.
+\end{itemize}
+
+% ======================================================================================
+\section{Modelos com janelas, J0 e J50 (\texorpdfstring{\protect\cod{modelo_janelas/}}{modelo_janelas/})}
+\label{sec:p2-janelas}
+
+Aqui a \emph{mesma} CNN da baseline é treinada e usada sobre \emph{janelas} de $L=\resJZL{}$ pontos cortadas de cada viagem. J0 e J50 são o \emph{mesmo código}; só muda a configuração: J0 não tem sobreposição (passo de \resJZPasso{} pontos, \cod{codigo/configs/}\allowbreak \cod{windows_j0.json}) e J50 tem \resJCSobrep{} de sobreposição (passo de \resJCPasso{} pontos, \cod{windows_j50.json}). Sustenta a subsecção «Janelas e sobreposição» do método, a pergunta de investigação RQ1 («Janelas e sobreposição») dos resultados e o Anexo~A (pormenores do janelamento).
+
+Fluxo entre os módulos:
+\begin{itemize}
+  \item \cod{windows.py} é a \emph{biblioteca}: corta as viagens em janelas, faz lotes com máscara, define a perda mascarada, uma época de treino e a reconstrução da probabilidade por ponto;
+  \item \cod{train_windows.py} treina J0 ou J50 (300 épocas, um checkpoint por época), só com o treino;
+  \item \cod{select_windows_}\allowbreak \cod{on_test.py} abre o \cod{test} uma só vez, escolhe época e limiar de J0 e J50, mede também a baseline congelada por segmento e congela J0 e J50;
+  \item \cod{build_window_}\allowbreak \cod{results.py} escreve macros (\cod{resultados_}\allowbreak \cod{janelas.tex}) e figuras a partir do que já está gravado.
+\end{itemize}
+Ordem: \cod{train_windows} (J0 e J50) $\to$ \cod{select_}\allowbreak \cod{windows_on_}\allowbreak \cod{test} $\to$ \cod{build_window_}\allowbreak \cod{results}.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{windows.py}}{windows.py}}
+\modulo{codigo/src/ais/modelo_janelas/windows.py}
+
+\textbf{Para que serve.} Biblioteca (não se corre). Contratos fixados no topo do ficheiro:
+\begin{itemize}
+  \item cada viagem completa é uma sequência; as janelas começam no ponto 0 e avançam pelo passo $L\,(1-\text{sobreposição})$; pára-se na primeira janela que \emph{alcança o fim} da viagem;
+  \item a última janela pode ter menos de $L$ pontos (sem pontos falsos); uma viagem com $N\le L$ pontos dá uma só janela;
+  \item nenhuma janela atravessa viagens;
+  \item lotes de janelas de comprimentos diferentes são empilhados com enchimento (zeros) e uma \emph{máscara}; a máscara tira o enchimento da perda e o modelo põe a zero as posições de enchimento depois de cada camada, pelo que cada janela tem a previsão que teria sozinha;
+  \item a probabilidade de cada ponto original é a \emph{média simples das probabilidades} das janelas que o cobrem. Não é suavização temporal.
+\end{itemize}
+\textbf{Lê/escreve} nada em disco (exceto \cod{load_window_config}, que lê um JSON). \textbf{Não abre conjuntos reservados} nem decide acessos. \textbf{Usada por} \cod{train_windows}, \cod{select_}\allowbreak \cod{windows_on_}\allowbreak \cod{test}, \cod{build_window_}\allowbreak \cod{results}, \cod{final_validation}, \cod{reproduce.py}, \cod{pipeline.py} e \cod{test_windows.py}.
+
+\funcao{PROB_EPS e WINDOW_CONFIG_REQUIRED}{PROB_EPS = 1e-12 ; WINDOW_CONFIG_REQUIRED = {stage: str, variant: str, seed: int, ..., window_length: int, overlap: float, ...}}
+\cod{PROB_EPS} é o recorte da probabilidade média (entre $10^{-12}$ e $1-10^{-12}$) só ao calcular a perda reconstruída, para evitar $\log 0$. \cod{WINDOW_}\allowbreak \cod{CONFIG_}\allowbreak \cod{REQUIRED} lista as chaves e tipos que a configuração tem de ter, nem mais nem menos.
+
+\funcao{load_window_config}{load_window_config(path) -> dict}
+\textbf{O que faz:} lê o JSON; exige exatamente as chaves de \cod{WINDOW_}\allowbreak \cod{CONFIG_}\allowbreak \cod{REQUIRED} (em falta ou desconhecidas dão erro) e os tipos certos (um \cod{int} aceita-se onde se pede \cod{float}; \cod{bool} recusa-se); recusa \cod{stage} diferente de \cod{"development"}; exige que \cod{train_path} seja o ficheiro de treino (o nome não pode conter \cod{validation} nem \cod{test} e tem de conter \cod{train}); valida intervalos (\cod{lr}, épocas, lote, orçamento, $L$) e a sobreposição através de \cod{calculate_stride}; só aceita \cod{device} em \cod{cpu}, \cod{auto}, \cod{cuda}. \textbf{Onde é usada:} \cod{train_windows.main}. \textbf{Porquê:} a política de acesso do projeto é aplicada logo à entrada, por defeito.
+
+\funcao{calculate_stride}{calculate_stride(window_length: int, overlap: float) -> int}
+\textbf{O que faz:} calcula o passo inteiro \cod{round(L * (1 -}\allowbreak \cod{ overlap))}, mas recusa o caso em que o produto não é inteiro (por exemplo $L=64$ com 30\,\% daria 44,8), em que $L$ não é inteiro positivo ou em que a sobreposição não está em $[0,1)$. Para $L=\resJZL{}$: sobreposição 0 dá passo \resJZPasso{} e 50\,\% dá \resJCPasso{}. \textbf{Onde é usada:} \cod{load_window_config}, \cod{WindowSet.__init__}, \cod{pipeline.}\allowbreak \cod{windows_overview}. \textbf{Porquê:} um passo fracionário deixaria janelas desalinhadas; a verificação é feita uma vez, aqui.
+
+\funcao{window_starts}{window_starts(n_points: int, window_length: int, stride: int) -> list[int]}
+\textbf{O que faz:} devolve os pontos de início (a partir de 0) das janelas de uma viagem com \cod{n_points} pontos. Recusa viagens sem pontos e passos fora de $[1, L]$ (passo maior que $L$ deixaria pontos por cobrir).
+\begin{lstlisting}
+starts = [0]
+while starts[-1] + window_length < n_points:
+    starts.append(starts[-1] + stride)
+\end{lstlisting}
+\textbf{Como se cobre o fim da viagem:} enquanto a janela atual \emph{não chega} ao último ponto (\cod{início + L < N}) acrescenta-se mais uma; pára-se na primeira janela com \cod{início + L >= N}. Essa última janela é recortada ao fim da viagem e por isso pode ser mais curta. Exemplo (ilustrativo): $N=100$, $L=64$, passo 32 dá inícios 0, 32, 64; comprimentos 64, 64 e 36; os pontos 0 a 31 e 96 a 99 ficam em uma janela e os restantes em duas. \textbf{Onde é usada:} \cod{WindowSet.__init__} e \cod{pipeline.}\allowbreak \cod{windows_overview}.
+
+\funcao{WindowSet}{class WindowSet}
+Guarda as janelas de um conjunto de viagens \emph{sem} materializar um tensor por janela: as viagens ficam concatenadas em arrays contíguos e cada janela é uma linha numa tabela (\cod{win_seq}, \cod{win_start} global, \cod{win_len}); os tensores só se criam por lote, em \cod{get_batch}. Os campos principais são \cod{X} [canais, total de pontos], \cod{y}, \cod{point_ids}, \cod{t}, \cod{ids} (a viagem de cada ponto), \cod{offsets} (onde começa cada viagem), \cod{stride}, \cod{n_points}.
+
+\funcao{WindowSet.__init__}{WindowSet.__init__(self, sequences, window_length: int, overlap: float)}
+\textbf{O que faz:} valida que há sequências, que cada uma tem \cod{X} (isto é, \cod{apply_scaler} já foi aplicado), que \cod{X}, \cod{y}, \cod{point_ids} e \cod{t} têm o mesmo comprimento e que não há dois ids repetidos; calcula o passo; concatena tudo (\cod{X} e \cod{y} em \cod{float32}); e, por viagem, chama \cod{window_starts} para preencher as três listas da tabela de janelas, com \cod{win_}\allowbreak \cod{len = min(L, N -}\allowbreak \cod{ início)}. \textbf{Porquê «sequência por viagem»:} nenhuma janela pode atravessar viagens.
+
+\funcao{WindowSet.__len__}{WindowSet.__len__(self) -> int}
+Número de janelas (tamanho de \cod{win_start}). É o que \cod{train_window_epoch} baralha.
+
+\funcao{WindowSet.get_batch}{WindowSet.get_batch(self, window_idx)}
+\textbf{O que faz:} recebe índices de janelas e devolve três tensores: \cod{X [B, C, Lmax]}, \cod{y [B, 1, Lmax]} e \cod{mask [B, 1, Lmax]}, em que \cod{Lmax} é o comprimento da janela mais comprida do lote. Cria arrays de zeros e copia cada janela para o início da sua linha; a máscara é 1 nas posições reais e 0 no enchimento.
+\begin{lstlisting}
+X[k, :, :n] = self.X[:, s:s + n]
+Y[k, 0, :n] = self.y[0, s:s + n]
+M[k, 0, :n] = 1.0          # 1 = ponto real, 0 = enchimento
+\end{lstlisting}
+\textbf{Onde é usada:} \cod{train_window_epoch} e \cod{predict_window_}\allowbreak \cod{probabilities}.
+
+\funcao{WindowSet.window_table}{WindowSet.window_table(self) -> pd.DataFrame}
+Tabela de auditoria janela $\to$ ponto: \cod{window_id}, \cod{id}, \cod{point_id}, \cod{position_in_window}. Serve para os testes verificarem a correspondência (não é usada no treino).
+
+\funcao{WindowSet.coverage}{WindowSet.coverage(self) -> np.ndarray}
+Conta quantas janelas cobrem cada ponto original (somando 1 em cada intervalo \cod{[s, s+n)}). Deve ser $\ge 1$ em todos; em J50 é 1 ou 2.
+
+\funcao{validate_window_coverage}{validate_window_coverage(ws: WindowSet) -> dict}
+\textbf{O que faz:} falha se algum ponto não tiver janela, se alguma janela atravessar viagens (mais de um \cod{id}) ou tiver comprimento fora de $[1, L]$, ou se, com sobreposição 0, algum ponto não estiver em \emph{exatamente} uma janela. Devolve o resumo: número de janelas e de pontos, cobertura mínima e máxima e número de janelas curtas. \textbf{Onde é usada:} \cod{train_windows.main} (imprime o resumo) e \cod{select_windows_}\allowbreak \cod{on_test.run_}\allowbreak \cod{selection}.
+
+\funcao{masked_bce}{masked_bce(logits: torch.Tensor, y: torch.Tensor, mask: torch.Tensor) -> torch.Tensor}
+\textbf{O que faz:} entropia cruzada binária com logits, calculada \emph{sem redução} em todas as posições e depois multiplicada pela máscara; devolve a soma dividida pelo número de posições reais. Um lote sem posições válidas dá erro. \textbf{Porquê:} o enchimento não pode contar na perda; \textbf{nota:} um ponto que aparece em duas janelas (J50) conta duas vezes no treino, o que está documentado no cabeçalho do módulo.
+
+\funcao{train_window_epoch}{train_window_epoch(model, ws: WindowSet, optimizer, batch_size: int, seed: int, device) -> dict}
+\textbf{O que faz:} põe o modelo em modo de treino, baralha os índices das janelas com \cod{np.random.}\allowbreak \cod{default_}\allowbreak \cod{rng(seed).}\allowbreak \cod{permutation} e, para cada lote de \cod{batch_size} janelas, vai buscar \cod{X, Y, M} (\cod{get_batch}), faz \cod{zero_grad}, calcula \cod{masked_}\allowbreak \cod{bce(model(X, mask=M), Y, M)}, verifica que a perda é finita, \cod{backward} e \cod{optimizer.step()}. Acumula a perda ponderada pelo número de posições válidas. Devolve perda média por ocorrência, número de passos, ocorrências válidas, janelas e segundos.
+\begin{lstlisting}
+for i in range(0, len(perm), batch_size):
+    X, Y, M = (t.to(device) for t in ws.get_batch(perm[i:i + batch_size]))
+    optimizer.zero_grad()
+    loss = masked_bce(model(X, mask=M), Y, M)
+    loss.backward(); optimizer.step()
+\end{lstlisting}
+\textbf{Onde é usada:} \cod{train_windows.main} e \cod{reproduce.train_}\allowbreak \cod{like_frozen}. \textbf{Porquê:} uma passagem por todas as janelas por época; a \cod{seed} muda de época para época (\cod{seed + época}) para a ordem ser diferente mas reprodutível.
+
+\funcao{predict_window_probabilities}{predict_window_probabilities(model, ws: WindowSet, device, batch_size: int = 256)}
+\textbf{O que faz (reconstrução por média):} cria dois vetores com um elemento por ponto original, \cod{psum} (soma de probabilidades) e \cod{cnt} (contagem). Ordena as janelas por comprimento (para gastar menos enchimento) e, por lote, calcula \cod{p = sigmoid(logits)} em \cod{float64} \emph{uma só vez}; depois, para cada janela, soma \cod{p[k, 0, :n]} ao intervalo de pontos que a janela cobre e incrementa a contagem. No fim verifica que nenhum ponto ficou sem previsão e devolve \cod{psum / cnt} e \cod{cnt}.
+\begin{lstlisting}
+p = torch.sigmoid(model(X.to(device), mask=M.to(device)).double()).cpu().numpy()
+for k, w in enumerate(idx):
+    s, n = int(ws.win_start[w]), int(ws.win_len[w])
+    psum[s:s + n] += p[k, 0, :n];  cnt[s:s + n] += 1
+return psum / cnt, cnt
+\end{lstlisting}
+\textbf{Devolve} a probabilidade média por ponto e o número de janelas que o cobrem. \textbf{Onde é usada:} \cod{predict_}\allowbreak \cod{window_table}, \cod{train_windows} (perda reconstruída por época), \cod{select_}\allowbreak \cod{windows_on_}\allowbreak \cod{test}, \cod{reproduce.}\allowbreak \cod{thresholds_on_}\allowbreak \cod{test}. \textbf{Porquê assim:} faz-se a média das \emph{probabilidades} (e não dos logits) e a sigmoide aplica-se uma só vez, em dupla precisão, para a reconstrução ser idêntica no treino, na seleção e na reprodução.
+
+\funcao{reconstructed_loss_per_point}{reconstructed_loss_per_point(prob: np.ndarray, target: np.ndarray) -> float}
+Entropia cruzada binária por ponto original sobre a probabilidade reconstruída: recorta \cod{prob} a $[\varepsilon, 1-\varepsilon]$ e devolve \cod{-(t log p + (1-}\allowbreak \cod{t) log(1-p)).}\allowbreak \cod{mean()}. É \emph{esta} a perda que escolhe a época de J0 e J50 (não a perda por janela, onde pontos repetidos pesariam mais); para a baseline, a perda é a da própria rede sobre a viagem inteira.
+
+\funcao{predict_window_table}{predict_window_table(model, ws: WindowSet, labels: pd.DataFrame, device, threshold: float, batch_size: int = 256) -> pd.DataFrame}
+Monta a tabela por ponto original com as \emph{mesmas colunas} que \cod{inference.predict} (\cod{id}, \cod{point_id}, \cod{t}, \cod{target}, \cod{p_fishing}, \cod{predicted}, \cod{label}) mais \cod{n_windows}. \cod{predicted} é \cod{p_}\allowbreak \cod{fishing >= threshold}. Junta a etiqueta original por \cod{point_id} e confirma (\cod{assert}) que os \cod{point_id} são únicos e que nenhuma etiqueta ficou em falta. É assim que J0, J50 e a baseline passam a ser comparáveis ponto a ponto.
+
+\funcao{expected_steps_per_epoch}{expected_steps_per_epoch(n_windows: int, batch_size: int) -> int}
+\cod{ceil(n_windows /}\allowbreak \cod{ batch_size)}: passos por época. Usada em \cod{pipeline.}\allowbreak \cod{windows_overview}.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Como cortou as janelas e o que acontece no fim da viagem?} A partir do ponto 0, em passos de $L(1-\text{sobreposição})$, parando na primeira janela que alcança o fim; a última é recortada e pode ser mais curta. Nenhuma janela atravessa viagens e todos os pontos ficam cobertos (\cod{validate_}\allowbreak \cod{window_}\allowbreak \cod{coverage}).
+  \item \emph{Como obtém uma previsão por ponto com sobreposição?} Cada janela dá uma probabilidade para cada um dos seus pontos; a probabilidade final é a média das probabilidades das janelas que o cobrem (\cod{psum / cnt}). Em J50 a maioria dos pontos está em duas janelas.
+  \item \emph{Isso não é uma suavização?} Não: junta \emph{várias previsões do mesmo ponto}, vindas de janelas diferentes. O filtro gaussiano (outra pasta) junta previsões de \emph{pontos vizinhos}.
+  \item \emph{Porque é que há máscara?} Para empilhar janelas de comprimentos diferentes sem que o enchimento conte na perda nem altere a previsão das janelas reais.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{train_windows.py}}{train_windows.py}}
+\modulo{codigo/src/ais/modelo_janelas/train_windows.py}
+
+\textbf{Para que serve.} Treina J0 ou J50 só com o treino. Mesma rede, mesmo normalizador (confirmado contra o da baseline), mesma seed, mesmo Adam e as mesmas 300 épocas; muda só o janelamento e o lote.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_janelas.train_windows codigo/configs/windows_j0.json
+\end{lstlisting}
+\noindent Para J50, \cod{windows_j50.json}; o argumento é obrigatório. \textbf{Lê} a configuração, o parquet de treino, o manifesto e o checkpoint da baseline (\cod{results/}\allowbreak \cod{baseline_frozen/}\allowbreak \cod{checkpoint_}\allowbreak \cod{frozen.pt}, ou, se não existir, \cod{codigo/modelos/}\allowbreak \cod{baseline.pt}, o mesmo ficheiro por SHA-256). \textbf{Escreve} \cod{results/windows_j0/} (ou \cod{windows_j50}): \cod{scaler.json}, \cod{checkpoints/}\allowbreak \cod{epoch_NNN.pt}, \cod{training_}\allowbreak \cod{history.csv} (atualizado a cada época) e \cod{run_manifest.json}. \textbf{Não abre conjuntos reservados.} \textbf{Ainda deve ser corrido?} Só para refazer o treino; os modelos treinados estão em \cod{codigo/modelos/}.
+
+\funcao{_same_scaler}{_same_scaler(a: dict, b: dict) -> bool}
+Compara dois normalizadores: mesmas colunas e médias e desvios iguais até $10^{-9}$ (\cod{np.allclose}). Garante que J0/J50 e a baseline normalizam de forma idêntica.
+
+\funcao{main}{main(cfg_path: str) -> int}
+\textbf{O que faz:}
+\begin{enumerate}
+  \item \cod{load_window_config}; fixa sementes e dispositivo.
+  \item Carrega e valida o treino, constrói as sequências, ajusta o normalizador \emph{no treino todo} e exige \cod{_same_scaler} com o do checkpoint da baseline (se diferir, erro: a comparação deixaria de ser justa).
+  \item Normaliza, cria o \cod{WindowSet}, valida a cobertura e imprime o resumo (janelas, janelas curtas, cobertura, passos por época).
+  \item \cod{torch.manual_seed}, cria a rede e \cod{build_optimizer(model, {"lr": cfg["lr"]})} (Adam).
+  \item Por época: \cod{train_window_epoch}; depois \cod{predict_window_}\allowbreak \cod{probabilities} sobre o próprio treino e \cod{reconstructed_}\allowbreak \cod{loss_per_point} (a «perda por ponto reconstruída»); \cod{save_checkpoint} em \cod{epoch_NNN.pt}; acrescenta uma linha ao histórico e imprime.
+  \item Se o tempo decorrido excede \cod{time_budget_seconds} antes das 300 épocas: marca \cod{status = "incompleto"} e pára (sem seleção).
+  \item Grava \cod{run_manifest.json} e devolve 0 (completo) ou 2 (incompleto), que \cod{sys.exit} usa como código de saída.
+\end{enumerate}
+\textbf{Porquê assim:} guardar um checkpoint por época permite escolher a época no \cod{test} sem voltar a treinar; o orçamento de tempo evita execuções sem fim. A perda reconstruída por época é a mesma métrica usada depois na seleção, mas calculada no treino.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Porque é que o normalizador é verificado contra o da baseline?} Porque a comparação baseline/J0/J50 só é justa se a entrada da rede for a mesma; ajusta-se no treino e a verificação garante que o resultado é idêntico.
+  \item \emph{O que muda entre J0 e J50 no treino?} Só \cod{overlap} (e por consequência o número de janelas e de passos por época) e, na configuração, o orçamento de tempo; o código é o mesmo.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{select_windows_on_test.py}}{select_windows_on_test.py}}
+\modulo{codigo/src/ais/modelo_janelas/select_windows_on_test.py}
+
+\textbf{Para que serve.} Numa \emph{só abertura} do \cod{test}: (1) escolhe a época e o limiar de J0 e J50; (2) mede por ponto e por \emph{segmento} (IoU 0,5, sem suavizar) a baseline congelada (época \resBsEpoca{}, limiar \resBsLimiar{}, \emph{não reselecionada}), J0 e J50; (3) congela J0 e J50.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_janelas.select_windows_on_test
+\end{lstlisting}
+\noindent Sem argumentos. \textbf{Lê} os checkpoints de J0 e J50, os manifestos de treino, a baseline congelada, o parquet do \cod{test}, o manifesto, a autorização \cod{test_selection_}\allowbreak \cod{windows.json} e o protocolo \cod{selection_}\allowbreak \cod{protocol_}\allowbreak \cod{windows.json}. \textbf{Escreve} \cod{selection_test.json} e \cod{predictions_}\allowbreak \cod{test_selected.}\allowbreak \cod{csv} em cada pasta de variante, \cod{test_segment_}\allowbreak \cod{results.json} e \cod{predictions_}\allowbreak \cod{test_baseline.}\allowbreak \cod{csv} na pasta da baseline congelada, e as pastas \cod{windows_j0_frozen} e \cod{windows_j50_frozen}. \textbf{Abre o \cod{test}} (uma só vez); \textbf{nunca abre o \cod{validation}}. \textbf{Ainda deve ser corrido?} \emph{Não}: é o registo do que foi feito; uma segunda abertura é recusada.
+
+\funcao{BOUNDARY_EPOCH, VARIANTS, IOU}{BOUNDARY_EPOCH = 291; VARIANTS = {"J0": "windows_j0", "J50": "windows_j50"}; IOU = 0.5}
+Constantes: limiar de fronteira da época (como na baseline), mapa variante $\to$ pasta de resultados, e o IoU mínimo para dois segmentos corresponderem.
+
+\funcao{segment_report}{segment_report(pred: pd.DataFrame) -> dict}
+Para a classe pesca (1) e para a navegação (0), chama \cod{compute_segment_}\allowbreak \cod{metrics(pred, class_}\allowbreak \cod{col="predicted", cls=.}\allowbreak \cod{.., iou_}\allowbreak \cod{threshold=0.5)}, passa o resultado por \cod{_jsonable} e converte tudo para tipos JSON (\cod{json.dumps(...}\allowbreak \cod{, default=_to_}\allowbreak \cod{python)}). Usa as previsões \emph{brutas}, sem suavizar. \textbf{Onde é usada:} aqui, em \cod{final_validation}, \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{measure} e \cod{reproduce.}\allowbreak \cod{evaluate_models}.
+
+\funcao{preconditions}{preconditions(root: Path) -> dict}
+\textbf{O que faz, sem abrir o \cod{test}:} confirma que a baseline congelada confere por hash (\cod{verify_frozen}); e, para J0 e J50, que o treino terminou (\cod{status == "completo"}), que há tantos checkpoints como épocas e que o normalizador é o da baseline. Devolve os manifestos de treino.
+
+\funcao{run_selection}{run_selection(root: Path = ROOT, device: str = "cpu") -> dict}
+\textbf{O que faz:}
+\begin{enumerate}
+  \item \cod{preconditions}; carrega a baseline congelada e o seu scaler.
+  \item \cod{load_reserved_}\allowbreak \cod{data("test", ...}\allowbreak \cod{)}: \emph{a única abertura}, registada antes da leitura.
+  \item Normaliza as viagens do \cod{test}. Para \emph{cada variante}: cria o \cod{WindowSet}, valida a cobertura e, para cada um dos 300 checkpoints, calcula a probabilidade reconstruída (\cod{predict_window_}\allowbreak \cod{probabilities}) e a perda por ponto (\cod{reconstructed_}\allowbreak \cod{loss_per_point}); \cod{choose_epoch} escolhe a época; com o checkpoint escolhido gera a tabela (\cod{predict_}\allowbreak \cod{window_table}, limiar 0,5), \cod{choose_threshold} escolhe o limiar, recalcula \cod{predicted}, grava as previsões e o \cod{selection_test.json} (inclui \cod{metricas_por_}\allowbreak \cod{segmento}).
+  \item A baseline congelada é aplicada ao \cod{test} com o seu limiar \emph{já congelado} e medida por ponto e por segmento; confere-se (\cod{allclose}, $10^{-6}$) que as probabilidades são as da seleção anterior, se esse ficheiro existir.
+  \item Regista \cod{selection_done} e, no fim, \cod{freeze_}\allowbreak \cod{baseline(...}\allowbreak \cod{, label="j0")} e \cod{label="j50"}.
+\end{enumerate}
+\textbf{Porquê:} o critério é o mesmo da baseline (menor perda por ponto, depois o limiar de maior F1 médio), por isso J0, J50 e baseline são comparados sob as mesmas regras. As épocas escolhidas foram a \resJZEpoca{} (J0, limiar \resJZLimiar{}) e a \resJCEpoca{} (J50, limiar \resJCLimiar{}); ambas muito abaixo da fronteira de 291.
+
+\funcao{main}{main() -> None}
+Corre \cod{run_selection} e imprime, por variante, a época, o limiar, a exatidão no \cod{test} e se possivelmente não convergiu, e os dados da baseline.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Porque é que a baseline é medida aqui outra vez?} Para ter métricas \emph{por segmento} da baseline no \cod{test}, que a primeira seleção não calculava. Não se reseleciona nada: usa-se o limiar congelado, e confirma-se que as previsões coincidem com as da primeira abertura.
+  \item \emph{Quantas vezes se abriu o \cod{test}?} Duas, cada uma com a sua autorização (baseline; J0 e J50), cada uma de uma só ronda; \cod{build_window_}\allowbreak \cod{results.collect} verifica isso no registo.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_window_results.py}}{build_window_results.py}}
+\modulo{codigo/src/ais/modelo_janelas/build_window_results.py}
+
+\textbf{Para que serve.} Gera os números e figuras de J0, J50 e da comparação com a baseline: \cod{resultados_}\allowbreak \cod{janelas.tex} (macros com prefixo \cod{Bs}, \cod{JZ} e \cod{JC}, para baseline, J0 e J50), \cod{final_results_}\allowbreak \cod{windows.json} e as figuras \cod{janelas_*.png}.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.modelo_janelas.build_window_results
+\end{lstlisting}
+\noindent Para gerar só as três figuras do relatório, \cod{... --report-}\allowbreak \cod{figures-only}. \textbf{Lê} ficheiros já gravados e o parquet de \emph{treino}; \textbf{não abre} o parquet do \cod{test}. Com \cod{--report-}\allowbreak \cod{figures-only} lê as \emph{previsões guardadas do \cod{test}} (\cod{predictions_}\allowbreak \cod{test_*.csv}), o que exige a autorização \cod{test_report_}\allowbreak \cod{figures_comma.}\allowbreak \cod{json} e fica registado. \textbf{Ainda deve ser corrido?} Só para regenerar macros; a opção das figuras exige pedido, porque lê dados reservados.
+
+\funcao{evaluate_frozen_on_train}{evaluate_frozen_on_train(v: dict, cfg: dict, frz: dict) -> dict}
+Aplica a variante congelada às viagens de treino com o seu limiar (\cod{WindowSet} + \cod{predict_}\allowbreak \cod{window_table}), grava \cod{predictions_}\allowbreak \cod{train_frozen.csv} e devolve as tabelas.
+
+\funcao{collect}{collect() -> dict}
+Verifica a proveniência (o \cod{test} foi aberto uma vez com a autorização das janelas e uma com a da baseline, e só duas vezes no total; o \cod{validation} só pela medição final; treinos completos; hashes dos checkpoints congelados iguais aos escolhidos; épocas e limiares iguais; normalizador igual ao da baseline) e reúne, por variante, configuração, manifesto de treino, seleção, perdas, tabelas de treino e de \cod{test} e segmentos. Falha (\cod{assert}) se algo não bater.
+
+\funcao{paired_trips}{paired_trips(R: dict) -> dict}
+Compara viagem a viagem a exatidão no \cod{test} de cada variante com a da baseline: quantas viagens melhoram, ficam iguais ou pioram (tolerância $10^{-12}$) e a diferença mediana em pontos percentuais. Alimenta as macros \cod{ViagMelhor}, \cod{ViagIgual}, \cod{ViagPior}, \cod{ViagDifMed}.
+
+\funcao{point_macros}{point_macros(P: str, tables: dict, kind: str) -> dict}
+Constrói as macros por ponto (pontos, erros, exatidão, classe maioritária, precisão, sensibilidade, F1 e IoU por classe, matriz de confusão) com o prefixo \cod{P} e o tipo \cod{kind} (\cod{Treino}/\cod{Teste}). Também usada por \cod{build_}\allowbreak \cod{validation_}\allowbreak \cod{results} e \cod{build_}\allowbreak \cod{postproc_}\allowbreak \cod{results}.
+
+\funcao{segment_macros}{segment_macros(P: str, seg: dict) -> dict}
+Macros por segmento (n.º de segmentos de referência e previstos, pares, precisão, sensibilidade, F1, IoU médio, erros de início e fim, fragmentação) para pesca e navegação; valores em falta aparecem como \cod{n/d}. Usa a tabela \cod{SEG_KEYS}.
+
+\funcao{latex_macros}{latex_macros(R: dict, paired: dict) -> str}
+Une todas as macros (baseline, J0, J50, comparações) e escreve as linhas \cod{\newcommand{\res...}}. Inclui a razão de passos de treino J50/J0 (\cod{JCPassosVezes}).
+
+\funcao{fig_loss, fig_matrix}{fig_loss(R: dict, name: str) -> str ; fig_matrix(R: dict, name: str) -> str}
+Curva de perda e matrizes de confusão (treino e \cod{test}) de \emph{uma} variante. Não são chamadas por \cod{main} (restos de versões anteriores; as figuras usadas são as «\_all»).
+
+\funcao{fig_loss_all, fig_matrix_all}{fig_loss_all(R: dict) -> str ; fig_matrix_all(R: dict) -> str}
+As mesmas figuras, com baseline, J0 e J50 lado a lado (\cod{janelas_perda.png}, \cod{janelas_}\allowbreak \cod{matrizes.png}). A primeira é uma das três figuras do relatório.
+
+\funcao{fig_trips}{fig_trips(R: dict) -> str}
+Exatidão por viagem de \cod{test} de baseline, J0 e J50, com as viagens ordenadas por exatidão crescente da baseline (\cod{janelas_viagens_}\allowbreak \cod{baseline.png}).
+
+\funcao{fig_segments}{fig_segments(R: dict) -> str}
+Três painéis: F1 de segmentos, fragmentação (linha tracejada em 1) e erro de fronteira, para pesca e navegação.
+
+\funcao{fig_timeline}{fig_timeline(R: dict) -> tuple[str, str]}
+Escolhe a viagem de \cod{test} com \emph{mais segmentos reais} (soma de \cod{n_ref} de pesca e navegação; desempate pelo id) e desenha em faixas a classe real e as previstas por baseline, J0 e J50. Devolve o caminho e o id. Lê as previsões guardadas do \cod{test}.
+
+\funcao{add_loss_curves}{add_loss_curves(R: dict) -> dict}
+Volta a juntar a \cod{_hist} (histórico de treino) e a \cod{_curve} (curva de perda no \cod{test}) a cada variante, porque se retiram do JSON final.
+
+\funcao{report_figures}{report_figures() -> list[str]}
+Só as três figuras do relatório. Lê a autorização \cod{FIG_AUTH}, recusa-a se não incluir \cod{test} ou se \cod{validation_}\allowbreak \cod{autorizado} for verdadeiro, regista \cod{report_figures} no \cod{access_log} e desenha \cod{fig_trips}, \cod{fig_timeline} e \cod{fig_loss_all}.
+
+\funcao{main}{main(argv: list[str] | None = None) -> None}
+\cod{argparse} com \cod{--report-}\allowbreak \cod{figures-only}. Sem a opção: \cod{collect}, \cod{paired_trips}, figuras, macros, e grava \cod{final_results_}\allowbreak \cod{windows.json}.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Porque é que o programa das figuras pode ler dados do \cod{test}?} Só com a opção explícita e uma autorização própria, que não cobre o \cod{validation}; cada leitura fica no \cod{access_log}.
+  \item \emph{As diferenças entre J50 e J0 são só efeito da sobreposição?} Não necessariamente: o limiar, a época e o número de passos também diferem (é uma das ressalvas do relatório).
+\end{itemize}
+
+% ======================================================================================
+\section{Pós-processamento (\texorpdfstring{\protect\cod{pos_processamento/}}{pos_processamento/})}
+\label{sec:p2-posproc}
+
+O pós-processamento é um \emph{filtro temporal gaussiano} aplicado às probabilidades de pesca da baseline, viagem a viagem, seguido do limiar já congelado do modelo (\resBsLimiar{}). Não volta a treinar nem a correr a CNN: trabalha sobre as probabilidades \emph{já guardadas}. Entra depois da medição final e sustenta a subsecção «Filtro temporal» do método, «Escolha da janela do filtro» do protocolo, «Filtro temporal (RQ2)» dos resultados e as figuras da janela gaussiana (\cod{posproc_janela.png}), dos resultados do filtro (\cod{posproc_}\allowbreak \cod{resultados.}\allowbreak \cod{png}) e da viagem antes/depois (\cod{posproc_viagem.png}). A janela usada é de \resPpJanela{} pontos, com $\sigma=M/6\approx\resPpSigma{}$; houve antes uma versão de \resPpViJanela{} pontos (v1).
+
+Fluxo entre os módulos:
+\begin{itemize}
+  \item \cod{postprocessing.py}: a biblioteca (pesos, filtro, análise dos «buracos»). Todos os outros a usam;
+  \item \cod{analyze_}\allowbreak \cod{error_runs.py} e \cod{eval_}\allowbreak \cod{postproc_}\allowbreak \cod{test.py}: analisam as previsões da baseline no \cod{test} (e no treino) para \emph{escolher} o tamanho da janela; \cod{build_window_}\allowbreak \cod{analysis_macros.}\allowbreak \cod{py} escreve as macros dessa análise;
+  \item \cod{postproc_}\allowbreak \cod{validation.py}: aplica o filtro às previsões guardadas do \cod{validation}, \emph{uma execução por versão};
+  \item \cod{verify_postproc_}\allowbreak \cod{independent.py}: segunda implementação, independente, das métricas do filtro, para confirmar os números;
+  \item \cod{build_postproc_}\allowbreak \cod{results.py}: macros e figuras do filtro (e confere a verificação independente);
+  \item \cod{plot_}\allowbreak \cod{postprocessing_}\allowbreak \cod{kernel.py}: figura da janela com dados sintéticos.
+\end{itemize}
+Como o tamanho 301 foi escolhido olhando para o \cod{test} e a v1 já tinha sido aplicada à validação antes, o resultado do filtro na validação \emph{não é uma medição independente}; o relatório di-lo explicitamente.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{postprocessing.py}}{postprocessing.py}}
+\modulo{codigo/src/ais/pos_processamento/postprocessing.py}
+
+\textbf{Para que serve.} Biblioteca (não se corre). Contém o filtro e as funções de análise dos blocos de erro. \textbf{Não lê nem escreve} ficheiros e não abre conjuntos reservados. \textbf{Usada por} \cod{postproc_validation}, \cod{eval_postproc_test}, \cod{analyze_error_runs}, \cod{build_trip_gallery}, \cod{pipeline.py}, \cod{reproduce.py} e os testes.
+
+\funcao{WINDOW_SIZE e SIGMA}{WINDOW_SIZE = 13 ; SIGMA = WINDOW_SIZE / 6}
+Valores \emph{por omissão} do módulo: 13 pontos (o campo recetivo da CNN) e $\sigma=13/6$, os da primeira versão. A versão final (301) não usa estes valores: passa o seu \emph{kernel} explicitamente, construído com \cod{gaussian_}\allowbreak \cod{kernel(301, 301/}\allowbreak \cod{6)}.
+
+\funcao{gaussian_kernel}{gaussian_kernel(size: int = WINDOW_SIZE, sigma: float = SIGMA) -> np.ndarray}
+\textbf{O que faz:} recusa tamanhos pares ou menores que 1 e $\sigma\le 0$; cria as posições $k=-h,\dots,+h$ com $h=\lfloor \text{size}/2\rfloor$; calcula os pesos $w_k=\exp\!\big(-k^2/(2\sigma^2)\big)$ e normaliza-os para somarem 1.
+\begin{lstlisting}
+h = size // 2
+k = np.arange(-h, h + 1, dtype=float)
+w = np.exp(-(k**2) / (2 * sigma**2))
+return w / w.sum()
+\end{lstlisting}
+\textbf{Porquê $\sigma=M/6$:} a janela vai de $-M/2$ a $+M/2$, isto é, cerca de $\pm 3\sigma$; nas pontas o peso já é praticamente zero, portanto a janela «cabe» na gaussiana (regra declarada antes de qualquer medição; é configuração, não estatística aprendida). \textbf{Onde é usada:} \cod{smooth_}\allowbreak \cod{probabilities} (por omissão), \cod{max_}\allowbreak \cod{removable_}\allowbreak \cod{island}, \cod{eval_postproc_test}, \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{run}, \cod{plot_}\allowbreak \cod{postprocessing_}\allowbreak \cod{kernel}, galeria, notebooks.
+
+\funcao{smooth_trip}{smooth_trip(p: np.ndarray, kernel: np.ndarray) -> np.ndarray}
+\textbf{O que faz:} filtra as probabilidades de \emph{uma} viagem, já ordenadas no tempo. Valida que \cod{p} é um vetor de valores finitos e que o \cod{kernel} tem comprimento ímpar. Para cada ponto $i$ calcula os limites \cod{lo = max(0, i-h)} e \cod{hi = min(n, i+h+1)}; recorta a parte correspondente do kernel; e devolve a média pesada \emph{dividindo pela soma dos pesos que existem}.
+\begin{lstlisting}
+for i in range(n):
+    lo, hi = max(0, i - h), min(n, i + h + 1)
+    w = kernel[lo - i + h: hi - i + h]       # so os vizinhos que existem
+    out[i] = np.dot(w, p[lo:hi]) / w.sum()   # pesos reajustados para somar 1
+\end{lstlisting}
+\textbf{Como se tratam as bordas:} nas primeiras e últimas $h$ posições faltam vizinhos; em vez de inventar pontos (por exemplo, repetir ou preencher com zeros), usam-se só os que existem e os pesos são renormalizados. O ciclo é explícito (não usa convolução) para funcionar também em viagens \emph{mais curtas do que a janela}. \textbf{Onde é usada:} \cod{smooth_}\allowbreak \cod{probabilities}, \cod{max_}\allowbreak \cod{removable_}\allowbreak \cod{island}, \cod{plot_}\allowbreak \cod{postprocessing_}\allowbreak \cod{kernel}.
+
+\funcao{smooth_probabilities}{smooth_probabilities(p: np.ndarray, trip_ids: np.ndarray, kernel: np.ndarray | None = None) -> np.ndarray}
+\textbf{O que faz:} filtra um vetor com várias viagens seguidas. Se \cod{kernel} é \cod{None}, usa \cod{gaussian_kernel()} (13 pontos). Recusa comprimentos diferentes de \cod{p} e \cod{trip_ids}. Detecta as fronteiras de viagem onde o id muda (\cod{starts}) e exige que os pontos de cada viagem estejam \emph{contíguos} (se um id reaparece mais tarde, erro). Aplica \cod{smooth_trip} a cada fatia. \textbf{Porquê:} o filtro nunca atravessa viagens. \textbf{Onde é usada:} \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{apply_filter}.
+
+\funcao{BINS}{BINS = [1, 2, 4, 7, 13, 26, 51, 101, 201, 501, np.inf]}
+Limites das classes de comprimento de bloco para \cod{summarize_runs}.
+
+\funcao{error_runs}{error_runs(df, id_col="id", target_col="target", pred_col="predicted")}
+\textbf{O que faz:} por viagem, percorre os pontos e junta em «blocos de erro» as sequências \emph{máximas} de pontos consecutivos mal classificados \emph{com a mesma classe prevista} (se a classe prevista muda a meio de uma sequência errada, começa outro bloco). Para cada bloco guarda \cod{id}, \cod{inicio} (posição na viagem), \cod{comprimento}, \cod{classe_real} (a dominante no bloco, por \cod{bincount}) e \cod{classe_prevista}. O \cod{DataFrame} tem de estar ordenado por viagem e tempo. \textbf{Onde é usada:} \cod{analyze_error_}\allowbreak \cod{runs.analyze}. \textbf{Porquê:} a janela do filtro escolheu-se comparando o seu alcance com o comprimento dos blocos de erro da baseline.
+
+\funcao{summarize_runs}{summarize_runs(lengths) -> dict}
+Resume comprimentos de blocos: número, pontos, média, mediana, percentis 75, 90, 95 e 99 (interpolação linear do \cod{numpy}), máximo e a distribuição pelas classes de \cod{BINS}, em número de blocos e em número de pontos. Sem blocos devolve só \cod{n_blocos = 0}. É também usada para os segmentos reais.
+
+\funcao{max_removable_island}{max_removable_island(size: int, threshold: float, island_cls: int, sigma: float | None = None) -> int}
+\textbf{O que faz:} responde à pergunta «qual é o maior bloco isolado de uma classe, no meio da outra, que uma janela de tamanho \cod{size} consegue remover por completo?». Constrói probabilidades \emph{ideais} (0 ou 1): um fundo da classe oposta (\cod{size} pontos de cada lado) com uma «ilha» de $L$ pontos da classe \cod{island_cls}; filtra e aplica o limiar; se todos os pontos ficam da classe do fundo, $L$ é removível. Aumenta $L$ de 1 até \cod{size} e pára no primeiro que \emph{não} é totalmente removido. Devolve o maior $L$ removível. \textbf{Porquê assim:} como o limiar (\resBsLimiar{}) não está a meio, o resultado é assimétrico (pesca isolada em navegação contra navegação isolada em pesca); é um cálculo aproximado, com fundo ideal. \textbf{Onde é usada:} \cod{analyze_error_}\allowbreak \cod{runs.removable_}\allowbreak \cod{table}.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Como calculou os pesos?} $w_k=\exp(-k^2/2\sigma^2)$ para $k=-h..h$, com $\sigma=M/6$, normalizados a soma 1. Com $M=\resPpJanela{}$, $h=150$ e $\sigma\approx\resPpSigma{}$.
+  \item \emph{O que acontece no início e no fim da viagem?} Usam-se só os vizinhos que existem e dividem-se os pesos pela sua soma, de modo a somarem 1; não se inventam pontos.
+  \item \emph{Filtra probabilidades ou classes?} Probabilidades, para que um vizinho previsto com pouca confiança pese menos; só depois se aplica o limiar.
+  \item \emph{O filtro atravessa viagens?} Não: \cod{smooth_}\allowbreak \cod{probabilities} separa as viagens pelo id e exige que os pontos de cada uma estejam contíguos.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{analyze_error_runs.py}}{analyze_error_runs.py}}
+\modulo{codigo/src/ais/pos_processamento/analyze_error_runs.py}
+
+\textbf{Para que serve.} Mede o comprimento dos «buracos» (blocos de erro) da baseline e o maior buraco isolado que cada janela candidata removeria, para \emph{escolher} o tamanho da janela do filtro. É um programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.analyze_error_runs --split test
+\end{lstlisting}
+\noindent Também \cod{--split train}; o argumento é obrigatório. \textbf{Lê} previsões já guardadas: \cod{results/}\allowbreak \cod{baseline_frozen/}\allowbreak \cod{predictions_}\allowbreak \cod{test_baseline.}\allowbreak \cod{csv} ou \cod{predictions_}\allowbreak \cod{train_frozen.csv}. Com \cod{--split test} exige a autorização \cod{codigo/configs/}\allowbreak \cod{authorizations/}\allowbreak \cod{test_postproc_}\allowbreak \cod{window.json}, que tem de incluir \cod{test} e não autorizar o \cod{validation}, e regista \cod{postproc_}\allowbreak \cod{window_}\allowbreak \cod{analysis} no \cod{access_log}. \textbf{Nunca aceita o \cod{validation}} (as opções são só \cod{test} e \cod{train}). \textbf{Escreve} \cod{results/}\allowbreak \cod{postproc_window_}\allowbreak \cod{analysis/}\allowbreak \cod{<split>.json} e \cod{buracos_<split>.csv}. \textbf{Ainda deve ser corrido?} É o registo da análise do \cod{test}; não repetir sem pedido (lê dados reservados).
+
+\funcao{CANDIDATES, THRESHOLD, SOURCES, AUTH}{CANDIDATES = (13, 25, 51, 75, 101, 151, 201, 301, 401) ; THRESHOLD = 0.65}
+Janelas candidatas e limiar congelado da baseline (0,65). \cod{SOURCES} e \cod{AUTH} dão os caminhos.
+
+\funcao{removable_table}{removable_table() -> list[dict]}
+Para cada janela candidata chama \cod{max_}\allowbreak \cod{removable_}\allowbreak \cod{island} duas vezes (pesca isolada em navegação e navegação isolada em pesca) e devolve a tabela.
+
+\funcao{coverage_table}{coverage_table(runs: pd.DataFrame) -> list[dict]}
+Acrescenta à tabela anterior: que fração dos \emph{blocos} e dos \emph{pontos de erro} são buracos isolados que a janela removeria, comparando o comprimento de cada bloco com o limite da sua classe prevista (\cod{perc_buracos_}\allowbreak \cod{cobertos}, \cod{perc_pontos_de_}\allowbreak \cod{erro_cobertos}). É uma aproximação (fundo ideal). Usada também por \cod{reproduce.}\allowbreak \cod{error_blocks}.
+
+\funcao{analyze}{analyze(df: pd.DataFrame) -> dict}
+Ordena os pontos (\cod{order_points}), calcula os blocos (\cod{error_runs}) e resume-os: todos, pesca prevista no meio de navegação, navegação prevista no meio de pesca; resume também os segmentos reais (\cod{extract_segments}) com o seu comprimento mínimo e os erros por viagem. Devolve um par \cod{(resumo, runs)}, embora a anotação de tipo diga \cod{dict}.
+
+\funcao{main}{main() -> None}
+\cod{argparse} com \cod{--split}; verifica a autorização e regista a leitura (só no \cod{test}); corre \cod{analyze}, junta \cod{janelas_candidatas}, grava o JSON e o CSV e imprime um resumo.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Como escolheu a janela de 301?} Olhou-se para a distribuição dos blocos de erro da baseline (no \cod{test} e no treino) e para o cálculo aproximado do maior bloco removível; a escolha foi do utilizador e não houve regra declarada antes (o relatório di-lo). O efeito no \cod{test} das várias janelas só foi medido depois (\cod{eval_postproc_test}).
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{eval_postproc_test.py}}{eval_postproc_test.py}}
+\modulo{codigo/src/ais/pos_processamento/eval_postproc_test.py}
+
+\textbf{Para que serve.} Mede o efeito de várias janelas (13, 201, 301 e 401) nas previsões da baseline no \cod{test}, antes e depois do filtro, por ponto e por segmento, com as mesmas funções da aplicação ao \cod{validation}. Programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.eval_postproc_test
+\end{lstlisting}
+\noindent \textbf{Lê} \cod{results/}\allowbreak \cod{baseline_frozen/}\allowbreak \cod{predictions_}\allowbreak \cod{test_baseline.}\allowbreak \cod{csv} (não abre parquets nem corre a CNN) com a autorização \cod{test_}\allowbreak \cod{postproc_}\allowbreak \cod{eval.json} (recusa se não incluir \cod{test} ou se autorizar o \cod{validation}) e regista \cod{postproc_test_eval}. \textbf{Escreve} \cod{results/}\allowbreak \cod{postproc_window_}\allowbreak \cod{analysis/test_}\allowbreak \cod{eval.json} e \cod{test_eval_}\allowbreak \cod{resumo.csv}. \textbf{Ainda deve ser corrido?} Não: registo do que foi feito (leu dados reservados).
+
+\funcao{SIZES e CHOSEN}{SIZES = (13, 201, 301, 401) ; CHOSEN = 301}
+As janelas comparadas (13, 201 e 401 «só como contexto») e a escolhida pelo utilizador.
+
+\funcao{summary_row}{summary_row(size: int | None, res: dict, key: str) -> dict}
+Uma linha da tabela-resumo (\cod{None} = antes do filtro): exatidão, erros, F1 de pesca e de navegação, segmentos de pesca e de navegação previstos, reais e emparelhados, F1 de segmentos e erro mediano de início e fim da pesca.
+
+\funcao{evaluate}{evaluate(df: pd.DataFrame, sizes=SIZES) -> dict}
+Ordena, confirma que \cod{predicted == (p_}\allowbreak \cod{fishing >= 0,65)} (senão, erro: as previsões guardadas têm de corresponder ao limiar) e, para cada tamanho, aplica \cod{apply_filter} com \cod{gaussian_}\allowbreak \cod{kernel(w, w/}\allowbreak \cod{6)} e mede com \cod{measure}. Devolve o resumo, a exatidão por viagem e as mudanças. Reutilizada em \cod{reproduce.}\allowbreak \cod{filter_windows_}\allowbreak \cod{on_test}.
+
+\funcao{main}{main() -> None}
+Verifica e regista a autorização, avalia, grava \cod{test_eval.json} e o CSV e imprime a tabela.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{postproc_validation.py}}{postproc_validation.py}}
+\modulo{codigo/src/ais/pos_processamento/postproc_validation.py}
+
+\textbf{Para que serve.} Aplica o filtro às previsões guardadas do \cod{validation} (as da medição final) e mede antes e depois. Duas versões de protocolo, cada uma com a sua execução única: \cod{posproc_}\allowbreak \cod{validation_v1} (13 pontos, \cod{postproc_}\allowbreak \cod{protocol.json}) e \cod{posproc_}\allowbreak \cod{validation_v2} (301 pontos, \cod{postproc_}\allowbreak \cod{protocol_v2.json}). Contém também as funções de filtro e de medição usadas por todos os outros.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.postproc_validation --version posproc_validation_v2
+\end{lstlisting}
+\noindent Por omissão, a v2. \textbf{Lê} \cod{results/final_}\allowbreak \cod{validation/}\allowbreak \cod{predictions_}\allowbreak \cod{validation.csv} (hash fixado no código) e o protocolo; \textbf{não abre o parquet do \cod{validation}} nem volta a correr a CNN. \textbf{Escreve} \cod{results/}\allowbreak \cod{postproc_}\allowbreak \cod{validation[_v2]/} e eventos no \cod{access_log}. \textbf{Ainda deve ser corrido?} \emph{Não}: cada versão só se executa uma vez (\cod{check_preconditions} recusa uma segunda) e o conjunto de validação já foi usado. Estas funções continuam a ser reutilizadas pelos notebooks e pela reprodução, que as aplicam em memória, sem usar este programa.
+
+\funcao{PROTOCOLS, SOURCE, SOURCE_SHA256, THRESHOLD, EVENTS}{PROTOCOLS = {v1: {path, size=13, out}, v2: {path, size=301, out}} ; THRESHOLD = 0.65}
+\cod{PROTOCOLS} é a lista \emph{fechada} de versões (caminho do protocolo, tamanho e pasta de saída); $\sigma$ é sempre tamanho/6 e o limiar é sempre \cod{THRESHOLD}: nada disto se lê de fora da tabela. \cod{SOURCE_SHA256} é o hash do ficheiro de previsões da medição final fixado no código, para o protocolo não o poder trocar (os testes sintéticos põem-no a \cod{None}).
+
+\funcao{load_protocol}{load_protocol(root: Path, version: str) -> dict}
+Lê o JSON do protocolo e confirma que é o decidido para a versão: \cod{id} igual à versão, \cod{execucoes = 1}, tamanho igual ao da tabela, $\sigma=\text{tamanho}/6$ (comparado com \cod{Fraction}, para evitar erros de vírgula flutuante), limiar igual a 0,65 e fonte igual a \cod{SOURCE}. Qualquer diferença dá \cod{ValueError}.
+
+\funcao{check_preconditions}{check_preconditions(root: Path, version: str, proto: dict, log_path: Path) -> None}
+\textbf{O que faz, antes de ler uma só linha:} exige que o protocolo esteja \emph{commitado e sem alterações} (\cod{git ls-files} e \cod{git diff}); que \cod{codigo/src} e \cod{codigo/configs} estejam limpos no \cod{git}; que o registo não tenha eventos \cod{postproc_*} com protocolo fora da lista (sinal de adulteração); que a versão não tenha já sido executada (eventos \cod{postproc_start} ou \cod{postproc_done}, ou a pasta de saída existente); e que o hash do ficheiro de previsões coincida com o declarado no protocolo e com \cod{SOURCE_SHA256}. \textbf{Porquê:} a «uma execução, com o filtro fixado antes» tem de ser verificável.
+
+\funcao{order_points}{order_points(df: pd.DataFrame) -> pd.DataFrame}
+Valida as colunas (\cod{id, point_}\allowbreak \cod{id, t, target, p_}\allowbreak \cod{fishing, predicted}) e que \cod{point_id} é único; ordena as viagens pela ordem de aparição (\cod{Categorical} ordenada) e, dentro de cada viagem, por \cod{t} e depois \cod{point_id}, com ordenação estável (\cod{mergesort}). É o que garante a ordem temporal que o filtro exige. Usada em quase todo o pós-processamento, galeria e notebooks.
+
+\funcao{apply_filter}{apply_filter(df: pd.DataFrame, threshold: float, kernel: np.ndarray) -> pd.DataFrame}
+Copia o \cod{DataFrame} e acrescenta \cod{p_fishing_}\allowbreak \cod{filtrada = smooth_}\allowbreak \cod{probabilities(p_}\allowbreak \cod{fishing, id, kernel)} e \cod{predicted_}\allowbreak \cod{filtrado = (p_}\allowbreak \cod{filtrada >= threshold)}; as colunas originais ficam intactas.
+
+\funcao{change_summary}{change_summary(df: pd.DataFrame) -> dict}
+Conta os pontos que mudam de classe com o filtro: total, navegação$\to$pesca, pesca$\to$navegação, \emph{corrigidos} (mudam e ficam iguais ao real) e \emph{estragados} (mudam e \emph{antes} estavam certos).
+
+\funcao{measure}{measure(df: pd.DataFrame) -> dict}
+Mede antes e depois: \cod{tables_for} (por ponto, por viagem e matriz de confusão) e \cod{segment_report} (segmentos de pesca e navegação) sobre \cod{predicted} e sobre \cod{predicted_filtrado}, mais \cod{change_summary}. Se não houver coluna \cod{label}, usa \cod{target}. Usada por \cod{eval_postproc_test}, \cod{reproduce.}\allowbreak \cod{filter_effect} e \cod{pipeline.}\allowbreak \cod{postprocess}.
+
+\funcao{_git_commit}{_git_commit(root: Path) -> str}
+Commit atual, com erro se o \cod{git} falhar.
+
+\funcao{run}{run(root: Path = ROOT, version: str = "posproc_validation_v2") -> dict}
+\textbf{O que faz:} valida a versão; \cod{load_protocol}; \cod{check_preconditions}; constrói o kernel (\cod{gaussian_}\allowbreak \cod{kernel(size, sigma)}); lê o CSV, ordena, confirma que \cod{predicted} corresponde ao limiar 0,65; filtra e mede \emph{tudo em memória}; escreve tudo numa pasta temporária (\cod{.tmp}) e só no fim a renomeia para a definitiva; \emph{só depois} regista \cod{postproc_start} e \cod{postproc_done}. \textbf{Porquê:} uma falha técnica a meio não gasta a execução única (a pasta temporária é apagada e nada é registado).
+
+\funcao{_write_outputs}{_write_outputs(out, df, res, root, version, spec, proto, kernel, sigma, threshold) -> None}
+Grava \cod{predictions_}\allowbreak \cod{validation_}\allowbreak \cod{postproc.csv} (com as colunas renomeadas \cod{predicted_antes}, \cod{predicted_depois}, \cod{p_fishing_depois}) e \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{json} (versão, hash do protocolo, hash da fonte, filtro com os pesos, tabelas, commit).
+
+\funcao{main}{main(argv: list[str] | None = None) -> None}
+\cod{argparse} com \cod{--version} (escolhas: as de \cod{PROTOCOLS}); chama \cod{run} e imprime exatidão antes e depois, segmentos de pesca previstos contra reais e as mudanças.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{O resultado do filtro na validação é uma medição independente?} Não. Aplicou-se primeiro a versão de \resPpViJanela{} pontos e só depois, vendo esse resultado, passou-se a \resPpJanela{}, escolhida com o \cod{test}; ficam registadas as duas execuções.
+  \item \emph{Como se garante «uma execução»?} Pelo registo de eventos, pela pasta de saída e por \cod{check_preconditions}; o protocolo tem de estar commitado antes.
+  \item \emph{O filtro piora alguma viagem?} Há viagens que pioram e outras que melhoram (macros \cod{PpViagPioram} e \cod{PpViagMelhoram}); \cod{change_summary} conta os pontos corrigidos e estragados.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{verify_postproc_independent.py}}{verify_postproc_independent.py}}
+\modulo{codigo/src/ais/pos_processamento/verify_postproc_independent.py}
+
+\textbf{Para que serve.} Segunda implementação, \emph{independente}, do filtro e das métricas, escrita por um agente externo (Abacus.AI, via \cod{delegate-terminal}) apenas a partir da descrição do filtro e das métricas, sem ver o código nem os dados do projeto (REV-057). Confirma por outro caminho os números de \cod{postproc_validation}. Não depende de nenhum módulo do projeto (só \cod{numpy}, \cod{pandas}, \cod{json}, \cod{argparse}).
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.verify_postproc_independent results/final_validation/predictions_validation.csv [--size 301]
+\end{lstlisting}
+\noindent \textbf{Lê} um CSV de previsões e imprime JSON no ecrã; \textbf{não escreve ficheiros} e não regista acesso. \textbf{Nota:} o CSV usado foi o das previsões guardadas da validação; correr o programa sobre esse ficheiro lê dados reservados, por isso não deve ser repetido sem pedido.
+
+\funcao{carregar}{carregar(caminho)}
+Lê o CSV, converte \cod{t} para data, numera os ids pela ordem de aparição e ordena por viagem, tempo e \cod{point_id} (\cod{mergesort}), repetindo o que \cod{order_points} faz.
+
+\funcao{filtrar}{filtrar(p, size=13)}
+Faz o filtro por \emph{convolução}: kernel $w_k=\exp(-k^2/2\sigma^2)$ com $\sigma=\text{size}/6$ (sem normalizar); numerador \cod{np.}\allowbreak \cod{convolve(p, w, "full")[raio:raio+n]}; denominador a convolução de uma sequência de uns com o mesmo kernel (a soma dos pesos efetivamente usados em cada ponto); devolve o quociente. É matematicamente igual ao ciclo explícito de \cod{smooth_trip}, mas com outra técnica, que é o objetivo.
+
+\funcao{metricas}{metricas(y_real, y_prev)}
+Exatidão e, por classe (0 e 1), precisão, sensibilidade e F1 (0 quando o denominador é nulo).
+
+\funcao{segmentos}{segmentos(tempos, classes)}
+Extrai os segmentos como blocos máximos da mesma classe; o início é o tempo do primeiro ponto e o fim é o tempo do primeiro ponto do bloco seguinte (ou do último ponto, se for o último bloco): é a mesma convenção do módulo de segmentos do projeto.
+
+\funcao{iou_temporal}{iou_temporal(a, b)}
+IoU de dois intervalos (interseção sobre união).
+
+\funcao{emparelhar}{emparelhar(ref, prev)}
+Emparelha segmentos reais e previstos: lista os pares com IoU $\ge 0{,}5$, ordena por IoU decrescente (empate pelos índices) e escolhe-os por ordem sem reutilizar nenhum segmento (correspondência um-para-um). Devolve o número de pares.
+
+\funcao{avaliar_segmentos}{avaliar_segmentos(viagens, chave_classe)}
+Por classe, soma sobre todas as viagens os segmentos de referência, previstos e emparelhados e calcula $F1=2\cdot\text{pares}/(\text{previstos}+\text{reais})$.
+
+\funcao{main}{main()}
+\cod{argparse} com o CSV e \cod{--size} (ímpar positivo); filtra por viagem, aplica o limiar 0,65 e imprime exatidão, F1 por classe, segmentos e pontos alterados/corrigidos, antes e depois. \textbf{Onde é usada:} \cod{build_postproc_}\allowbreak \cod{results.check_}\allowbreak \cod{independent} compara este resultado (gravado em \cod{verificacao_}\allowbreak \cod{independente.}\allowbreak \cod{json}) com o do módulo principal.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Porque há duas implementações?} Para detetar erros de implementação: foi escrita sem ver o código; se duas implementações diferentes dão os mesmos números (a conferência exige diferença menor que $10^{-9}$ nas métricas e igualdade nas contagens), é pouco provável haver um erro sistemático.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_window_analysis_macros.py}}{build_window_analysis_macros.py}}
+\modulo{codigo/src/ais/pos_processamento/build_window_analysis_macros.py}
+
+\textbf{Para que serve.} Escreve as macros \cod{\resBu...} (\cod{resultados_}\allowbreak \cod{buracos.tex}) com os números da análise dos blocos de erro, usados na subsecção «Escolha da janela do filtro». \textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.build_window_analysis_macros
+\end{lstlisting}
+\noindent \textbf{Lê} \cod{results/}\allowbreak \cod{postproc_window_}\allowbreak \cod{analysis/test.}\allowbreak \cod{json} e \cod{train.json}, o protocolo v2 (para o tamanho da janela) e o \cod{access_log}; \textbf{não lê previsões nem parquets}. \textbf{Escreve} \cod{documentacao/}\allowbreak \cod{latex/relatorio/}\allowbreak \cod{generated/}\allowbreak \cod{resultados_}\allowbreak \cod{buracos.tex}.
+
+\funcao{window_row}{window_row(analysis: dict, size: int) -> dict}
+Devolve a linha de \cod{janelas_candidatas} da janela pedida; erro se não houver exatamente uma.
+
+\funcao{check_logged}{check_logged(test: dict, log: list[dict]) -> None}
+Exige que o resumo seja do \cod{test} e que exista no registo um evento \cod{postproc_}\allowbreak \cod{window_}\allowbreak \cod{analysis} com o mesmo hash do ficheiro de origem: o resumo tem de corresponder a uma leitura registada.
+
+\funcao{latex_macros}{latex_macros(test: dict, train: dict, size: int) -> str}
+Produz as macros (número de blocos e de pontos errados, média, mediana, percentil 90, máximo, blocos por classe prevista, comprimento mínimo dos segmentos reais, maior bloco removível pela janela e fração dos blocos e dos pontos errados cobertos).
+
+\funcao{main}{main() -> None}
+Lê os resumos, verifica o registo, lê o tamanho da janela do protocolo v2 e escreve o ficheiro.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_postproc_results.py}}{build_postproc_results.py}}
+\modulo{codigo/src/ais/pos_processamento/build_postproc_results.py}
+
+\textbf{Para que serve.} Macros e figuras do filtro para o relatório: \cod{resultados_}\allowbreak \cod{posproc.tex} (v2), \cod{resultados_}\allowbreak \cod{posproc_v1.tex} (v1) e as figuras \cod{posproc_}\allowbreak \cod{resultados.}\allowbreak \cod{png}, \cod{posproc_viagem.png}, \cod{posproc_viagens.png}.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.build_postproc_results
+\end{lstlisting}
+\noindent Opções: \cod{--first-}\allowbreak \cod{version-only} (só as macros da v1, a partir dos resumos de \cod{results/}\allowbreak \cod{postproc_}\allowbreak \cod{validation/}; não lê previsões nem faz figuras), \cod{--results-}\allowbreak \cod{figure-only} (só \cod{posproc_}\allowbreak \cod{resultados.}\allowbreak \cod{png}, dos resumos da v2) e \cod{--trip-figure-only} (só a linha temporal \cod{posproc_viagem.png}, a partir das \emph{previsões guardadas da validação}). Esta última \emph{lê dados reservados}: exige a autorização \cod{validation_}\allowbreak \cod{report_figure_}\allowbreak \cod{postproc.json}, em que \cod{conjuntos_}\allowbreak \cod{autorizados} é exatamente \cod{["validation"]}, a finalidade é \cod{figuras_relatorio} e \cod{validation_}\allowbreak \cod{autorizado} é verdadeiro, e regista \cod{report_figures}. \textbf{Ainda deve ser corrido?} Só para regenerar macros; as opções que leem a validação exigem pedido.
+
+\funcao{BEFORE e AFTER}{BEFORE = "baseline" ; AFTER = "baseline + pós-processamento"}
+Nomes usados nas figuras, iguais aos do relatório e da galeria (em vez de «antes»/«depois»).
+
+\funcao{check_independent}{check_independent(R: dict, V: dict) -> dict}
+Compara o resultado principal \cod{R} com a verificação independente \cod{V}: exatidão e, por classe, precisão, sensibilidade e F1 (diferença menor que $10^{-9}$), os três números de segmentos (referência, previstos, emparelhados) e as mudanças (alteradas e corrigidas). Se algum não conferir, \cod{ValueError} com a lista.
+
+\funcao{latex_macros}{latex_macros(R: dict) -> str}
+Macros da v2: por ponto antes/depois (\cod{PpAntes...}, \cod{PpDepois...} via \cod{point_macros}), por segmento (\cod{PpASeg...}, \cod{PpDSeg...}), mudanças (n.º que mudam, de cada sentido, corrigidos, estragados), viagens que melhoram e que pioram, a viagem com a maior queda de exatidão e a janela e $\sigma$.
+
+\funcao{first_version_macros}{first_version_macros(R: dict) -> str}
+Macros da primeira versão (prefixo \cod{PpVi}): janela, exatidão depois, segmentos de pesca previstos, F1 de segmentos e viagens que melhoram e pioram.
+
+\funcao{check_logged}{check_logged(version: str) -> list[str]}
+Confirma no \cod{access_log} que os eventos da versão são exatamente \cod{["postproc_}\allowbreak \cod{start", "postproc_}\allowbreak \cod{done"]} (uma execução).
+
+\funcao{load_checked}{load_checked(folder: Path) -> tuple[dict, dict]}
+Lê \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{json} e \cod{verificacao_}\allowbreak \cod{independente.}\allowbreak \cod{json} da pasta e devolve o resumo e o resultado de \cod{check_independent}.
+
+\funcao{fig_results}{fig_results(R: dict) -> str}
+Dois painéis: número de segmentos (previstos antes, previstos depois, reais) e F1 de segmentos, para pesca e navegação, com legendas por baixo.
+
+\funcao{fig_trip}{fig_trip(R: dict) -> tuple[str, str]}
+Escolhe a viagem com \emph{mais segmentos de pesca previstos antes do filtro} (desempate pelo id) e desenha em faixas a classe real, a baseline e a baseline filtrada, lendo \cod{predictions_}\allowbreak \cod{validation_}\allowbreak \cod{postproc.csv}.
+
+\funcao{trip_table}{trip_table(R: dict) -> pd.DataFrame}
+Por viagem: pontos, exatidão antes e depois, erros antes e depois e exatidão da classe maioritária; ordenada pela exatidão antes.
+
+\funcao{fig_trips}{fig_trips(T: pd.DataFrame) -> str}
+Barras da exatidão por viagem antes e depois do filtro (\cod{posproc_viagens.png}).
+
+\funcao{trip_figure}{trip_figure() -> tuple[str, str]}
+Verifica a autorização da validação, o resumo e o registo de execuções, regista \cod{report_figures} (com o hash do CSV) e chama \cod{fig_trip}.
+
+\funcao{main}{main(argv: list[str] | None = None) -> None}
+\cod{argparse} com as três opções. Sem opções: \cod{load_checked}, \cod{check_logged}, escreve \cod{resultados_}\allowbreak \cod{posproc.tex}, as três figuras, \cod{exatidao_por_}\allowbreak \cod{viagem.csv} e \cod{build_info.json}.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{plot_postprocessing_kernel.py}}{plot_postprocessing_kernel.py}}
+\modulo{codigo/src/ais/pos_processamento/plot_postprocessing_kernel.py}
+
+\textbf{Para que serve.} Gera a figura da janela gaussiana (\cod{posproc_janela.png}, a Figura da janela no método): à esquerda os pesos, à direita um exemplo \emph{sintético} do efeito. \textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.pos_processamento.plot_postprocessing_kernel
+\end{lstlisting}
+\noindent \textbf{Não lê nenhum dado do projeto} (só os pesos e um exemplo inventado); pode correr-se à vontade. \textbf{Constantes:} \cod{SIZE = 301}, \cod{SIGMA = SIZE/6}, \cod{THRESHOLD = 0.65}.
+
+\funcao{synthetic_example}{synthetic_example() -> np.ndarray}
+Cria probabilidades sintéticas (semente 42): 400 pontos de navegação (0,05), 900 de pesca (0,95), 500 de navegação, com um bloco de 60 pontos de pesca isolado no meio da navegação e buracos de navegação de 1, 20 e 40 pontos no meio da pesca, mais ruído gaussiano de desvio 0,03, recortado a $[0,1]$.
+
+\funcao{main}{main() -> None}
+Calcula o kernel e o filtro sobre o exemplo; desenha os pesos, as probabilidades originais, as filtradas e o limiar, e marca com traços coloridos os pontos cuja classe muda por causa do filtro.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Porque é que os números da figura do filtro não estão no código?} Vêm das macros geradas por este módulo e por \cod{postproc_validation}; só a janela e o exemplo da figura da janela são sintéticos.
+  \item \emph{A janela de 13 pontos era a ideal?} Era o campo recetivo da CNN e foi a primeira versão (ganho pequeno); passou-se a \resPpJanela{} pontos depois de analisar os blocos de erro no \cod{test}.
+\end{itemize}
+
+% ======================================================================================
+\section{Medição final (\texorpdfstring{\protect\cod{medicao_final/}}{medicao_final/})}
+\label{sec:p2-medicao}
+
+Com os três modelos congelados (baseline, J0 e J50), esta pasta \emph{escolhe o modelo a medir} e mede-o \emph{uma só vez} no conjunto \cod{validation}. Sustenta a subsecção «Medições no conjunto de validação» do protocolo e a «Medição final da baseline» dos resultados (Tabela e Figura da validação). O modelo medido foi \resVaModelo{}, com época \resVaEpoca{} e limiar \resVaLimiar{}.
+
+Fluxo:
+\begin{itemize}
+  \item \cod{final_validation.py}: verifica as pré-condições, escolhe o modelo \emph{só com resultados do \cod{test}}, grava a escolha, abre o \cod{validation} uma vez e mede;
+  \item \cod{build_}\allowbreak \cod{validation_}\allowbreak \cod{results.py}: lê o que ficou gravado e gera macros (\cod{resultados_}\allowbreak \cod{validacao.tex}) e figuras.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{final_validation.py}}{final_validation.py}}
+\modulo{codigo/src/ais/medicao_final/final_validation.py}
+
+\textbf{Para que serve.} A medição final única no \cod{validation}. Programa.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.medicao_final.final_validation
+\end{lstlisting}
+\noindent Sem argumentos. \textbf{Lê} os manifestos e checkpoints congelados, as tabelas do \cod{test} de cada modelo (\cod{test_segment_}\allowbreak \cod{results.json} e os \cod{selection_test.json} de J0 e J50), o protocolo \cod{selection_}\allowbreak \cod{protocol_}\allowbreak \cod{validation.json}, a autorização \cod{validation_}\allowbreak \cod{final.json} (\cod{max_rondas = 1}, \cod{validation_}\allowbreak \cod{autorizado = true}) e o parquet do \cod{validation}. \textbf{Escreve} \cod{results/final_}\allowbreak \cod{validation/}\allowbreak \cod{model_choice.}\allowbreak \cod{json}, \cod{predictions_}\allowbreak \cod{validation.csv} e \cod{final_}\allowbreak \cod{validation.}\allowbreak \cod{json}, e eventos \cod{model_chosen}, \cod{open} e \cod{final_}\allowbreak \cod{measurement_}\allowbreak \cod{done} no \cod{access_log}. \textbf{Abre o \cod{validation}.} \textbf{Ainda deve ser corrido?} \emph{Não.} É o registo da medição: a validação já foi aberta, \cod{run_final_}\allowbreak \cod{validation} recusa-se se já houver um evento do \cod{validation} no registo e \cod{check_access} recusa uma segunda abertura. Estas funções são reutilizadas (\cod{choose_model}, \cod{apply_frozen}) pelos notebooks, sem abrir o \cod{validation} por este caminho.
+
+\funcao{ORDER, FROZEN, TEST_TABLES}{ORDER = ["baseline", "J0", "J50"] ; FROZEN = {modelo: (pasta, label)} ; TEST_TABLES = {modelo: (ficheiro, chave)}}
+\cod{ORDER} é a ordem de desempate do protocolo; \cod{FROZEN} diz onde está o manifesto congelado de cada modelo; \cod{TEST_TABLES} diz onde estão as métricas de cada modelo no \cod{test}.
+
+\funcao{macro_f1_of}{macro_f1_of(tables: dict) -> float}
+Média dos F1 das duas classes (navegação e pesca) a partir de \cod{tables["global"]["por_}\allowbreak \cod{classe"]}.
+
+\funcao{choose_model}{choose_model(test_tables: dict[str, dict]) -> tuple[str, list[dict]]}
+\textbf{O que faz:} calcula, para cada modelo, o F1 médio por ponto no \cod{test} e a exatidão; ordena por \emph{maior F1 médio}, depois por \emph{maior exatidão} e, se ainda houver empate, pela posição em \cod{ORDER} (os valores são arredondados a 12 casas para ignorar ruído numérico). Devolve o nome do primeiro e o ranking completo.
+\begin{lstlisting}
+ranked = sorted(rows, key=lambda r: (-round(r["f1_medio_por_ponto_no_test"], 12),
+                                     -round(r["exatidao_no_test"], 12),
+                                     ORDER.index(r["modelo"])))
+\end{lstlisting}
+\textbf{Onde é usada:} \cod{run_final_}\allowbreak \cod{validation} e \cod{pipeline.}\allowbreak \cod{compare_on_}\allowbreak \cod{test}. \textbf{Porquê assim:} o critério é declarado no protocolo e usa só o \cod{test}; o F1 médio não favorece a classe maioritária. O relatório assinala que o critério foi declarado já conhecidos os resultados do \cod{test}, mas antes de abrir o \cod{validation}.
+
+\funcao{_git_commit}{_git_commit(root: Path) -> str}
+Commit atual (para o resultado).
+
+\funcao{apply_frozen}{apply_frozen(model_name: str, ckpt_path: Path, threshold: float, seqs_raw, labels, device)}
+\textbf{O que faz:} carrega o checkpoint, normaliza as sequências com o scaler do \emph{checkpoint} e prevê. Se o modelo é a baseline, chama \cod{predict} (viagem inteira); senão cria um \cod{WindowSet} com \cod{window_length} e \cod{overlap} guardados na configuração do checkpoint e chama \cod{predict_}\allowbreak \cod{window_table}. Devolve a tabela por ponto e o checkpoint. \textbf{Onde é usada:} \cod{run_final_}\allowbreak \cod{validation} e \cod{reproduce.}\allowbreak \cod{predict_}\allowbreak \cod{points} (por isso a reprodução usa o mesmo caminho da medição final).
+
+\funcao{run_final_validation}{run_final_validation(root: Path = ROOT, device: str = "cpu") -> dict}
+\textbf{O que faz, por esta ordem:}
+\begin{enumerate}
+  \item \emph{Pré-condições} sem abrir o \cod{validation}: os três modelos congelados conferem por hash (\cod{verify_frozen}) e o registo não tem nenhum evento do \cod{validation}.
+  \item \emph{Escolha do modelo} só com as tabelas do \cod{test}: \cod{choose_model}; grava \cod{model_choice.json} (escolhido, ranking, hash do protocolo) e o evento \cod{model_chosen} \emph{antes de abrir o \cod{validation}}.
+  \item \emph{Única abertura}: \cod{load_reserved_}\allowbreak \cod{data("validation", .}\allowbreak \cod{.., frozen_}\allowbreak \cod{manifest_path=..}\allowbreak \cod{.)}, que exige a autorização, o protocolo, uma execução congelada e nenhuma abertura anterior, e regista a abertura.
+  \item Aplica o modelo escolhido com a época e o limiar \emph{congelados} (\cod{apply_frozen}) e grava \cod{predictions_}\allowbreak \cod{validation.csv}.
+  \item Mede por ponto (\cod{tables_for}) e por segmento (\cod{segment_report}), junta as métricas do \cod{test} do mesmo modelo e o ranking, hashes e commit, grava \cod{final_}\allowbreak \cod{validation.}\allowbreak \cod{json} e regista \cod{final_}\allowbreak \cod{measurement_}\allowbreak \cod{done}.
+\end{enumerate}
+\textbf{Porquê assim:} a ordem (escolher $\to$ gravar a escolha $\to$ abrir) torna verificável que nada foi escolhido com o \cod{validation}. Os outros dois modelos \emph{não} são medidos na validação.
+
+\funcao{main}{main() -> None}
+Corre \cod{run_final_}\allowbreak \cod{validation} e imprime modelo, época, limiar, viagens, pontos, exatidão e a exatidão da regra da classe maioritária.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Como se garante que a validação foi aberta uma só vez?} Por três travões: \cod{run_final_}\allowbreak \cod{validation} recusa se o registo já tiver eventos do \cod{validation}; \cod{check_access} conta as rondas da autorização (\cod{max_rondas = 1}) e recusa uma segunda abertura do \cod{validation}; e \cod{build_}\allowbreak \cod{validation_}\allowbreak \cod{results.collect} confirma no registo que houve exatamente uma.
+  \item \emph{Quem escolheu o modelo?} Uma regra declarada no protocolo (maior F1 médio por ponto no \cod{test}; empate: exatidão; depois a ordem), aplicada por \cod{choose_model}; foi a baseline.
+  \item \emph{Os outros modelos foram medidos na validação?} Não; só o escolhido.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_validation_results.py}}{build_validation_results.py}}
+\modulo{codigo/src/ais/medicao_final/build_validation_results.py}
+
+\textbf{Para que serve.} Gera macros (\cod{resultados_}\allowbreak \cod{validacao.tex}) e figuras (\cod{validacao_}\allowbreak \cod{resumo.png}, \cod{validacao_pior_}\allowbreak \cod{viagem.png}) a partir da medição final já gravada.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.medicao_final.build_validation_results
+\end{lstlisting}
+\noindent Opções: \cod{--worst-trip-}\allowbreak \cod{figure-only} (só a linha temporal da viagem de menor exatidão, a partir de \cod{predictions_}\allowbreak \cod{validation.csv}, com a autorização \cod{validation_}\allowbreak \cod{report_figure_}\allowbreak \cod{baseline.json}) e \cod{--summary-}\allowbreak \cod{figure-only} (só a parte de cima da figura, a matriz de confusão e a exatidão por viagem, a partir de \cod{final_}\allowbreak \cod{validation.}\allowbreak \cod{json}, com \cod{validation_}\allowbreak \cod{report_figure_}\allowbreak \cod{comma.json}). \textbf{Não abre o parquet do \cod{validation} nem o do \cod{test}}; mas as duas opções leem ficheiros de resultados do \cod{validation}, por isso exigem autorização com \cod{conjuntos_}\allowbreak \cod{autorizados} igual a \cod{["validation"]}, finalidade \cod{figuras_relatorio} e \cod{validation_}\allowbreak \cod{autorizado} verdadeiro, e registam \cod{report_figures}. \textbf{Ainda deve ser corrido?} Só para regenerar macros ou figuras; as opções exigem pedido.
+
+\funcao{collect}{collect() -> dict}
+\textbf{O que faz:} lê \cod{final_}\allowbreak \cod{validation.}\allowbreak \cod{json}, \cod{model_choice.json} e o registo; confirma que o \cod{validation} foi aberto \emph{uma só vez}, ao abrigo da autorização da medição final, que a escolha foi gravada \emph{antes} da abertura (posição no registo), que o modelo medido é o escolhido, que só houve uma medição, que os checkpoints congelados conferem por hash e que o hash do protocolo é o declarado. Acrescenta os segmentos do \cod{test} do modelo.
+
+\funcao{latex_macros}{latex_macros(R: dict) -> str}
+Macros \cod{\resVa...}: modelo, época, limiar, pontos, viagens, percentagem de pesca, F1 médio e exatidão no \cod{test} de cada modelo, métricas por ponto no \cod{validation} e no \cod{test} do mesmo modelo, segmentos de ambos, exatidão mínima/mediana/máxima por viagem e a pior viagem.
+
+\funcao{fig_summary}{fig_summary(R: dict) -> str}
+Matriz de confusão (normalizada por linha) e exatidão por viagem, com a classe maioritária por viagem como pontos.
+
+\funcao{fig_worst_trip}{fig_worst_trip(R: dict) -> tuple[str, str]}
+Escolhe a viagem de \cod{validation} com menor exatidão e desenha em faixas a classe real e a prevista pela baseline.
+
+\funcao{worst_trip_figure}{worst_trip_figure() -> tuple[str, str]}
+Verifica a autorização (\cod{FIG_AUTH}), regista a leitura com o hash do CSV e chama \cod{fig_worst_trip}.
+
+\funcao{summary_figure}{summary_figure() -> str}
+Idem para \cod{fig_summary}, com a autorização \cod{SUMMARY_AUTH}.
+
+\funcao{main}{main(argv: list[str] | None = None) -> None}
+\cod{argparse} com as duas opções; sem opções corre \cod{collect}, as duas figuras, as macros e grava \cod{build_info.json}.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Estes programas voltam a ler a validação?} Os números vêm de \cod{final_}\allowbreak \cod{validation.}\allowbreak \cod{json}; só as opções das figuras leem previsões guardadas da validação, com autorização própria e registo de cada leitura.
+\end{itemize}
+
+% ======================================================================================
+\section{Galeria de viagens (\texorpdfstring{\protect\cod{galeria_viagens/}}{galeria_viagens/})}
+\label{sec:p2-galeria}
+
+Gera uma imagem por viagem do \cod{test} e do \cod{validation} (azul: navegação; laranja: pesca) com a classe real e a prevista por cada modelo, a página \cod{viagens/README.md} e o PDF da galeria; o texto é também o Anexo~C do relatório. Não treina nem decide nada: parte só de previsões já guardadas.
+
+Fluxo: \cod{build_trip_}\allowbreak \cod{gallery.py} (imagens e página) $\to$ \cod{build_trip_}\allowbreak \cod{gallery_pdf.py} (converte a página para LaTeX e compila); \cod{plot_trip_}\allowbreak \cod{diagnostic.py} é independente (diagnóstico de uma viagem).
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_trip_gallery.py}}{build_trip_gallery.py}}
+\modulo{codigo/src/ais/galeria_viagens/build_trip_gallery.py}
+
+\textbf{Para que serve.} Uma imagem por viagem e a página da galeria. No \cod{test} mostra real, baseline, J0, J50 e a baseline depois do filtro de \resPpJanela{} pontos (calculado sobre as probabilidades guardadas); no \cod{validation} mostra real, baseline e baseline filtrada. Antes de escrever, confere por viagem a exatidão e os segmentos de pesca contra os resultados já gravados e confere que as viagens são as do manifesto; qualquer diferença pára a execução.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery
+\end{lstlisting}
+\noindent \textbf{Lê} previsões guardadas do \cod{test} e do \cod{validation} (\cod{predictions_}\allowbreak \cod{test_baseline.}\allowbreak \cod{csv}, \cod{windows_j0/j50/}\allowbreak \cod{predictions_}\allowbreak \cod{test_selected.}\allowbreak \cod{csv}, \cod{postproc_}\allowbreak \cod{validation_v2/}\allowbreak \cod{predictions_}\allowbreak \cod{validation_}\allowbreak \cod{postproc.csv}) e os resultados que as confirmam. Exige as autorizações \cod{test_trip_}\allowbreak \cod{gallery.json} e \cod{validation_trip_}\allowbreak \cod{gallery.json} e regista cada leitura (\cod{trip_gallery}). \textbf{Escreve} \cod{viagens/README.md}, \cod{viagens/teste/*.png}, \cod{viagens/}\allowbreak \cod{validacao/*.}\allowbreak \cod{png} e \cod{viagens/}\allowbreak \cod{proveniencia.}\allowbreak \cod{json}. \textbf{Ainda deve ser corrido?} Só a pedido (lê dados reservados); as imagens já estão em \cod{viagens/}.
+
+\funcao{SETS, SIZE, REAL, BASE, PP}{SIZE = 301 ; REAL, BASE, PP = "real", "baseline", "baseline + pós-processamento" ; SETS = {"test": {...}, "validation": {...}}}
+\cod{SETS} descreve, por conjunto, a pasta, o título, as linhas a desenhar, a autorização, as fontes e os ficheiros de conferência.
+
+\funcao{_json}{_json(path: Path) -> dict}
+Lê um JSON.
+
+\funcao{check_authorization}{check_authorization(root: Path, split: str) -> str}
+Lê a autorização do conjunto e exige \cod{conjuntos_}\allowbreak \cod{autorizados == [split]}, finalidade \cod{galeria_viagens} e \cod{validation_}\allowbreak \cod{autorizado} verdadeiro \emph{só} no \cod{validation}. Devolve o id.
+
+\funcao{load_test}{load_test(root: Path) -> pd.DataFrame}
+Confirma por hash que as previsões da baseline são as já avaliadas, ordena (\cod{order_points}), aplica o filtro gaussiano de 301 pontos e junta as previsões de J0 e J50 por \cod{point_id} (exige os mesmos pontos, a mesma viagem e a mesma classe real que a baseline). Devolve uma linha por ponto com as colunas das imagens.
+
+\funcao{load_validation}{load_validation(root: Path) -> pd.DataFrame}
+Lê as previsões guardadas da validação (já com o filtro) e devolve real, baseline e baseline filtrada.
+
+\funcao{trip_values}{trip_values(points: pd.DataFrame, rows) -> dict}
+Por linha e por viagem: exatidão e número de segmentos de pesca previstos e reais (\cod{compute_}\allowbreak \cod{segment_}\allowbreak \cod{metrics}).
+
+\funcao{_saved}{_saved(tables: dict, segments) -> dict}
+Converte as tabelas por viagem e a lista de segmentos gravadas no formato de \cod{trip_values}.
+
+\funcao{saved_values}{saved_values(root: Path, split: str) -> tuple[dict, int | None]}
+Os valores já gravados para conferir (de \cod{final_results_}\allowbreak \cod{windows.json} e \cod{test_eval.json} no \cod{test}; de \cod{postproc_}\allowbreak \cod{validation.}\allowbreak \cod{json} na validação) e, no \cod{test}, o total de segmentos de pesca previstos depois do filtro. Do filtro no \cod{test} só se gravaram exatidão por viagem e o total.
+
+\funcao{verify}{verify(values: dict, saved: dict, total_pp: int | None) -> int}
+Compara cada valor com o gravado (tolerância $10^{-9}$) e as viagens; devolve o número de valores conferidos ou lança \cod{ValueError}. \textbf{Porquê:} garante que as imagens e as tabelas da galeria são coerentes com os resultados do relatório.
+
+\funcao{manifest_ids}{manifest_ids(root: Path, split: str) -> set}
+Ids das viagens do conjunto no manifesto.
+
+\funcao{draw_trip}{draw_trip(trip: pd.DataFrame, rows, trip_id: str, path: Path) -> None}
+Desenha uma faixa por linha (real e as pedidas) com \cod{imshow} e interpolação \cod{antialiased}, para que blocos mais estreitos do que um píxel se esbatam em vez de desaparecer. Também é usada por \cod{pipeline.plot_trip} e pelo \cod{reproducao.ipynb}.
+
+\funcao{_pct, _count, trip_order}{_pct(x: float) -> str ; _count(n: int) -> str ; trip_order(values: dict) -> list}
+Formatação de percentagem (vírgula decimal) e de inteiros com espaço, e a ordem das viagens: exatidão da baseline crescente, desempate pelo id.
+
+\funcao{markdown}{markdown(data: dict) -> str}
+Gera o texto da página \cod{viagens/README.md}: introdução, legenda, ressalvas («o \cod{test} é otimista», «o filtro não é uma medição independente»), atribuição dos dados (Song Wu, Zenodo, CC BY 4.0) e, por viagem, título, imagem e tabela de exatidão e segmentos.
+
+\funcao{_git}{_git(root: Path) -> dict}
+Commit e se há alterações por commitar em \cod{codigo/src} e \cod{codigo/configs}. A função interna \cod{run} executa o \cod{git}.
+
+\funcao{build}{build(root: Path = ROOT) -> dict}
+\textbf{O que faz:} verifica as duas autorizações \emph{antes de ler qualquer previsão}; para cada conjunto, calcula os hashes das fontes, regista a leitura, carrega as previsões, confere que as viagens são as do manifesto e que os valores coincidem com os gravados; \emph{só depois de todas as conferências passarem} desenha as imagens e escreve a página e \cod{proveniencia.json} (versões, hashes, autorizações, valores conferidos, hashes das imagens).
+
+\funcao{main}{main() -> None}
+Chama \cod{build} e imprime o número de valores conferidos e de imagens.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{As imagens mostram resultados novos?} Não: mostram previsões já guardadas e só se geram se os valores forem iguais aos dos resultados do relatório.
+  \item \emph{Porque é que as imagens usam interpolação \cod{antialiased}?} Em viagens longas há vários pontos por píxel; assim um bloco curto aparece esbatido em vez de desaparecer. A página avisa que a tabela conta todos os segmentos.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{build_trip_gallery_pdf.py}}{build_trip_gallery_pdf.py}}
+\modulo{codigo/src/ais/galeria_viagens/build_trip_gallery_pdf.py}
+
+\textbf{Para que serve.} Converte a página \cod{viagens/README.md} em LaTeX e compila o PDF da galeria (modelo IJCAI--ECAI 26, como o relatório). O texto fica num ficheiro à parte (\cod{galeria_corpo.tex}), lido pelo PDF da galeria e pelo Anexo~C do relatório.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.galeria_viagens.build_trip_gallery_pdf
+\end{lstlisting}
+\noindent Corre-se depois de \cod{build_trip_gallery} e precisa de \cod{pdflatex}. \textbf{Lê} só \cod{viagens/README.md} e as imagens; \textbf{não lê dados nem previsões}. \textbf{Escreve} \cod{viagens/galeria_}\allowbreak \cod{corpo.tex}, \cod{galeria_viagens.tex} e \cod{galeria_viagens.pdf}.
+
+\funcao{escape}{escape(text: str) -> str}
+Escapa para LaTeX os caracteres especiais (e comercial, percentagem, cardinal, sublinhado e cifrão), troca o espaço antes de «percentagem» por um espaço fino e o ponto médio por \cod{\textperiodcentered}.
+
+\funcao{inline}{inline(text: str) -> str}
+Converte uma linha de Markdown: ligações (internas viram \cod{\hyperlink}, \cod{http} vira \cod{\href}, ficheiros do repositório ficam só com o texto), código entre acentos graves (permite quebra de linha depois de cada «/»), negrito e itálico.
+
+\funcao{table}{table(rows: list[str], fit: bool = False) -> list[str]}
+Converte uma tabela Markdown em \cod{tabular} (ou \cod{tabularx} se alguma coluna tem frases longas); colunas alinhadas à direita se o Markdown o indica; com \cod{fit} as colunas de números partem o cabeçalho para caber na coluna.
+
+\funcao{to_body}{to_body(page: str) -> tuple[str, str]}
+Percorre a página linha a linha e converte os títulos Markdown de níveis 1 a 3, imagens, tabelas, listas e parágrafos; cada viagem fica numa \cod{minipage} (título, imagem e tabela na mesma coluna). Uma construção que não reconheça (por exemplo bloco de código) \emph{pára a conversão} (\cod{ValueError}), para nada se perder em silêncio. Devolve o título e o corpo.
+
+\funcao{to_latex}{to_latex(title: str) -> str}
+Monta o documento do PDF separado: preâmbulo IJCAI, título, autor e \cod{\input{galeria_corpo}}.
+
+\funcao{compile_pdf}{compile_pdf(folder: Path) -> Path}
+Corre \cod{pdflatex} duas vezes (a segunda resolve as ligações internas) numa pasta temporária e copia o PDF para \cod{viagens/}; erro se o \cod{pdflatex} falhar.
+
+\funcao{main}{main() -> None}
+Lê a página, escreve o corpo e o documento, compila e imprime os caminhos.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{plot_trip_diagnostic.py}}{plot_trip_diagnostic.py}}
+\modulo{codigo/src/ais/galeria_viagens/plot_trip_diagnostic.py}
+
+\textbf{Para que serve.} Gráfico de diagnóstico de \emph{uma} viagem do \cod{test}: classe real, classe prevista por baseline, J0 e J50 e a probabilidade de pesca de cada um (com as fronteiras das janelas de 64 pontos de J0). Com \cod{--xy} desenha também a trajetória (\cod{x} por \cod{y}) colorida pela classe. É um diagnóstico, não serve para escolher nada.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.galeria_viagens.plot_trip_diagnostic 219001624-2 [--xy [--auth caminho.json]]
+\end{lstlisting}
+\noindent Não há função \cod{main}: o bloco \cod{if __name__}\allowbreak \cod{ == "__main__"} lê \cod{sys.argv} diretamente. \textbf{Lê} as previsões guardadas do \cod{test} (as mesmas fontes da galeria); com \cod{--xy} lê \emph{as colunas \cod{id, point_}\allowbreak \cod{id, t, x, y} dessa viagem no parquet do \cod{test}}, através de \cod{load_}\allowbreak \cod{reserved_}\allowbreak \cod{diagnostic}, que exige uma autorização de finalidade \cod{diagnostico} (viagens e colunas autorizadas, número máximo de leituras) e regista \cod{diagnostic_read}; recusa sempre o \cod{validation}. \textbf{Escreve} \cod{results/}\allowbreak \cod{diagnostic_trip/}\allowbreak \cod{<id>_classes.png} (e \cod{<id>_xy.png}). \textbf{Ainda deve ser corrido?} Foi usado para uma viagem de diagnóstico (REV-049/050); só repetir a pedido.
+
+\funcao{load_trip}{load_trip(trip: str) -> dict[str, pd.DataFrame]}
+Lê as previsões de cada modelo, filtra a viagem, ordena por \cod{t} e verifica (\cod{assert}) que os três modelos têm os mesmos pontos pela mesma ordem; se a viagem não existir, termina com mensagem.
+
+\funcao{plot}{plot(trip: str, out_dir: Path | None = None) -> tuple[Path, dict]}
+Calcula a exatidão de cada modelo na viagem; desenha as faixas de classes (real e previstas) e, por baixo, as curvas \cod{p_fishing} dos três modelos, a classe real (0/1) e linhas finas em cada múltiplo de 64 (as fronteiras das janelas de J0). Devolve o caminho e um resumo (pontos, exatidões, pontos de pesca reais).
+
+\funcao{plot_xy}{plot_xy(trip: str, xy: pd.DataFrame, out_dir: Path | None = None) -> Path}
+Junta as coordenadas aos pontos por \cod{point_id} (\cod{validate="one_}\allowbreak \cod{to_one"}; afirma que não faltam coordenadas) e desenha quatro painéis (real e três modelos) com início (triângulo) e fim (quadrado).
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Para que serve se não escolhe nada?} Para inspecionar visualmente onde um modelo erra numa viagem; a autorização é restrita a uma viagem, a colunas concretas e a um número fixo de leituras.
+\end{itemize}
+
+% ======================================================================================
+\section{Reprodução (\texorpdfstring{\protect\cod{reproducao/}}{reproducao/})}
+\label{sec:p2-reproducao}
+
+Esta pasta \emph{não} tem o método do projeto (esse está nas outras pastas): tem as funções para o \emph{reproduzir}, isto é, obter os dados, preparar cada conjunto, carregar os modelos congelados, prever e comparar com os valores de referência. É o que os dois notebooks usam; por dentro chamam as funções das outras pastas. Sustenta a subsecção «Reprodutibilidade e verificação» do protocolo experimental.
+
+Nos notebooks aparecem como \cod{rp.} (de \cod{reproduce.py}, usado pelos dois notebooks) e \cod{pl.} (de \cod{pipeline.py}, só do \cod{pipeline.ipynb}).
+
+Fluxo:
+\begin{itemize}
+  \item \cod{export_reference.py}: corre-se uma vez, onde estão os resultados originais; copia os três modelos para \cod{codigo/modelos/} e junta os valores das execuções originais em \cod{resultados_de_}\allowbreak \cod{referencia.json};
+  \item \cod{reproduce.py}: biblioteca; reaplica as mesmas funções das execuções originais aos dados públicos e \emph{compara} com a referência;
+  \item \cod{pipeline.py}: biblioteca; funções de apresentação do projeto passo a passo, assentes em \cod{reproduce.py}.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{reproduce.py}}{reproduce.py}}
+\modulo{codigo/src/ais/reproducao/reproduce.py}
+
+\textbf{Para que serve.} Biblioteca (não se corre). Parte do CSV público (Zenodo) e dos três modelos congelados, usa as mesmas funções das execuções originais (preparação, previsão, métricas, filtro) e compara o que sai com \cod{codigo/modelos/}\allowbreak \cod{resultados_de_}\allowbreak \cod{referencia.json}. \emph{Nada aqui escolhe nem ajusta nada.}
+
+\textbf{Conjuntos reservados.} Ler o \cod{test} ou o \cod{validation} exige a autorização \cod{codigo/configs/}\allowbreak \cod{authorizations/}\allowbreak \cod{reproducao.json} (finalidade \cod{reproducao}; \cod{pipeline.py} usa \cod{pipeline.json}, com as mesmas condições), e cada leitura fica em \cod{results/}\allowbreak \cod{access_log.}\allowbreak \cod{jsonl} (evento \cod{reproducao_read}). A autorização cobre repetir os resultados com modelos congelados; não cobre escolher, ajustar nem treinar com esses conjuntos. \textbf{Constantes:} \cod{ZENODO_URL}, \cod{CSV_MD5} (o MD5 publicado), \cod{CSV_}\allowbreak \cod{PATH = "data/}\allowbreak \cod{123_fishing_}\allowbreak \cod{trajs.csv"}, \cod{MANIFEST}, \cod{AUTH}, \cod{MODELS = ("baseline", "J0", "J50")}, \cod{DEVICE} (CPU).
+
+\paragraph{1. Dados}
+
+\funcao{_json}{_json(path: Path) -> dict}
+Lê um JSON.
+
+\funcao{md5_of}{md5_of(path: Path) -> str}
+MD5 de um ficheiro, lido em blocos de 1 MiB.
+
+\funcao{get_dataset}{get_dataset(root: Path = ROOT, url: str = ZENODO_URL, md5: str = CSV_MD5) -> Path}
+\textbf{O que faz:} se \cod{data/123_}\allowbreak \cod{fishing_trajs.}\allowbreak \cod{csv} existe, usa-o; senão cria \cod{data/}, descarrega o CSV do Zenodo (cerca de 170 MB) para um \cod{.part} com indicação de progresso por escalões de 20\,\%, confirma o MD5 e só então o renomeia. Em qualquer caso confirma o MD5 do ficheiro final; um ficheiro diferente não é usado nem substituído. A função interna \cod{progress} só imprime o escalão. \textbf{Onde é usada:} os dois notebooks (passo «Dados»). \textbf{Nota:} o URL do Zenodo refere-se a \cod{128_fishing_}\allowbreak \cod{trajs.csv} e o ficheiro local chama-se \cod{123_fishing_}\allowbreak \cod{trajs.csv} (o nome local é o do projeto).
+
+\funcao{check_split}{check_split(csv_path: Path, root: Path = ROOT) -> dict}
+Lê só a coluna \cod{id} (\cod{read_ids_and_}\allowbreak \cod{row_counts}), refaz a divisão por viagem com \cod{assign_splits} (seed 42, parte sobre a divisão dos dados) e exige que seja igual à de \cod{split_manifest_}\allowbreak \cod{seed42.csv}; devolve o resumo de \cod{validate}. Usada nos notebooks e em \cod{pipeline.}\allowbreak \cod{split_}\allowbreak \cod{overview}.
+
+\funcao{check_reserved_access}{check_reserved_access(split: str, root: Path = ROOT, auth: str = AUTH) -> None}
+\textbf{O que faz:} para \cod{train} não faz nada; para \cod{test} ou \cod{validation} exige que o ficheiro de autorização exista, que a \cod{finalidade} seja \cod{reproducao}, que o conjunto conste de \cod{conjuntos_}\allowbreak \cod{autorizados} (e, no \cod{validation}, que \cod{validation_}\allowbreak \cod{autorizado} seja verdadeiro), e \emph{regista a leitura}. Caso contrário, \cod{PermissionError}. \textbf{Porquê:} mesmo para repetir números, cada leitura de dados reservados exige autorização escrita e fica registada.
+
+\funcao{prepare_split}{prepare_split(split: str, csv_path: Path, root: Path = ROOT, auth: str = AUTH) -> tuple[pd.DataFrame, dict]}
+Constrói em memória a base limpa de um conjunto: valida o nome do conjunto, chama \cod{check_}\allowbreak \cod{reserved_}\allowbreak \cod{access}, lê os ids do manifesto (\cod{load_split_ids}), lê o CSV só com essas viagens (\cod{load_raw}), recalcula as variáveis (\cod{clean.build}), confirma que estão todas as viagens do manifesto, valida a estrutura (\cod{validate_}\allowbreak \cod{training_data}) e devolve a base e o resumo (linhas, viagens, contagem de rótulos, comparação com as colunas originais). Usa as funções de \cod{limpeza_dados/} (explicadas na parte sobre a limpeza).
+
+\funcao{training_anomalies}{training_anomalies(train_df: pd.DataFrame, threshold_kn: float = 30.0) -> dict}
+Resumo das anomalias do treino (saltos de velocidade acima de 30 nós, etc.) com \cod{count_per_trip} e \cod{anomaly_summary}.
+
+\paragraph{2. Modelos e previsões}
+
+\funcao{load_models}{load_models(root: Path = ROOT) -> dict}
+Lê \cod{codigo/modelos/}\allowbreak \cod{modelos.json}; para cada modelo \emph{recalcula o SHA-256} do \cod{.pt} e compara com o declarado (se diferir, erro); carrega-o com \cod{load_checkpoint} e devolve um dicionário com os metadados (ficheiro, época, limiar), o caminho, o modelo e o checkpoint.
+
+\funcao{model_description}{model_description() -> dict}
+Número de parâmetros, campo recetivo e nomes dos canais de entrada da rede.
+
+\funcao{predict_points}{predict_points(models: dict, name: str, df: pd.DataFrame) -> pd.DataFrame}
+Previsões por ponto de um modelo, com a época e o limiar congelados. Chama \cod{apply_frozen} de \cod{final_validation} (o mesmo caminho da medição final) com as sequências de \cod{build_full_}\allowbreak \cod{sequences(df)}.
+
+\funcao{evaluate_models}{evaluate_models(models: dict, df: pd.DataFrame, names=MODELS) -> tuple[dict, dict]}
+Para cada modelo pedido: previsões (\cod{predict_points}) e métricas por ponto (\cod{tables_for}) e por segmento (\cod{segment_report}). Devolve duas tabelas: previsões e métricas.
+
+\funcao{thresholds_on_test}{thresholds_on_test(models: dict, test_df: pd.DataFrame, predictions: dict) -> dict}
+Repete, para a época congelada de cada modelo, a perda no \cod{test} (na baseline \cod{evaluate_}\allowbreak \cod{training_}\allowbreak \cod{subset}; em J0/J50 a perda reconstruída por ponto) e a escolha do limiar (\cod{choose_threshold}), devolvendo limiar, grelha e perda. \textbf{Limite:} a escolha da \emph{época} precisava dos 300 modelos de cada treino, que não estão no repositório; por isso só se repete a escolha do limiar.
+
+\paragraph{3. Filtro e erros}
+
+\funcao{_as_saved}{_as_saved(pred: pd.DataFrame) -> pd.DataFrame}
+As execuções originais filtraram previsões \emph{lidas de CSV}; esta função faz as previsões passarem pelo mesmo formato (\cod{to_csv} para memória e \cod{read_csv}) e por \cod{order_points}, para os valores serem iguais aos originais.
+
+\funcao{filter_effect}{filter_effect(pred: pd.DataFrame, size: int) -> dict}
+Métricas antes e depois do filtro gaussiano (\cod{sigma = size/6}, limiar 0,65) sobre a baseline: \cod{apply_filter} + \cod{measure}.
+
+\funcao{filter_windows_on_test}{filter_windows_on_test(pred: pd.DataFrame) -> dict}
+O efeito das janelas de 13, 201, 301 e 401 pontos no \cod{test} (\cod{eval_postproc_}\allowbreak \cod{test.evaluate}).
+
+\funcao{error_blocks}{error_blocks(pred: pd.DataFrame) -> dict}
+Blocos de erro (\cod{analyze_error_}\allowbreak \cod{runs.analyze}) e o que cada janela candidata removeria (\cod{coverage_table}).
+
+\paragraph{4. Treino opcional}
+
+\funcao{train_like_frozen}{train_like_frozen(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None)}
+\textbf{O que faz:} treina de novo um modelo \emph{só com o treino}, com a configuração e a seed do congelado, até à época congelada. Constrói as sequências e o normalizador, fixa as sementes e cria a rede. Na baseline, ajusta a configuração para \cod{max_}\allowbreak \cod{epochs = patience = época}, orçamento infinito e checkpoint por época, chama \cod{train_model} numa pasta temporária e recarrega o checkpoint dessa época. Em J0/J50, cria o \cod{WindowSet}, o otimizador \cod{build_optimizer} e chama \cod{train_window_epoch} em cada época com semente \cod{seed + época} (a mesma regra do treino original). Devolve (modelo, scaler, configuração, épocas). Usada por \cod{retrain} e por \cod{pipeline.train_step}.
+
+\funcao{retrain}{retrain(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None) -> dict}
+Chama \cod{train_like_frozen} e compara os pesos novos com os do modelo do repositório: se são exatamente iguais (\cod{torch.equal}) e a maior diferença absoluta. Só tem de dar pesos idênticos com as mesmas versões e um processador equivalente.
+
+\paragraph{5. Conferência}
+
+\funcao{to_plain}{to_plain(value)}
+Passa um valor a tipos JSON (chaves em texto, números nativos): converte \cod{np.generic} e \cod{np.ndarray} e faz um ciclo \cod{dumps/loads}. É o formato dos ficheiros de referência. A função interna \cod{default} faz a conversão dos tipos \cod{numpy}.
+
+\funcao{load_reference}{load_reference(root: Path = ROOT) -> dict}
+Lê \cod{resultados_de_}\allowbreak \cod{referencia.json}.
+
+\funcao{compare}{compare(expected, obtained, tolerance: float = 1e-6, path: str = "") -> tuple[int, list[str]]}
+\textbf{O que faz:} compara valor a valor, \emph{recursivamente}, tudo o que está em \cod{expected} (o obtido pode ter chaves a mais). Dicionários: cada chave esperada tem de existir. Listas: têm de ter o mesmo tamanho e compara-se por posição. Folhas: se o esperado é decimal (\cod{float}) e o obtido é número, são iguais se \cod{math.isclose} com tolerância relativa e absoluta de $10^{-6}$ (ou ambos \cod{NaN}); caso contrário (inteiros, texto, booleanos) têm de ser \emph{exatamente} iguais. Devolve o número de valores comparados e a lista de diferenças, cada uma com o caminho (\cod{/grupo/chave[i]}).
+\begin{lstlisting}
+if isinstance(expected, float) and isinstance(obtained, (int, float)):
+    same = math.isclose(expected, obtained, rel_tol=tolerance, abs_tol=tolerance) \
+           or (math.isnan(expected) and math.isnan(obtained))
+else:
+    same = expected == obtained        # inteiros e texto: exatamente iguais
+\end{lstlisting}
+\textbf{Porquê assim:} contagens (pontos, segmentos, erros) são inteiros e têm de bater exatamente; probabilidades e métricas decimais admitem uma diferença mínima, porque noutro processador ou versão uma probabilidade junto ao limiar pode trocar a classe de um ponto, e o resultado mostra então onde.
+
+\funcao{check}{check(results: dict, key: str, reference: dict) -> str}
+Compara \cod{results[key]} com \cod{reference[key]} (depois de \cod{to_plain}) e devolve uma frase: «N valores iguais aos originais» ou quantos diferem, com até cinco exemplos.
+
+\funcao{final_check}{final_check(results: dict, reference: dict) -> pd.DataFrame}
+Uma linha por grupo da referência (menos \cod{meta}): quantos valores se compararam, quantos diferem e o estado («igual», «DIFERENTE» ou «não calculado», se o grupo não foi gerado).
+
+\funcao{report_macros}{report_macros(root: Path = ROOT) -> dict}
+Lê todos os \cod{.tex} de \cod{documentacao/}\allowbreak \cod{latex/relatorio/}\allowbreak \cod{generated/} e extrai, com uma expressão regular, as definições \cod{\newcommand{\res...}{valor}} para um dicionário nome $\to$ valor.
+
+\funcao{report_table}{report_table(results: dict, root: Path = ROOT) -> pd.DataFrame}
+Tabela dos principais números do relatório (pontos, exatidões, F1, segmentos, filtro) ao lado dos reproduzidos, \emph{com a mesma formatação} (\cod{pct}, \cod{pt}, \cod{thousands}); a coluna \cod{igual} compara os textos. Se uma macro não existir, \cod{KeyError}.
+
+\funcao{metrics_table}{metrics_table(metrics: dict) -> pd.DataFrame}
+Resumo legível por modelo: exatidão, erros, F1 de pesca e de navegação, segmentos de pesca previstos e reais e F1 de segmentos.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Como prova que os resultados são reproduzíveis?} O notebook refaz tudo a partir do CSV público com os modelos congelados e compara \emph{todos} os valores gravados nas execuções originais (por ponto, por viagem, por segmento): inteiros iguais e decimais com tolerância de $10^{-6}$.
+  \item \emph{A reprodução usa dados reservados?} Usa-os, com autorização específica de finalidade \cod{reproducao}; cada leitura fica registada; só aplica os modelos congelados.
+  \item \emph{Porque é que a escolha da época não se reproduz?} Precisava dos 300 checkpoints de cada treino, que não estão no repositório; reproduz-se a escolha do limiar e a perda na época congelada.
+\end{itemize}
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{export_reference.py}}{export_reference.py}}
+\modulo{codigo/src/ais/reproducao/export_reference.py}
+
+\textbf{Para que serve.} Prepara o que \cod{reproducao.ipynb} precisa: copia os três modelos congelados para \cod{codigo/modelos/} e junta em \cod{resultados_de_}\allowbreak \cod{referencia.json} os valores que as execuções \emph{originais} gravaram. Só lê ficheiros de resultados já gravados: não abre dados, não corre a CNN e não recalcula nada, para a comparação ser com as execuções que deram origem ao relatório.
+
+\textbf{Comando:}
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m ais.reproducao.export_reference
+\end{lstlisting}
+\noindent \textbf{Lê} \cod{results/} (que só existe na máquina original); \textbf{escreve} \cod{codigo/modelos/}. \textbf{Não abre parquets nem conjuntos reservados} (lê, isso sim, ficheiros de resultados do \cod{test} e da validação já gravados). \textbf{Ainda deve ser corrido?} Não: já correu; sem \cod{results/} nem sequer corre.
+
+\funcao{_json, _write}{_json(root: Path, relative: str) -> dict ; _write(path: Path, content: dict) -> None}
+Ler um JSON relativo à raiz e escrevê-lo com indentação 1 e UTF-8.
+
+\funcao{export_models}{export_models(root: Path = ROOT) -> dict}
+Para cada modelo (baseline, J0, J50): lê o manifesto congelado, confirma o hash do checkpoint, copia-o para \cod{baseline.pt}, \cod{j0.pt} ou \cod{j50.pt} e escreve \cod{modelos.json} (ficheiro, SHA-256, época, limiar, data de congelação).
+
+\funcao{collect_reference}{collect_reference(root: Path = ROOT) -> dict}
+Reúne os valores originais organizados como \cod{reproduce.py} os devolve: \cod{dados} (por conjunto), \cod{anomalias_treino}, \cod{modelo}, \cod{treino}, \cod{teste} (por ponto e por segmento), \cod{limiares} (limiar, grelha e perda no \cod{test}), \cod{validacao}, \cod{filtro_validacao} (13 e 301), \cod{filtro_teste} e \cod{erros}. A função interna \cod{point} escolhe só as chaves \cod{global}, matriz de confusão e por viagem.
+
+\funcao{main}{main() -> None}
+Exporta os modelos, recolhe a referência, acrescenta um bloco \cod{meta} (data, comando, origem) e escreve \cod{resultados_de_}\allowbreak \cod{referencia.json}.
+
+% --------------------------------------------------------------------------------------
+\subsection{\texorpdfstring{\protect\cod{pipeline.py}}{pipeline.py}}
+\modulo{codigo/src/ais/reproducao/pipeline.py}
+
+\textbf{Para que serve.} Funções de \cod{codigo/src/}\allowbreak \cod{pipeline.ipynb}: o projeto a correr passo a passo (dados, divisão, limpeza, preparação, treino, escolha do modelo, medição final, pós-processamento e o gráfico de uma viagem). Ao contrário de \cod{reproducao.ipynb}, \emph{não confere} números: mostra o que o projeto faz. Biblioteca (não se corre). Lê o \cod{test} e o \cod{validation} ao abrigo de \cod{codigo/configs/}\allowbreak \cod{authorizations/}\allowbreak \cod{pipeline.json} (mesmas condições que a reprodução). A escolha do modelo aplica a regra já declarada no protocolo; nada se escolhe nem ajusta. \textbf{Constantes:} \cod{AUTH}, \cod{FILTER_SIZE = 301}, \cod{SPLIT_NAMES} (nomes em português dos conjuntos) e o dicionário \cod{TRAINING}, com, para cada modelo, a descrição, a função e o programa de treino e uma estimativa de duração (texto escrito à mão, que corresponde à máquina original).
+
+\funcao{_comma}{_comma(x: float) -> str}
+Número com vírgula decimal (\cod{f"{x:g}"} com \cod{.} trocado por \cod{,}).
+
+\funcao{find_root}{find_root(start: Path | None = None) -> Path}
+Sobe a partir da pasta atual até encontrar uma pasta com \cod{codigo/src/ais} e \cod{codigo/modelos}; erro com mensagem se não encontrar. Permite abrir o notebook a partir de qualquer pasta do projeto.
+
+\funcao{data_overview}{data_overview(csv_path: Path) -> tuple[pd.DataFrame, pd.DataFrame]}
+Primeiras 5 linhas do CSV e um resumo: pontos, viagens (ids), navios (parte do id antes do último hífen), colunas, primeiro e último registo e pontos por rótulo.
+
+\funcao{split_overview}{split_overview(csv_path: Path, root: Path) -> pd.DataFrame}
+Chama \cod{rp.check_split} e devolve viagens e pontos por conjunto.
+
+\funcao{clean_all}{clean_all(csv_path: Path, root: Path, log=print) -> dict[str, pd.DataFrame]}
+Chama \cod{rp.prepare_split} para treino, teste e validação (com a autorização do pipeline) e devolve as três bases limpas.
+
+\funcao{cleaning_example}{cleaning_example(df: pd.DataFrame, trip_id: str | None = None, n: int = 6) -> pd.DataFrame}
+As primeiras linhas de uma viagem com as colunas recalculadas (intervalo, distância, velocidade, rumo, variação de rumo) com nomes legíveis; \cod{NaN} onde não há ponto anterior.
+
+\funcao{network_overview}{network_overview() -> pd.DataFrame}
+Canais de entrada, parâmetros, campo recetivo e a saída, a partir de \cod{rp.model_}\allowbreak \cod{description}.
+
+\funcao{windows_overview}{windows_overview(models: dict, train_df: pd.DataFrame) -> pd.DataFrame}
+Para J0 e J50: comprimento, sobreposição, passo (\cod{calculate_stride}), número de janelas no treino (soma de \cod{len(window_}\allowbreak \cod{starts(n, L, passo))} por viagem), janelas por lote e passos por época (\cod{expected_}\allowbreak \cod{steps_per_}\allowbreak \cod{epoch}).
+
+\funcao{train_step}{train_step(name: str, models: dict, train_df: pd.DataFrame, train: bool = False, root: Path = rp.ROOT, log=print) -> None}
+Escreve a descrição do treino do modelo e, por omissão (\cod{train=False}), \emph{não treina}: explica o programa e usa o modelo já treinado de \cod{codigo/modelos/}. Com \cod{train=True} chama \cod{rp.train_}\allowbreak \cod{like_frozen}, grava o novo modelo em \cod{results/}\allowbreak \cod{pipeline/<nome>.}\allowbreak \cod{pt} (\cod{save_checkpoint}) e substitui-o no dicionário \cod{models}, para os passos seguintes o usarem.
+
+\funcao{compare_on_test}{compare_on_test(models: dict, test_df: pd.DataFrame) -> tuple[dict, pd.DataFrame, str]}
+Avalia os três modelos no \cod{test} (\cod{rp.evaluate_models}), escolhe o melhor com \cod{choose_model} (a regra do protocolo), junta o F1 médio à tabela e ordena-a por esse valor. Devolve previsões, tabela e nome do melhor.
+
+\funcao{final_measurement}{final_measurement(models: dict, validation_df: pd.DataFrame, name: str) -> tuple[pd.DataFrame, pd.DataFrame]}
+Mede só o modelo escolhido na validação (\cod{rp.evaluate_models} com \cod{names=(name,)}) e acrescenta à tabela a exatidão da classe maioritária.
+
+\funcao{plot_kernel}{plot_kernel(size: int = FILTER_SIZE) -> bytes}
+Desenha os pesos de \cod{gaussian_}\allowbreak \cod{kernel(size, size/}\allowbreak \cod{6)} e devolve o PNG em memória.
+
+\funcao{postprocess}{postprocess(pred: pd.DataFrame, size: int = FILTER_SIZE) -> tuple[pd.DataFrame, pd.DataFrame]}
+Aplica o filtro às previsões da baseline (\cod{order_points} + \cod{apply_filter}) e mede antes e depois (\cod{measure}); devolve a previsão filtrada e a tabela comparativa.
+
+\funcao{trip_ids}{trip_ids(root: Path = rp.ROOT) -> dict[str, list[str]]}
+Ids das viagens de cada conjunto, ordenados, a partir do manifesto.
+
+\funcao{plot_trip}{plot_trip(trip_id: str, bases: dict, models: dict, root: Path = rp.ROOT, size: int = FILTER_SIZE) -> tuple[bytes, pd.DataFrame]}
+Descobre o conjunto da viagem no manifesto, prevê com os três modelos, aplica o filtro à baseline, monta a tabela de classes (real, baseline, J0, J50, baseline com filtro) e desenha-a com \cod{draw_trip} (da galeria). Devolve a imagem (bytes) e a exatidão de cada linha (\cod{class_metrics}). Para J0 e J50 ordena as previsões com \cod{order_points} para ficarem alinhadas com a baseline.
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Em que difere o \cod{pipeline.ipynb} do \cod{reproducao.ipynb}?} O pipeline mostra o projeto passo a passo (e pode treinar com \cod{TREINAR = True}); a reprodução confere, valor a valor, os números do relatório com os originais.
+  \item \emph{O pipeline escolhe o modelo?} Aplica a regra já declarada no protocolo (\cod{choose_model}) às previsões no \cod{test}; não escolhe nada de novo.
+\end{itemize}
+
+% ======================================================================================
+\section{Os notebooks (\texorpdfstring{\protect\cod{pipeline.ipynb}}{pipeline.ipynb} e \texorpdfstring{\protect\cod{reproducao.ipynb}}{reproducao.ipynb})}
+\label{sec:p2-notebooks}
+
+Há dois notebooks, com objetivos diferentes. Ambos usam só funções do projeto (\cod{rp.} = \cod{ais.}\allowbreak \cod{reproducao.}\allowbreak \cod{reproduce}, \cod{pl.} = \cod{ais.}\allowbreak \cod{reproducao.}\allowbreak \cod{pipeline}); as explicações estão nas secções anteriores. Ambos têm de ser abertos dentro da pasta do projeto; \emph{não os corri}.
+
+\subsection{\texorpdfstring{\protect\cod{codigo/src/pipeline.ipynb}}{codigo/src/pipeline.ipynb}}
+\textbf{Objetivo.} Percorrer o projeto passo a passo, pela ordem em que foi feito: dados, divisão, limpeza, preparação da CNN, treino da baseline, J0 e J50, escolha do melhor, medição final, pós-processamento e o gráfico de uma viagem à escolha. Não precisa do repositório inteiro: precisa de \cod{codigo/src/}, \cod{codigo/manifests/}, \cod{codigo/modelos/} e \cod{codigo/configs/}\allowbreak \cod{authorizations/}\allowbreak \cod{pipeline.json}; \cod{data/} e \cod{results/} criam-se sozinhas. Por omissão \emph{não treina} (\cod{TREINAR = False}): carrega os modelos já treinados.
+
+{\small
+\begin{longtable}{@{}p{0.07\textwidth}p{0.40\textwidth}p{0.47\textwidth}@{}}
+\toprule
+Passo & O que faz a célula de código & Funções chamadas \\
+\midrule
+\endhead
+0 & Põe \cod{codigo/src/} no caminho do Python, importa \cod{pl} e \cod{rp}, define \cod{ROOT} e \cod{TREINAR = False}, configura o \cod{pandas} e imprime versões. & \cod{pl.find_root}. \\
+1 & Obtém o CSV (descarrega do Zenodo se faltar) e mostra as primeiras linhas e um resumo. & \cod{rp.get_dataset}, \cod{pl.data_overview}. \\
+2 & Refaz a divisão por viagem (70/15/15, seed 42) e confirma que é a do manifesto; mostra viagens e pontos por conjunto. & \cod{pl.split_overview} $\to$ \cod{rp.check_split}. \\
+3 & Limpa e recalcula as variáveis dos três conjuntos (lê \cod{test} e \cod{validation} com a autorização do pipeline) e mostra um exemplo de uma viagem de treino. & \cod{pl.clean_all} $\to$ \cod{rp.prepare_split}; \cod{pl.cleaning_example}. \\
+4 & Mostra a entrada (7 canais) e a rede (parâmetros, campo recetivo). & \cod{pl.network_overview} $\to$ \cod{rp.model_}\allowbreak \cod{description}. \\
+5 & Carrega os três modelos congelados (confere os hashes) e «treina» a baseline: explica o programa e, se \cod{TREINAR}, treina de facto. & \cod{rp.load_models}, \cod{pl.train_step} ($\to$ \cod{rp.train_}\allowbreak \cod{like_frozen}). \\
+6 & Mostra a configuração das janelas de J0 (passo, janelas no treino, passos por época) e «treina» J0. & \cod{pl.windows_overview}, \cod{pl.train_step}. \\
+7 & «Treina» J50. & \cod{pl.train_step}. \\
+8 & Aplica os três modelos ao \cod{test}, mostra a tabela comparativa e o melhor modelo pela regra do protocolo. & \cod{pl.compare_on_test} $\to$ \cod{rp.evaluate_models}, \cod{choose_model}. \\
+9 & Mede o modelo escolhido na validação (com a classe maioritária como referência). & \cod{pl.final_}\allowbreak \cod{measurement} $\to$ \cod{rp.evaluate_models}. \\
+10 & Mostra a janela gaussiana (PNG) e aplica o filtro às previsões da validação, comparando antes e depois. & \cod{pl.plot_kernel}; \cod{pl.postprocess}. \\
+11 & Lista os ids por conjunto e desenha a viagem escolhida em \cod{VIAGEM} (real, baseline, J0, J50 e baseline com filtro) com a exatidão de cada linha. & \cod{pl.trip_ids}; \cod{pl.plot_trip} ($\to$ \cod{rp.predict_points}, \cod{draw_trip}). \\
+\bottomrule
+\end{longtable}}
+
+As células em markdown explicam cada passo e indicam, em «Funções», quais as funções e pastas usadas. O notebook assinala que o resultado do filtro na validação \emph{não} é uma medição independente.
+
+\subsection{\texorpdfstring{\protect\cod{reproducao.ipynb}}{reproducao.ipynb} (na raiz)}
+\textbf{Objetivo.} Repetir os resultados do relatório com os modelos congelados e compará-los, valor a valor, com os das execuções originais. Instruções: criar o ambiente, instalar \cod{requirements.txt} e abrir o notebook; poucos minutos, só CPU; descarrega o CSV na primeira vez. As leituras do \cod{test} e do \cod{validation} ficam registadas.
+
+{\small
+\begin{longtable}{@{}p{0.09\textwidth}p{0.41\textwidth}p{0.44\textwidth}@{}}
+\toprule
+Secção & O que faz a célula de código & Funções chamadas \\
+\midrule
+\endhead
+0 & Valida que está na raiz, põe \cod{codigo/src/} no caminho, importa \cod{rp}, carrega a referência e cria o dicionário \cod{resultados}. & \cod{rp.load_reference}. \\
+1 & Obtém o CSV e confirma o MD5. & \cod{rp.get_dataset}. \\
+2 & Refaz a divisão e mostra as contagens. & \cod{rp.check_split}. \\
+3 & Prepara os três conjuntos, resume os dados e as anomalias do treino e compara com a referência. & \cod{rp.prepare_split}, \cod{rp.training_}\allowbreak \cod{anomalies}, \cod{rp.check}. \\
+4 & Carrega os modelos (falha se algum hash não bater), descreve a rede e compara. & \cod{rp.load_models}, \cod{rp.model_}\allowbreak \cod{description}. \\
+5 & Avalia os três modelos no treino e compara. & \cod{rp.evaluate_models}, \cod{rp.metrics_table}. \\
+6 & Avalia os três no \cod{test} e compara; depois repete a escolha do limiar e a perda no \cod{test}. & \cod{rp.evaluate_models}, \cod{rp.}\allowbreak \cod{thresholds_}\allowbreak \cod{on_test}. \\
+7 & Mede a baseline na validação, compara e mostra a matriz de confusão. & \cod{rp.evaluate_models} (\cod{names=("baseline",)}). \\
+8 & Filtro da baseline na validação com 13 e 301 pontos e as janelas 13, 201, 301 e 401 no \cod{test}. & \cod{rp.filter_effect}, \cod{rp.filter_}\allowbreak \cod{windows_on_test}. \\
+9 & Blocos de erro no \cod{test} e no treino. & \cod{rp.predict_points}, \cod{rp.error_blocks}. \\
+10 & Desenha a viagem de validação com menor exatidão (real, baseline e baseline com filtro). & \cod{draw_trip}, \cod{gaussian_kernel}, \cod{rp.apply_filter}, \cod{rp.order_points}. \\
+11 & Tabela dos principais números do relatório contra os reproduzidos e a comparação de \emph{todos} os valores, com a mensagem final «RESULTADOS REPRODUZIDOS» ou «HÁ DIFERENÇAS». & \cod{rp.report_table}, \cod{rp.final_check}, \cod{rp.check}. \\
+12 & Opcional (\cod{REPETIR_}\allowbreak \cod{TREINO = False}): treina de novo cada modelo até à sua época e compara os pesos. & \cod{rp.retrain}. \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{O que acontece se um valor não bater?} \cod{final_check} marca o grupo como «DIFERENTE» e o notebook imprime os primeiros exemplos de \cod{check}, com o caminho de cada diferença; a mensagem final passa a «HÁ DIFERENÇAS».
+  \item \emph{Os notebooks voltam a abrir os conjuntos reservados?} Sim, com autorização escrita específica de reprodução, só para aplicar modelos congelados e repetir números, com cada leitura registada.
+\end{itemize}
+
+% ======================================================================================
+\section{Os testes (\texorpdfstring{\protect\cod{codigo/tests/}}{codigo/tests/})}
+\label{sec:p2-testes}
+
+Os testes estão divididos nas mesmas pastas que o código e usam \emph{dados sintéticos} inventados dentro do próprio teste; só um ficheiro (\cod{cnn_comum/test_}\allowbreak \cod{access_policy.py}) lê três viagens reais do treino e é saltado se \cod{data/} não existir. Verificam que o \emph{código} faz o que diz (alinhamento, ausência de vazamento, regras de acesso, janelas, métricas, filtro), \emph{não} a qualidade do modelo. Comando, a partir da raiz do projeto:
+
+\begin{lstlisting}
+iach-ais-venv-4/bin/python -m pytest codigo/tests/
+\end{lstlisting}
+O pytest procura nas subpastas (por exemplo \cod{pytest codigo/}\allowbreak \cod{tests/pos_}\allowbreak \cod{processamento/}). As pastas não têm \cod{__init__.py}. A coluna «N.º» é o número de funções \cod{test_} do ficheiro (contadas por pesquisa no texto; funções parametrizadas contam uma vez). Os testes não foram corridos para este documento.
+
+{\small
+\begin{longtable}{@{}p{0.43\textwidth}p{0.47\textwidth}r@{}}
+\toprule
+Ficheiro & O que verifica & N.º \\
+\midrule
+\endhead
+\multicolumn{3}{@{}l}{\textbf{\cod{divisao_dados}}} \\
+\cod{test_count_}\allowbreak \cod{shared_vessels.}\allowbreak \cod{py} & Contagem de navios com viagens em mais de um conjunto. & 7 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{limpeza_dados}}} \\
+\cod{test_build_}\allowbreak \cod{clean_dataset.py} & Recálculo de tempo, distância, velocidade, rumo e variação de rumo dentro de cada viagem. & 10 \\
+\cod{test_count_}\allowbreak \cod{anomalies_train.}\allowbreak \cod{py} & Contagem de saltos e inversões de rumo. & 5 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{cnn_comum}}} \\
+\cod{test_sequences.py} & Sequências por viagem, normalizador, validação, separação interna e carregamento. & 13 \\
+\cod{test_point_}\allowbreak \cod{alignment.py} & Correspondência 1:1 entre pontos, tempos, entradas e rótulos. & 2 \\
+\cod{test_access_}\allowbreak \cod{policy.py} & \cod{load_training_data} só aceita o treino coerente com o manifesto (lê três viagens reais de treino). & 6 \\
+\cod{test_model_}\allowbreak \cod{shapes.py} & Forma da saída, campo recetivo e número de parâmetros da CNN. & 10 \\
+\cod{test_loss_and_}\allowbreak \cod{gradients.py} & Perda, gradientes, otimizador, teste rápido de treino e avaliação. & 14 \\
+\cod{test_checkpoint_}\allowbreak \cod{and_training_}\allowbreak \cod{loop.py} & Checkpoints, configuração, métricas e ciclo de treino com paragem. & 14 \\
+\cod{test_integration.py} & Integração de ponta a ponta: dados, sequências, normalizador, CNN, passo de treino. & 2 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{modelo_baseline}}} \\
+\cod{test_final_}\allowbreak \cod{results_format.}\allowbreak \cod{py} & Formatação dos números que vão para o LaTeX. & 3 \\
+\cod{test_decimal_}\allowbreak \cod{comma.py} & Os eixos numéricos das figuras usam vírgula decimal e os de texto ficam iguais. & 2 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{modelo_janelas}}} \\
+\cod{test_windows.py} & Janelas, cobertura, lotes com máscara, perda mascarada e reconstrução por média. & 20 \\
+\cod{test_select_}\allowbreak \cod{windows.py} & Escolha de J0 e J50 no \cod{test} (uma só abertura). & 5 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{avaliacao}}} \\
+\cod{test_segments_}\allowbreak \cod{and_metrics.py} & Extração de segmentos e métricas por segmento. & 19 \\
+\cod{test_}\allowbreak \cod{reserved_}\allowbreak \cod{access.py} & Acesso a \cod{test} e \cod{validation}, escolha da época e do limiar, escolha e congelação da baseline. & 9 \\
+\cod{test_reserved_}\allowbreak \cod{diagnostic.py} & Leitura de diagnóstico de uma viagem reservada. & 4 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{medicao_final}}} \\
+\cod{test_final_}\allowbreak \cod{validation.py} & Medição única no \cod{validation}. & 5 \\
+\cod{test_validation_}\allowbreak \cod{figure_}\allowbreak \cod{authorization.py} & As figuras da validação recusam uma autorização inválida. & 2 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{pos_processamento}}} \\
+\cod{test_}\allowbreak \cod{postprocessing.}\allowbreak \cod{py} & Janela gaussiana e suavização das probabilidades. & 15 \\
+\cod{test_postproc_}\allowbreak \cod{validation.py} & Aplicação do filtro às previsões da validação e medição antes e depois (protocolos, pré-condições, escrita atómica). & 33 \\
+\cod{test_postproc_}\allowbreak \cod{figure_}\allowbreak \cod{authorization.py} & A opção da linha temporal recusa uma autorização inválida, sem ler nada. & 2 \\
+\cod{test_postproc_}\allowbreak \cod{first_version_}\allowbreak \cod{macros.py} & Macros da primeira versão do filtro. & 1 \\
+\cod{test_window_}\allowbreak \cod{analysis_macros.}\allowbreak \cod{py} & Macros da análise dos blocos de erro. & 4 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{galeria_viagens}}} \\
+\cod{test_trip_}\allowbreak \cod{gallery.py} & Geração da galeria de viagens. & 5 \\
+\cod{test_trip_}\allowbreak \cod{gallery_pdf.}\allowbreak \cod{py} & Conversão da página da galeria para LaTeX. & 4 \\
+\multicolumn{3}{@{}l}{\textbf{\cod{reproducao}}} \\
+\cod{test_reproduce.py} & Funções de \cod{reproducao.ipynb}. & 9 \\
+\cod{test_pipeline.py} & Funções de \cod{pipeline.ipynb}. & 7 \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{Os testes provam que o modelo é bom?} Não: provam que o código está certo (por exemplo, que um ponto continua alinhado com a sua previsão e que o filtro não atravessa viagens). A qualidade do modelo mede-se com as métricas.
+  \item \emph{Os testes abrem dados reservados?} Não; usam dados sintéticos (e três viagens de treino num único ficheiro).
+\end{itemize}
+
+% ======================================================================================
+\section{Configurações e modelos (\texorpdfstring{\protect\cod{codigo/configs/}}{codigo/configs/} e \texorpdfstring{\protect\cod{codigo/modelos/}}{codigo/modelos/})}
+\label{sec:p2-configs}
+
+\subsection{\texorpdfstring{\protect\cod{codigo/configs/}}{codigo/configs/}}
+Os JSON desta pasta são a \emph{declaração} do que se ia fazer, escrita antes de o fazer, e as \emph{autorizações} sem as quais o código recusa abrir conjuntos reservados.
+
+{\small
+\begin{longtable}{@{}p{0.43\textwidth}p{0.52\textwidth}@{}}
+\toprule
+Ficheiro & O que é \\
+\midrule
+\endhead
+\cod{phase1_select.json} & Configuração de treino da baseline (lida por \cod{train_baseline}): \cod{stage}, \cod{seed}, caminhos, \cod{internal_}\allowbreak \cod{monitor_fraction}, \cod{lr}, \cod{max_epochs}, \cod{patience}, \cod{min_delta}, \cod{threshold}, \cod{time_budget_seconds}, \cod{device}, \cod{checkpoint_}\allowbreak \cod{every_epoch}. \\
+\cod{windows_j0.json}, \cod{windows_j50.json} & Configurações de J0 e J50 (lidas por \cod{load_window_config}): as mesmas chaves de base mais \cod{variant}, \cod{window_length}, \cod{overlap}, \cod{batch_size}. \\
+\cod{selection_}\allowbreak \cod{protocol.json} & Protocolo de seleção da baseline no \cod{test} (critérios da época e do limiar, uma ronda, regra de fronteira, o que é proibido). \\
+\cod{selection_}\allowbreak \cod{protocol_}\allowbreak \cod{windows.json} & O mesmo para J0 e J50. \\
+\cod{selection_}\allowbreak \cod{protocol_}\allowbreak \cod{validation.json} & Protocolo da medição final: critério de escolha do modelo (F1 médio no \cod{test}, desempate) e declaração antes de abrir o \cod{validation}. \\
+\cod{postproc_}\allowbreak \cod{protocol.json}, \cod{postproc_}\allowbreak \cod{protocol_v2.json} & Protocolos do pós-processamento (v1, 13 pontos; v2, 301 pontos): modelo, fonte e hash das previsões, filtro (tamanho, $\sigma$, limiar), o que não se faz, uma execução. Lidos por \cod{postproc_validation}. \\
+\cod{authorizations/}\allowbreak \cod{*.json} & Autorizações escritas, uma por uso de um conjunto reservado (ver abaixo). \\
+\bottomrule
+\end{longtable}}
+
+\textbf{Exemplo de campos (configuração).} \cod{windows_j50.json} tem: \cod{stage = "development"}, \cod{variant = "J50"}, \cod{seed = 42}, os caminhos do treino e do manifesto, \cod{output_dir}, \cod{window_length = 64}, \cod{overlap = 0.5}, \cod{batch_size = 32}, \cod{lr = 0.001}, \cod{max_epochs = 300}, \cod{time_budget_}\allowbreak \cod{seconds = 2700} e \cod{device = "cpu"}.
+
+\textbf{Exemplo de campos (protocolo).} \cod{selection_}\allowbreak \cod{protocol.json} tem \cod{id}, \cod{declarado_antes_}\allowbreak \cod{de_abrir_o_test}, \cod{conjunto = "test"}, \cod{criterio_epoca} (menor perda por ponto; empate: a menor época), \cod{criterio_limiar} (grelha 0,05 a 0,95, maior média dos F1; empate: o mais próximo de 0,5), \cod{rondas = 1}, \cod{regra_de_fronteira} (épocas maiores ou iguais a 291) e uma lista \cod{proibido}.
+
+\textbf{Autorizações (\cod{authorizations/}).} São o mecanismo que impede o desenvolvimento de tocar nos conjuntos reservados. Cada ficheiro tem: \cod{id}, quem concedeu e em que data, \cod{conjuntos_}\allowbreak \cod{autorizados} (\cod{test} e/ou \cod{validation}), \cod{finalidade} (\cod{selecao}, \cod{medicao_final}, \cod{reproducao}, \cod{diagnostico}, \cod{galeria_viagens}, \cod{figuras_relatorio}\ldots), \cod{max_rondas} (quantas aberturas), \cod{validation_}\allowbreak \cod{autorizado}, as decisões que cobre, a citação literal do utilizador e uma nota do que \emph{não} cobre. O código (\cod{check_access} e as verificações dos programas de figuras) compara a finalidade com o papel do conjunto, conta as aberturas já registadas em \cod{results/}\allowbreak \cod{access_log.}\allowbreak \cod{jsonl} e recusa quando se esgotam. Exemplo: \cod{test_selection.json} autoriza só o \cod{test}, para a finalidade \cod{selecao}, com uma ronda e \cod{validation_}\allowbreak \cod{autorizado = false}; \cod{validation_}\allowbreak \cod{final.json} autoriza só o \cod{validation}, para a \cod{medicao_final}, com uma ronda e \cod{validation_}\allowbreak \cod{autorizado = true}. Uma flag de configuração ou uma decisão do agente \emph{não} concede autorização; só a escrita pelo utilizador.
+
+\subsection{\texorpdfstring{\protect\cod{codigo/modelos/}}{codigo/modelos/}}
+Os modelos congelados e a referência para a reprodução (gerados por \cod{export_reference}).
+
+{\small
+\begin{longtable}{@{}p{0.38\textwidth}p{0.57\textwidth}@{}}
+\toprule
+Ficheiro & O que é \\
+\midrule
+\endhead
+\cod{baseline.pt}, \cod{j0.pt}, \cod{j50.pt} & Os três checkpoints congelados (pesos, scaler, configuração, época, canais de entrada), copiados de \cod{results/}. Não foram abertos para este documento. \\
+\cod{modelos.json} & Para cada modelo: ficheiro, SHA-256, época, limiar e data de congelação (por exemplo, a baseline tem época \resBsEpoca{} e limiar \resBsLimiar{}). \cod{rp.load_models} usa-o para confirmar o hash antes de carregar. \\
+\cod{resultados_de_}\allowbreak \cod{referencia.json} & Os valores que as execuções originais gravaram, em grupos: \cod{meta}, \cod{dados}, \cod{anomalias_treino}, \cod{modelo}, \cod{treino}, \cod{teste}, \cod{limiares}, \cod{validacao}, \cod{filtro_validacao}, \cod{filtro_teste} e \cod{erros}. É o que \cod{rp.final_check} compara com o que o notebook calcula. \\
+\bottomrule
+\end{longtable}}
+
+\paragraph{Perguntas prováveis}
+\begin{itemize}
+  \item \emph{O que impede de abrir o \cod{validation} por engano?} Sem um ficheiro de autorização com \cod{validation_}\allowbreak \cod{autorizado = true}, a finalidade certa e rondas por gastar, \cod{check_access} levanta \cod{PermissionError}; e cada abertura fica registada.
+  \item \emph{Onde está declarado o critério de escolha da época e do limiar?} Em \cod{selection_}\allowbreak \cod{protocol.json} (e nas versões para janelas e para a medição final), com a marca \cod{declarado_antes_}\allowbreak \cod{de_abrir_o_test}.
+  \item \emph{Porque guardar os modelos no repositório?} Para que \cod{reproducao.ipynb} não precise de treinar nem de \cod{results/}; o SHA-256 em \cod{modelos.json} prova que são os modelos originais.
+\end{itemize}

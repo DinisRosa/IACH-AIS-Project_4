@@ -1,0 +1,861 @@
+%%%% codigo_parte1.tex -- Parte 1: divisao_dados, limpeza_dados, cnn_comum, avaliacao (REV-113)
+%%%% Fragmento sem preâmbulo; incluído com \input em explicacao_codigo.tex.
+\begingroup\setlength{\emergencystretch}{4em}\raggedright
+
+%==============================================================================
+\section{Divisão dos dados (\texttt{divisao\_dados})}
+%==============================================================================
+
+Esta pasta é o \emph{primeiro} passo do projeto: antes de olhar para os dados, as \resDadosViagens{} viagens são repartidas por treino, validação e teste (70/15/15, pelo ID completo da viagem, seed 42). Corresponde à Secção~3 do relatório (Dados e preparação) e à Secção~5 (Protocolo experimental, «Divisão dos dados e papel de cada conjunto»). Os três programas só leem a coluna \cod{id} do CSV ou o próprio manifesto; nunca leem rótulos nem características.
+
+\begin{lstlisting}[language={}]
+data/123_fishing_trajs.csv --(create_split_manifest)--> codigo/manifests/split_manifest_seed42.csv
+        |                                                       |
+        +--(verify_trip_count: confere ids do CSV == ids do manifesto)--+
+                                                                |
+                         (count_shared_vessels: navios repartidos por conjuntos)
+\end{lstlisting}
+
+O manifesto (\cod{id,split}) é o objeto central: todos os módulos seguintes (limpeza, treino, avaliação) consultam-no para saber a que conjunto pertence cada viagem. Está versionado no git, por isso o programa que o cria \emph{não} se repete.
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{create\_split\_manifest.py}}
+\modulo{codigo/src/ais/divisao_dados/create_split_manifest.py}
+
+\paragraph{Para que serve.} Atribui cada ID único de viagem a \cod{train}, \cod{validation} ou \cod{test} e grava o CSV \cod{id,split}. As constantes do módulo são \cod{SEED = 42}, \cod{PROPORTIONS} (0,70, 0,15 e 0,15), \cod{DATA_PATH = data/123_fishing_trajs.csv} e \cod{MANIFEST_PATH = codigo/manifests/split_manifest_seed42.csv}.
+
+\paragraph{Comando.} Não tem argumentos (argparse); corre-se a partir da raiz do projeto:
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.divisao_dados.create_split_manifest
+\end{lstlisting}
+Lê só a coluna \cod{id} de \cod{data/123_}\allowbreak \cod{fishing_trajs.}\allowbreak \cod{csv}; escreve o manifesto e imprime a seed, as proporções, o número de IDs e de linhas e as contagens por conjunto. Não abre conjuntos reservados nem exige autorização (não lê rótulos).
+
+\funcao{read_ids_and_row_counts}{read_ids_and_row_counts(path: Path) -> tuple[dict[str, int], int]}
+\begin{itemize}
+  \item \textbf{O que faz:} percorre o CSV linha a linha com \cod{csv.reader}, localiza a coluna \cod{id} no cabeçalho e conta quantas linhas tem cada ID. Levanta \cod{ValueError} se não houver coluna \cod{id} ou se alguma linha tiver o ID vazio.
+  \item \textbf{Devolve:} um dicionário \{ID: número de linhas\} e o total de linhas de dados.
+  \item \textbf{Onde é usada:} em \cod{main()} e em \cod{ais.reproducao.}\allowbreak \cod{reproduce} (que repete a divisão para confirmar que dá o manifesto guardado; é essa função que os notebooks chamam).
+  \item \textbf{Porquê assim:} lê só o ID e nada mais, como exige o \cod{AGENTS.md} (dividir antes de explorar, com leitura técnica mínima).
+\end{itemize}
+
+\funcao{assign_splits}{assign_splits(unique_ids: list[str]) -> dict[str, str]}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) ordena os IDs alfabeticamente; (2) baralha-os com \cod{random.Random(42)}; (3) calcula \cod{n_validation = round(N*0.15)} e \cod{n_test = round(N*0.15)}; (4) o treino fica com o resto, \cod{N - n_validation - n_test}; (5) os primeiros \cod{n_train} IDs do baralhado vão para treino, os seguintes para validação e os últimos para teste.
+  \item \textbf{Resultado:} treino com \resDadosViagensTreino{} das \resDadosViagens{} viagens.
+  \item \textbf{Onde é usada:} \cod{main()} e \cod{ais.reproducao.}\allowbreak \cod{reproduce}.
+  \item \textbf{Porquê assim:} ordenar \emph{antes} de baralhar torna o resultado independente da ordem das linhas do CSV; só a seed decide. O treino recebe o resto para que as três partes somem exatamente \(N\). A divisão é por \emph{viagem} (ID completo), nunca por ponto: todas as linhas de um ID ficam no mesmo conjunto (não há vazamento entre pontos da mesma viagem). Viagens diferentes do mesmo navio podem ficar em conjuntos distintos (decisão do utilizador), por isso não se afirma generalização a navios inéditos.
+\end{itemize}
+\begin{lstlisting}
+ordered = sorted(unique_ids)
+rng = random.Random(SEED)
+rng.shuffle(ordered)
+n_validation = round(n_total * PROPORTIONS["validation"])
+n_test = round(n_total * PROPORTIONS["test"])
+n_train = n_total - n_validation - n_test
+\end{lstlisting}
+
+\funcao{validate}{validate(assignment: dict[str, str], counts: dict[str, int], total_rows: int) -> dict[str, int]}
+\begin{itemize}
+  \item \textbf{O que faz:} verifica que o conjunto de IDs atribuídos é exatamente o conjunto de IDs do CSV (nenhum em falta nem a mais) e que a soma das linhas por conjunto é igual ao total de linhas (nenhuma linha se perde). Levanta \cod{AssertionError} se falhar.
+  \item \textbf{Devolve:} um dicionário com \cod{ids_train}, \cod{ids_validation}, \cod{ids_test} e \cod{rows_train}, \cod{rows_validation}, \cod{rows_test}.
+  \item \textbf{Onde é usada:} \cod{main()} e \cod{ais.reproducao.}\allowbreak \cod{reproduce} (a confirmação do notebook). Nota: o nome \cod{validate} é muito genérico; o grep encontra também funções com o mesmo nome noutros módulos, que não são esta.
+\end{itemize}
+
+\funcao{write_manifest}{write_manifest(assignment: dict[str, str], path: Path) -> None}
+\begin{itemize}
+  \item \textbf{O que faz:} cria a pasta de destino se for preciso e escreve o CSV com cabeçalho \cod{id,split}, uma linha por viagem, \emph{ordenadas por ID}.
+  \item \textbf{Onde é usada:} só em \cod{main()}.
+\end{itemize}
+
+\funcao{main}{main() -> int}
+\begin{itemize}
+  \item \textbf{O que faz:} se o CSV não existir, escreve um erro em \cod{stderr} e devolve 1. Caso contrário: conta IDs e linhas, atribui os conjuntos, valida, grava o manifesto e imprime o resumo. Devolve 0.
+  \item \textbf{Onde é usada:} é o ponto de entrada (\cod{raise SystemExit(main())}).
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{verify\_trip\_count.py}}
+\modulo{codigo/src/ais/divisao_dados/verify_trip_count.py}
+
+\paragraph{Para que serve.} Confirma que o ficheiro de dados tem as \resDadosViagens{} viagens esperadas e que o conjunto dos seus IDs é \emph{igual} ao do manifesto.
+
+\paragraph{Comando.} Sem argumentos:
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.divisao_dados.verify_trip_count
+\end{lstlisting}
+Lê a coluna \cod{id} do CSV e do manifesto; não escreve nada, só imprime: linhas, IDs únicos, IDs do ficheiro fora do manifesto e vice-versa, e uma linha \cod{RESULTADO}. Não lê conjuntos reservados.
+
+\funcao{count_ids}{count_ids(path: Path) -> tuple[set[str], int]}
+\begin{itemize}
+  \item \textbf{O que faz:} abre o CSV, procura a coluna \cod{id} no cabeçalho (\cod{header.index("id")}, que dá \cod{ValueError} se faltar) e devolve o conjunto de IDs (com \cod{strip()}) e o número de linhas de dados.
+  \item \textbf{Onde é usada:} duas vezes em \cod{main()}: sobre o CSV de dados e sobre o manifesto (que também tem uma coluna \cod{id}, daí a mesma função servir).
+  \item \textbf{Nota:} ao contrário de \cod{read_ids_and_}\allowbreak \cod{row_counts}, não recusa IDs vazios.
+\end{itemize}
+
+\funcao{main}{main() -> int}
+\begin{itemize}
+  \item \textbf{O que faz:} devolve 1 se faltar o CSV ou o manifesto; imprime as contagens; considera «OK» se o número de IDs for \cod{EXPECTED_TRIPS = 123} \emph{e} o conjunto de IDs do ficheiro for igual ao do manifesto. Devolve 0 se OK, 2 caso contrário.
+  \item \textbf{Nota:} o valor 123 e a mensagem «OK (123 viagens, manifesto coincide)» estão escritos no código; se o dataset mudasse, teria de se alterar o código.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{count\_shared\_vessels.py}}
+\modulo{codigo/src/ais/divisao_dados/count_shared_vessels.py}
+
+\paragraph{Para que serve.} Mede quantas viagens de validação e de teste pertencem a navios que também têm viagens no treino (e a sobreposição de navios entre validação e teste). Serve para dizer com honestidade que a divisão é por viagem e \emph{não} por navio. O navio de um ID é tudo o que vem antes do \emph{último} hífen (ID \cod{NAVIO-VIAGEM}).
+
+\paragraph{Comando.}
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.divisao_dados.count_shared_vessels \
+    [--manifest CAMINHO.csv] [--output CAMINHO.json]
+\end{lstlisting}
+Por omissão lê o manifesto \cod{codigo/}\allowbreak \cod{manifests/split_}\allowbreak \cod{manifest_seed42.}\allowbreak \cod{csv} (só as colunas \cod{id} e \cod{split}) e escreve \cod{results/shared_}\allowbreak \cod{vessels/summary.}\allowbreak \cod{json}, que também imprime. Como só usa o manifesto, não abre dados nem exige autorização.
+
+\funcao{vessel_of}{vessel_of(trip_id: str) -> str}
+\begin{itemize}
+  \item \textbf{O que faz:} \cod{str(trip_id).strip().rsplit("-", 1)[0]}: corta no último hífen e devolve a parte da esquerda. Um ID sem hífen é tratado como navio inteiro.
+  \item \textbf{Onde é usada:} em \cod{count_shared_vessels} e nos testes (\cod{tests/divisao_}\allowbreak \cod{dados/test_}\allowbreak \cod{count_shared_}\allowbreak \cod{vessels.py}).
+\end{itemize}
+
+\funcao{_safe_fraction}{_safe_fraction(part: int, whole: int) -> float | None}
+Devolve \cod{part / whole}, ou \cod{None} se \cod{whole == 0} (nunca finge um zero).
+
+\funcao{_split_stats}{_split_stats(trips: pd.DataFrame, other_vessels: set[str]) -> dict}
+Para um conjunto de viagens: número de viagens, navios distintos, quantas viagens têm o navio em \cod{other_vessels} e a fração correspondente. Usa as chaves \cod{viagens}, \cod{navios_distintos}, \cod{viagens_com_}\allowbreak \cod{navio_no_treino}, \cod{fracao_viagens_}\allowbreak \cod{com_navio_no_}\allowbreak \cod{treino}. Chamada duas vezes por \cod{count_shared_vessels} (validação e teste, sempre contra os navios do treino).
+
+\funcao{count_shared_vessels}{count_shared_vessels(manifest_df: pd.DataFrame, provenance: dict | None = None) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} valida que o DataFrame tem as colunas \cod{id} e \cod{split}; calcula o navio de cada ID; separa as viagens por conjunto e constrói os conjuntos de navios de treino, validação e teste. Devolve (a) \cod{conjuntos}: estatísticas de validação e de teste face ao treino; (b) \cod{validation_vs_test}: navios partilhados e quantas viagens de cada um têm o navio no outro; (c) \cod{proveniencia}.
+  \item \textbf{Onde é usada:} em \cod{build_summary} e nos testes.
+  \item \textbf{Porquê assim:} é uma função pura (recebe um DataFrame), por isso é testável com dados sintéticos sem tocar em ficheiros.
+\end{itemize}
+
+\funcao{_sha256}{_sha256(path: Path) -> str}
+Calcula o SHA-256 de um ficheiro, lendo-o em blocos de 1~MiB (para não o carregar todo em memória). Serve para registar a proveniência do manifesto.
+
+\funcao{build_summary}{build_summary(manifest_path: Path) -> dict}
+Lê o manifesto (\cod{usecols=["id","split"]}, tudo como texto), constrói a proveniência (caminho, SHA-256 e data UTC) e chama \cod{count_shared_vessels}. Usada em \cod{main()} e nos testes.
+
+\funcao{main}{main(argv: list[str] | None = None) -> int}
+Define o argparse (\texttt{-{}-manifest}, \texttt{-{}-output}), calcula o sumário, cria a pasta de saída, escreve o JSON (UTF-8, indentado) e imprime-o. Devolve 0. O parâmetro \cod{argv} existe para poder ser chamada nos testes.
+
+\paragraph{Perguntas prováveis.}
+\begin{description}
+  \item[Porque dividir por viagem e não por navio?] Foi decisão do utilizador (documentada no \cod{AGENTS.md}); consequência: viagens do mesmo navio podem estar em conjuntos diferentes, por isso não se afirma generalização a navios inéditos. \cod{count_shared_}\allowbreak \cod{vessels.py} existe para quantificar essa partilha.
+  \item[Como se garante que não há vazamento entre treino e teste?] Todas as linhas de um ID ficam no mesmo conjunto (a atribuição é por ID, \cod{assign_splits}) e \cod{validate} confirma cobertura total e conservação das linhas. Depois, o código de treino recusa ficheiros que não sejam de treino (\cod{load_training_data}).
+  \item[Porque ordenar antes de baralhar?] Para o resultado depender só da seed e não da ordem do CSV; com a mesma seed e os mesmos IDs obtém-se sempre o mesmo manifesto.
+  \item[O que acontece se o dataset mudar?] \cod{verify_trip_count} falha (devolve 2), porque o número esperado (123) e o conjunto de IDs do manifesto deixam de coincidir.
+\end{description}
+
+%==============================================================================
+\section{Limpeza dos dados (\texttt{limpeza\_dados})}
+%==============================================================================
+
+Segundo passo: transformar o CSV em bases limpas por conjunto (Secção~3 do relatório, «Preparação»; \cod{documentacao/}\allowbreak \cod{processo/01_}\allowbreak \cod{dados_e_}\allowbreak \cod{preparacao.md}). As características de entrada da rede (velocidade, variação de rumo, intervalo de tempo) são \emph{recalculadas} a partir de \cod{x}, \cod{y} e \cod{t} de cada viagem, em vez de usar as colunas originais. Os outros dois programas desta pasta são diagnósticos feitos \emph{só no treino}.
+
+\begin{lstlisting}[language={}]
+CSV + manifesto --(build_clean_dataset --split S)--> data/123_fishing_trajs_clean_S.parquet
+                                                       results/clean_S/summary.json
+CSV (so ids de treino) --(check_units_train)--> results/units_check_train/ (hipoteses de unidades)
+clean_train.parquet --(count_anomalies_train)--> results/anomalies_train/ (so diagnostico)
+\end{lstlisting}
+
+Regra central: \emph{nenhuma linha é removida}. O primeiro ponto de cada viagem fica com valores ausentes (NaN) nas grandezas que dependem do ponto anterior; marcar ou remover anomalias seria uma decisão separada, com regra registada. A ordem é sempre \cod{id}, \cod{t}, \cod{point_id}, e \cod{point_id} é o número da linha de dados no CSV original (1 = primeira linha de dados).
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{build\_clean\_dataset.py}}
+\modulo{codigo/src/ais/limpeza_dados/build_clean_dataset.py}
+
+\paragraph{Para que serve.} Constrói a base limpa de \emph{um} conjunto (cada conjunto só com as suas viagens, a partir do manifesto; nunca se misturam). Copia as bases \cod{x}, \cod{y}, \cod{t}, \cod{distanceToShore}, o \cod{label} e acrescenta \cod{target} (1 = pesca, 0 = navegação) e cinco colunas calculadas: \cod{time_gap_calc_s}, \cod{distance_gap_calc_m}, \cod{bearing_calc_deg}, \cod{signed_turn_calc_deg}, \cod{speed_calc_mps}.
+
+\paragraph{Comando.}
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.build_clean_dataset --split train
+# --split aceita train (por omissao), validation ou test
+\end{lstlisting}
+Lê \cod{data/123_}\allowbreak \cod{fishing_trajs.}\allowbreak \cod{csv} e o manifesto; escreve \cod{data/123_}\allowbreak \cod{fishing_trajs_}\allowbreak \cod{clean_<split>.}\allowbreak \cod{parquet} e \cod{results/clean_}\allowbreak \cod{<split>/summary.}\allowbreak \cod{json} (diagnóstico, SHA-256 dos ficheiros e seed). Devolve 1 se faltarem ficheiros e 2 se os IDs encontrados não coincidirem com os do manifesto.
+
+\paragraph{Conjuntos reservados.} Com \texttt{-{}-split validation} ou \texttt{-{}-split test} o programa constrói as bases desses conjuntos (usa os seus rótulos para criar \cod{target}). O \emph{código} não verifica nenhum ficheiro de autorização: a autorização para construir estas bases foi dada pelo utilizador e registada fora do código (REV-015, 2026-11-23), e o valor por omissão é só o treino. A abertura controlada, com autorização e registo, só existe depois, quando se \emph{leem} as bases reservadas (\cod{avaliacao/reserved.py}). Ambiguidade a assinalar: esta é a única porta em que o código não aplica a política de acesso.
+
+\paragraph{Constantes.} \cod{LABEL_TO_TARGET}: \cod{02-fishing} e \cod{04-fishing} $\rightarrow$ 1; \cod{01-sailing}, \cod{03-sailing}, \cod{05-sailing} $\rightarrow$ 0; qualquer outro rótulo gera erro. \cod{RAW_COLUMNS}: as colunas lidas do CSV (as originais \cod{time_gap}, \cod{distance_gap}, \cod{bearing}, \cod{signed_turn} só servem para comparação no diagnóstico).
+
+\funcao{sha256_of}{sha256_of(path: Path) -> str}
+SHA-256 de um ficheiro por blocos de 1~MiB; usado em \cod{main()} para registar a proveniência do CSV, do manifesto e do parquet. (Existe uma cópia equivalente em \cod{avaliacao/reserved.py}, que é a usada pelos módulos de resultados.)
+
+\funcao{load_split_ids}{load_split_ids(manifest: Path, split: str) -> set[str]}
+Lê o manifesto e devolve o conjunto de IDs cujo \cod{split} é o pedido. Usada em \cod{main()} e em \cod{ais.reproducao.}\allowbreak \cod{reproduce}.
+
+\funcao{load_raw}{load_raw(path: Path, train_ids: set[str]) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} lê o CSV em blocos de 200\,000 linhas; a cada linha atribui \cod{point_id} = número da linha de dados em todo o ficheiro (calculado \emph{antes} de filtrar); guarda só as linhas cujo ID está no conjunto pedido; converte \cod{t} para \cod{datetime} e ordena de forma estável por \cod{id}, \cod{t}, \cod{point_id}.
+  \item \textbf{Nota:} o parâmetro chama-se \cod{train_ids} por razões históricas, mas serve para qualquer conjunto.
+  \item \textbf{Onde é usada:} \cod{main()} e \cod{ais.reproducao.}\allowbreak \cod{reproduce}.
+  \item \textbf{Porquê assim:} o \cod{point_id} permite ligar sempre cada previsão ao ponto original, mesmo depois de ordenar; a ordenação estável com \cod{point_id} desempata pontos com o mesmo \cod{t}.
+\end{itemize}
+
+\funcao{wrap_180}{wrap_180(angle: pd.Series) -> pd.Series}
+\begin{itemize}
+  \item \textbf{O que faz:} normaliza um ângulo (graus) para o intervalo \((-180, 180]\). Passos: soma 180, toma o resto da divisão por 360 (em pandas/Python o resto é sempre não negativo, mesmo para valores negativos) e subtrai 180, o que dá \([-180, 180)\); depois troca \(-180\) por \(+180\) para o intervalo ficar aberto à esquerda e fechado à direita. Exemplos: \(190 \rightarrow -170\); \(-190 \rightarrow 170\); \(180 \rightarrow 180\); \(0 \rightarrow 0\). NaN fica NaN.
+  \item \textbf{Porquê:} a diferença entre dois rumos (por exemplo 350\textdegree{} e 10\textdegree) tem de ser a rotação mais curta (\(+20\)), não \(-340\). Sem normalizar, a «variação de rumo» daria saltos falsos de 360\textdegree{} sempre que o rumo passa pelo norte.
+  \item \textbf{Onde é usada:} em \cod{build} e \cod{diagnostics}, e nos testes (\cod{test_build_}\allowbreak \cod{clean_dataset.py}). O \cod{check_units_train.py} tem a sua própria \cod{wrap_180}, ligeiramente diferente (ver aí).
+\end{itemize}
+\begin{lstlisting}
+wrapped = (angle + 180.0) % 360.0 - 180.0
+return wrapped.where(wrapped != -180.0, 180.0)
+\end{lstlisting}
+
+\funcao{build}{build(frame: pd.DataFrame, split: str) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz} (tudo \emph{dentro de cada viagem}, com \cod{groupby("id")}, por isso nunca cruza viagens):
+  \begin{enumerate}
+    \item \cod{shift(1)} de \cod{x}, \cod{y} e \cod{t} dá o ponto anterior da mesma viagem; no 1.º ponto de cada viagem fica NaN.
+    \item \cod{time_gap_calc_s} = diferença de \cod{t} em segundos.
+    \item \cod{distance_gap_calc_m} = \cod{np.hypot(dx, dy)}, distância plana (x, y em metros).
+    \item \cod{bearing_calc_deg} = \texttt{(degrees(arctan2(dx, dy)) + 360) \% 360}: com \cod{dx} primeiro, o ângulo é medido a partir do eixo \(y\) (norte da grelha) no sentido horário, em \([0, 360)\). Exemplos: para norte (\(dx=0, dy>0\)) dá 0\textdegree; para este (\(dx>0, dy=0\)) dá 90\textdegree.
+    \item \cod{signed_turn_calc_deg} = \cod{wrap_180(bearing - bearing do ponto anterior)}, outra vez por viagem. Positivo = o rumo aumentou (viragem para a direita/horária). Como o rumo já precisa do ponto anterior, os \emph{dois} primeiros pontos de cada viagem ficam sem variação de rumo.
+    \item \cod{speed_calc_mps} = distância / tempo (m/s), mas só onde \(\Delta t > 0\); com \(\Delta t = 0\) fica NaN (evita infinitos).
+  \end{enumerate}
+  Antes disso verifica que todos os rótulos são conhecidos (senão \cod{ValueError}) e cria \cod{target} (\cod{int8}).
+  \item \textbf{Onde é usada:} \cod{main()}, \cod{ais.reproducao.}\allowbreak \cod{reproduce}, a galeria de viagens (\cod{build_trip_gallery}) e os testes.
+  \item \textbf{Porquê assim:} calcular tudo a partir de \cod{x}, \cod{y}, \cod{t} dá coerência interna (após qualquer exclusão futura, recalcular); \cod{distanceToShore} é copiada porque não há referência para a recalcular. Nenhuma linha é removida.
+  \item \textbf{Comportamento a ter em conta:} para dois pontos consecutivos iguais (\(dx=dy=0\)), \cod{arctan2(0, 0)} é 0 em NumPy, logo o rumo calculado fica 0\textdegree{} (o código não trata este caso à parte), e a variação de rumo ao redor de pontos parados pode ser grande sem significado físico. É consequência direta da fórmula; não há tratamento específico.
+\end{itemize}
+\begin{lstlisting}
+dx = frame["x"] - x_prev;  dy = frame["y"] - y_prev
+out["distance_gap_calc_m"] = np.hypot(dx, dy)
+out["bearing_calc_deg"] = (np.degrees(np.arctan2(dx, dy)) + 360.0) % 360.0
+bearing_prev = out.groupby("id", sort=False)["bearing_calc_deg"].shift(1)
+out["signed_turn_calc_deg"] = wrap_180(out["bearing_calc_deg"] - bearing_prev)
+\end{lstlisting}
+
+\funcao{diagnostics}{diagnostics(out: pd.DataFrame, raw: pd.DataFrame) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} compara as colunas recalculadas com as originais do CSV (\cod{time_gap}, \cod{distance_gap}, \cod{bearing}, \cod{signed_turn}) e conta: linhas, viagens, primeiros pontos sem anterior, pares com \cod{time_gap} zero, linhas com \cod{(id, t)} repetido, contagem de \cod{target} e fração de pares em que as duas versões diferem (acima de 1e-6 s, 1e-3 m, 1\textdegree), mais mediana e percentil 95 da diferença de rumo. A função interna \cod{share} calcula a fração ignorando NaN.
+  \item \textbf{Onde é usada:} \cod{main()} (vai para o \cod{summary.json}), \cod{ais.reproducao.}\allowbreak \cod{reproduce} e, via esse JSON, os módulos que geram os números do relatório.
+  \item \textbf{Porquê:} é só relatório: não altera a base. Justifica no texto que o recálculo coincide com as colunas originais (macros do relatório \texttt{\textbackslash resPrepCoincide} etc.).
+\end{itemize}
+
+\funcao{main}{main() -> int}
+Define o argparse (\texttt{-{}-split}, choices \cod{train/validation/test}, default \cod{train}), verifica a existência de CSV e manifesto, carrega os IDs do conjunto, lê, constrói, calcula o diagnóstico, \emph{confirma que os IDs obtidos são exatamente os do manifesto} (senão devolve 2), grava o parquet e o \cod{summary.json} (com \cod{created_utc}, SHA-256 do CSV, do manifesto e do resultado, e a seed) e imprime o diagnóstico.
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{check\_units\_train.py}}
+\modulo{codigo/src/ais/limpeza_dados/check_units_train.py}
+
+\paragraph{Para que serve.} Antes de recalcular as variáveis, confirmar com dados de \emph{treino} as hipóteses sobre unidades: \cod{x,y} em metros (a distância plana entre pontos consecutivos deve ser quase igual à distância haversine calculada de longitude/latitude); \cod{distance_gap} em metros; \cod{time_gap} em segundos; \cod{euc_speed} em nós (mas também testa m/s e km/h); \cod{bearing} em graus com convenção de azimute; \cod{signed_turn} coerente com a variação de \cod{bearing}. \cod{distanceToShore} não tem referência interna, por isso só é descrita e fica marcada como «não confirmada».
+
+\paragraph{Comando.}
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.check_units_train
+\end{lstlisting}
+Sem argumentos. Lê o CSV em blocos mas guarda \emph{apenas} as linhas dos IDs de treino (as de validação e teste são descartadas logo a seguir a ler o \cod{id}); escreve 8 gráficos PNG e \cod{summary.json} em \cod{results/units_}\allowbreak \cod{check_train/}. Não abre conjuntos reservados.
+
+\funcao{sha256_of}{sha256_of(path: Path) -> str}
+Igual à de \cod{build_clean_dataset}; regista o SHA-256 dos dados e do manifesto no sumário.
+
+\funcao{load_train_ids}{load_train_ids(manifest: Path) -> set[str]}
+Conjunto de IDs com \cod{split == "train"} no manifesto.
+
+\funcao{load_train_rows}{load_train_rows(data: Path, train_ids: set[str]) -> pd.DataFrame}
+Lê o CSV por blocos (200\,000 linhas) com as colunas de \cod{COLUMNS}, conta o total de linhas lidas, mantém só as de treino, converte \cod{t} e ordena por \cod{id}, \cod{t}. \emph{Devolve na verdade um par} \cod{(DataFrame, total_de_linhas)}, apesar de a anotação dizer só \cod{pd.DataFrame} (inconsistência menor).
+
+\funcao{haversine_m}{haversine_m(lat1, lon1, lat2, lon2)}
+Distância ao longo da superfície de uma esfera de raio \cod{EARTH_RADIUS_M = 6\,371\,008,8} m entre dois pontos (lat/lon em graus), pela fórmula de haversine, vetorizada em NumPy. É a «verdade» geodésica contra a qual se compara a distância plana.
+
+\funcao{initial_bearing_deg}{initial_bearing_deg(lat1, lon1, lat2, lon2)}
+Azimute inicial (graus a partir do norte, \([0,360)\)) de um ponto para o seguinte, em coordenadas geográficas. Serve para ver se o \cod{bearing} original usa a convenção de azimute.
+
+\funcao{wrap_180}{wrap_180(angle)}
+Versão curta: \texttt{(angle + 180) \% 360 - 180}, ou seja, intervalo \([-180, 180)\). Difere da de \cod{build_clean_dataset} (que fecha o intervalo em +180); para este diagnóstico a diferença não tem efeito prático, mas é uma inconsistência de convenção.
+
+\funcao{describe}{describe(values: np.ndarray) -> dict}
+Resumo de uma distribuição: contagem, mediana, percentis 5 e 95, mínimo e máximo, só sobre valores finitos (\cod{n = 0} se não houver nenhum).
+
+\funcao{build_consecutive}{build_consecutive(frame: pd.DataFrame) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} constrói a tabela de \emph{pares de pontos consecutivos}: \cod{prev = frame.shift(1)}, e calcula \cod{dt_s}, \cod{hav_m}, \cod{xy_m}, \cod{bearing_calc_deg} (geodésico) ao lado das colunas originais. Só mantém as linhas em que o ID é igual ao da linha anterior (\cod{same}), \emph{por isso nunca cruza viagens}.
+  \item \textbf{Onde é usada:} só em \cod{main()}.
+\end{itemize}
+
+\funcao{main}{main() -> int}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) lê os dados de treino; (2) constrói os pares e retira os de \(\Delta t \le 0\); (3) calcula razões de escala (\cod{xy/hav}, \cod{distance_gap/hav}, \cod{distance_gap/xy}, \cod{time_gap/dt}, \cod{euc_speed} contra \cod{distance_gap/time_gap}); (4) a diferença de \cod{bearing} em relação ao azimute calculado e a variação de rumo derivada do \cod{bearing} comparada com \cod{signed_turn}; (5) para a velocidade, decide qual dos fatores (1, nós = 1,94384, km/h = 3,6) está mais próximo da razão observada em cada par (distância em escala logarítmica) e regista a fração dos pares que escolhem cada unidade; (6) grava 8 gráficos (histogramas de \(\log_{10}\) das razões, dispersões numa amostra aleatória de 20\,000 pares com seed 42) e o sumário (a função interna \cod{save} fecha a figura e grava o PNG em \cod{OUTPUT_DIR}).
+  \item \textbf{Porquê:} é o que justifica no relatório que as unidades são as assumidas (a hipótese era uma razão de 1,0; os desvios são resumidos no JSON).
+  \item \textbf{Limitação:} a variação de rumo de referência (\cod{bearing.diff()}) é calculada depois de retirar pares com \(\Delta t = 0\), logo, em rigor, pode saltar um par; é só diagnóstico.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{count\_anomalies\_train.py}}
+\modulo{codigo/src/ais/limpeza_dados/count_anomalies_train.py}
+
+\paragraph{Para que serve.} Conta, por viagem do \emph{treino}, dois tipos de pontos suspeitos: \emph{saltos} (par consecutivo com velocidade implícita acima de um limiar, por omissão 30 nós) e \emph{inversões de rumo} (variação de rumo em valor absoluto acima de 170\textdegree). É só diagnóstico (REV-012): \emph{não remove nada}.
+
+\paragraph{Comando.}
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.limpeza_dados.count_anomalies_train [--threshold-kn 30]
+\end{lstlisting}
+Lê \cod{data/123_}\allowbreak \cod{fishing_trajs_}\allowbreak \cod{clean_train.}\allowbreak \cod{parquet} (só treino: se a coluna \cod{split} tiver outro valor além de \cod{train}, aborta com código 2) e escreve em \cod{results/}\allowbreak \cod{anomalies_train/}: \cod{per_trip.csv}, \cod{summary.json}, \cod{jumps_per_trip.png} e \cod{inversions_per_}\allowbreak \cod{trip.png}. Não abre conjuntos reservados.
+
+\funcao{count_per_trip}{count_per_trip(frame: pd.DataFrame, threshold_kn: float, turn_deg: float = TURN_DEG) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} converte \cod{speed_calc_mps} para nós (\(\times 1{,}94384\)); marca \emph{salto} se \(\text{velocidade} > \text{limiar}\) e \emph{inversão} se \(|\text{variação de rumo}| > \text{turn\_deg}\); só conta onde o valor existe (pares válidos, não NaN). Agrupa por \cod{id} e soma.
+  \item \textbf{Devolve:} uma linha por viagem com \cod{id}, \cod{pontos_total}, \cod{pares_velocidade}, \cod{pares_rumo}, \cod{saltos}, \cod{inversoes}, \cod{pct_saltos}, \cod{pct_inversoes}.
+  \item \textbf{Onde é usada:} \cod{main()}, \cod{ais.reproducao.}\allowbreak \cod{reproduce} e \cod{tests/limpeza_}\allowbreak \cod{dados/test_}\allowbreak \cod{count_anomalies_}\allowbreak \cod{train.py}.
+\end{itemize}
+
+\funcao{describe}{describe(series: pd.Series) -> dict}
+Total, média, mediana, mínimo, máximo, desvio-padrão amostral (\cod{ddof=1}) e número de viagens com pelo menos 1 ocorrência. Só é usada neste módulo (a \cod{describe} de \cod{check_units_train} é outra função).
+
+\funcao{summary}{summary(per_trip: pd.DataFrame, threshold_kn: float) -> dict}
+Junta o limiar usado, o número de viagens, os totais de pares, \cod{describe} de saltos e de inversões, e as taxas por mil pares. Usa a constante \cod{TURN_DEG} (e não o parâmetro \cod{turn_deg} de \cod{count_per_trip}), pelo que, se se mudasse \cod{turn_deg}, o sumário continuaria a indicar 170\textdegree. Usada em \cod{main()} e (como \cod{anomaly_summary}) em \cod{reproduce}.
+
+\funcao{histogram}{histogram(values: pd.Series, title: str, xlabel: str, path: Path) -> None}
+Desenha e grava o histograma do número de ocorrências por viagem, com linhas verticais da média e da mediana (classes de largura 1 se o máximo for ao máximo 60, senão 40 classes). Só em \cod{main()}.
+
+\funcao{main}{main() -> int}
+argparse com \texttt{-{}-threshold-kn} (por omissão 30). Verifica que o parquet existe (1) e que é só treino (2), calcula, grava as quatro saídas e imprime a tabela e o sumário.
+
+\paragraph{Perguntas prováveis.}
+\begin{description}
+  \item[Porque recalcular velocidade e rumo em vez de usar as colunas do CSV?] Para garantir unidades, convenção e tratamento de bordas conhecidos e consistentes (tudo derivado de \cod{x}, \cod{y}, \cod{t} dentro da viagem); a comparação com as originais fica registada no diagnóstico.
+  \item[O que acontece ao primeiro ponto de cada viagem?] Fica com NaN em tempo, distância, velocidade e rumo; o 2.º ponto também fica sem variação de rumo. Não se apaga o ponto; na rede, um canal de máscara indica a ausência (ver \cod{apply_scaler}).
+  \item[Removeram-se anomalias?] Não. \cod{count_anomalies_train} só conta; nenhuma linha é removida em lado nenhum.
+  \item[Como se calcula a variação de rumo com sinal?] Diferença entre o rumo atual e o anterior, normalizada para \((-180, 180]\) com \cod{wrap_180}, para tomar sempre a rotação mais curta; positivo = o rumo aumenta (sentido horário).
+  \item[Estas verificações tocam em validação/teste?] \cod{check_units_train} descarta essas linhas logo ao ler o ID; \cod{count_anomalies_train} recusa uma base que não seja só treino. Só \cod{build_clean_dataset --split validation|test} as processa (por autorização registada, REV-015).
+\end{description}
+
+%==============================================================================
+\section{Partes comuns da CNN (\texttt{cnn\_comum})}
+%==============================================================================
+
+É o «motor» partilhado pela baseline (viagem completa) e pelas janelas J0/J50: preparar as sequências, a rede, o treino e a inferência (Secção~4 do relatório, «CNN 1D», e Secção~5, «Treino»). São módulos de biblioteca: não se correm; são importados por \cod{modelo_baseline/}, \cod{modelo_janelas/}, \cod{reproducao/} e pelos testes. Fluxo típico (a baseline):
+
+\begin{lstlisting}[language={}]
+config.load_phase1_config            (JSON validado: so treino, so "development")
+ -> data.load_training_data          (recusa ficheiros nao-treino)
+ -> data.validate_training_data      (estrutura, ordem, padrao de NaN)
+ -> data.build_full_sequences        (1 sequencia por viagem, [4,N])
+ -> data.create_internal_training_split (opcional: treino/monitor por ID)
+ -> data.fit_scaler (so no treino) -> data.apply_scaler  ([7,N])
+ -> data.build_sequence_loader       (batch_size=1)
+ -> model.build_cnn -> training.train_model (train_one_epoch, evaluate_training_subset)
+ -> artifacts.save_checkpoint / load_checkpoint
+ -> inference.predict -> inference.tables_for
+\end{lstlisting}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{config.py}}
+\modulo{codigo/src/ais/cnn_comum/config.py}
+
+\paragraph{Para que serve.} Lê e valida o JSON de configuração do treino (\cod{codigo/configs/}\allowbreak \cod{phase1_select.}\allowbreak \cod{json}). Existe para que \emph{uma configuração nunca consiga abrir validação ou teste}: uma flag aqui não concede acesso (\cod{AGENTS.md} §3).
+
+\funcao{load_phase1_config}{load_phase1_config(path) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} lê o JSON; compara as chaves com \cod{REQUIRED} (\cod{stage}, \cod{seed}, \cod{train_path}, \cod{split_manifest_path}, \cod{output_dir}, \cod{internal_}\allowbreak \cod{monitor_fraction}, \cod{lr}, \cod{max_epochs}, \cod{patience}, \cod{min_delta}, \cod{threshold}, \cod{time_budget_seconds}, \cod{device}) e \cod{OPTIONAL} (\cod{checkpoint_every_epoch}, por omissão \cod{False}); recusa chaves em falta ou desconhecidas; verifica tipos (um \cod{bool} não vale como número; um inteiro vale como \cod{float}); exige \cod{stage == "development"}; exige que o nome do ficheiro de \cod{train_path} contenha \cod{train} e não contenha \cod{validation} nem \cod{test}; valida intervalos (\(\text{lr}>0\), \(\text{max\_epochs}\ge 1\), \(\text{patience}\ge 1\), \(0<\text{threshold}<1\), \(\text{min\_delta}\ge 0\), \(0\le\) fração de monitorização \(<1\)); e \cod{device} em \{\cod{cpu}, \cod{auto}, \cod{cuda}\}.
+  \item \textbf{Onde é usada:} \cod{modelo_baseline/}\allowbreak \cod{train_baseline.}\allowbreak \cod{py} e os testes de treino.
+  \item \textbf{Porquê assim:} falha cedo e com mensagem clara; a decisão de acesso é por \emph{nome de ficheiro} e por \cod{stage}, não por uma flag que alguém possa ligar.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{utils.py}}
+\modulo{codigo/src/ais/cnn_comum/utils.py}
+
+\paragraph{Para que serve.} Reprodutibilidade e escolha do dispositivo. A reprodutibilidade garantida refere-se ao \emph{mesmo ambiente} (versões e hardware); não se promete identidade numérica entre máquinas.
+
+\funcao{set_reproducibility}{set_reproducibility(seed: int, deterministic: bool = True) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} valida \(0 \le \text{seed} \le 2^{32}-1\); fixa \cod{random.seed}, \cod{np.random.seed} e \cod{torch.manual_seed}; pede algoritmos deterministas ao PyTorch com \cod{warn_only=True} (se uma operação não tiver versão determinista, avisa em vez de falhar).
+  \item \textbf{Devolve:} metadados da execução (seed, versões de Python, PyTorch e NumPy, modo determinista, número de threads) que são gravados nos registos de treino.
+  \item \textbf{Onde é usada:} \cod{train_baseline.py}, \cod{train_windows.py}, \cod{ais.reproducao.}\allowbreak \cod{reproduce} e testes.
+  \item \textbf{Porquê:} com a seed 42 fixa, a inicialização dos pesos (feita pelo PyTorch por omissão; não há inicialização manual) e a ordem de visita das viagens repetem-se.
+\end{itemize}
+
+\funcao{select_device}{select_device(requested: str = "cpu") -> torch.device}
+\cod{"cpu"} devolve CPU; \cod{"cuda"} devolve GPU ou levanta \cod{RuntimeError} se não existir (sem recurso silencioso para CPU); \cod{"auto"} usa CUDA só se estiver disponível; qualquer outro valor é \cod{ValueError}. Por omissão e em todas as configurações do projeto: CPU (hardware informado: GPU integrada, sem CUDA). Usada em \cod{train_baseline.py}, \cod{train_windows.py} e testes.
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{data.py}}
+\modulo{codigo/src/ais/cnn_comum/data.py}
+
+\paragraph{Para que serve.} Tudo o que transforma a base limpa de \emph{treino} em tensores: leitura segura, validação, uma sequência por viagem, normalização e carregamento. Regras do módulo: só treino ou dados sintéticos; sem janelas, sem padding, sem truncar, sem reamostrar (a baseline vê a viagem completa).
+
+\paragraph{Constantes importantes.}
+\begin{itemize}
+  \item \cod{FEATURE_COLS = [speed_calc_mps, signed_turn_calc_deg, time_gap_calc_s, distanceToShore]}: as 4 características.
+  \item \cod{MASK_FEATURES}: as 3 primeiras (as que podem faltar).
+  \item \cod{INPUT_CHANNELS}: as 4 características normalizadas seguidas das 3 máscaras \cod{mask_*}: \cod{N_INPUT_CHANNELS = 7} canais, nesta ordem.
+  \item \cod{EXPECTED_NAN_POSITIONS}: onde um NaN é esperado (posição 0 = 1.º ponto da viagem): velocidade e \(\Delta t\) em \(\{0\}\); variação de rumo em \(\{0, 1\}\).
+\end{itemize}
+
+\funcao{load_training_data}{load_training_data(data_path, split_manifest_path) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) olha só para o \emph{nome} do ficheiro, antes de o ler: se contiver \cod{validation} ou \cod{test}, recusa (\cod{ValueError}); se não contiver \cod{train}, recusa; (2) lê o manifesto e exige as colunas \cod{id} e \cod{split}; (3) lê o parquet; (4) se existir a coluna \cod{split}, exige que só tenha \cod{train}; (5) exige que \emph{todos} os IDs constem como \cod{train} no manifesto.
+  \item \textbf{Onde é usada:} \cod{train_baseline.py}, \cod{train_windows.py}, \cod{build_final_results.py}, \cod{build_window_}\allowbreak \cod{results.py} e \cod{tests/cnn_comum/}\allowbreak \cod{test_access_}\allowbreak \cod{policy.py}.
+  \item \textbf{Porquê assim:} é a «porta normal» de dados; só dá acesso a treino. Validação e teste só se abrem por \cod{avaliacao/reserved.py}, com autorização e registo. Dupla verificação (nome + conteúdo/manifesto) para que um erro de nome não passe.
+\end{itemize}
+
+\funcao{validate_training_data}{validate_training_data(df: pd.DataFrame, feature_cols=FEATURE_COLS) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} acumula todas as falhas e levanta um só \cod{ValueError} com todas: colunas em falta; colunas não numéricas; NaN em \cod{id}, \cod{t} ou \cod{point_id}; \cod{point_id} duplicado; \cod{target} que não seja 0/1; ordem — cada ID tem de formar um bloco contíguo e os blocos por ordem crescente de ID, e dentro do ID \cod{t} não decresce e, em empate de \cod{t}, \cod{point_id} cresce; infinitos; e NaN fora das posições esperadas (usa a posição dentro da viagem, \cod{cumcount}).
+  \item \textbf{Devolve:} relatório com \cod{n_rows}, \cod{n_ids}, \cod{n_nan_per_feature}, \cod{target_mean}, \cod{feature_cols}.
+  \item \textbf{Onde é usada:} em todos os programas que preparam sequências (treino, seleção, medição final, resultados) e nos testes.
+  \item \textbf{Porquê assim:} falha cedo e alto, em vez de treinar com dados trocados. Nota: o cálculo de \cod{speed_calc_mps} dá NaN também quando \(\Delta t = 0\) (ver \cod{build}); esta validação trataria isso como NaN inesperado e recusaria a base, em vez de o ignorar em silêncio.
+\end{itemize}
+
+\funcao{build_full_sequences}{build_full_sequences(df: pd.DataFrame, feature_cols=FEATURE_COLS) -> list[dict]}
+\begin{itemize}
+  \item \textbf{O que faz:} um registo por ID (viagem \emph{completa}), pela ordem de primeira aparição (\cod{groupby("id", sort=False)}), com: \cod{id}; \cod{point_ids} (\cod{int64}); \cod{t}; \cod{features_raw} de forma \([4, N]\) (\cod{float32}, transposta; ainda com NaN); \cod{y} de forma \([1, N]\) (\cod{float32}). Não normaliza.
+  \item \textbf{Onde é usada:} em todos os programas de treino e avaliação (\cod{train_baseline}, \cod{select_on_test}, \cod{final_validation}, \ldots) e nos testes de alinhamento.
+  \item \textbf{Porquê:} guardar \cod{point_ids} e \cod{t} ao lado das características é o que permite, no fim, ligar cada previsão ao ponto original.
+\end{itemize}
+
+\funcao{fit_scaler}{fit_scaler(sequences) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} calcula, para cada uma das 4 características, a média e o desvio-padrão \emph{populacional} (\cod{ddof=0}) sobre os valores observados (ignora NaN). Para não concatenar tudo, acumula sequência a sequência pelo método de Chan (junção de médias e somas de desvios quadrados \cod{m2} em \cod{float64}). Se um desvio for 0, usa 1,0 e regista o nome em \cod{std_protected}; se uma característica não tiver nenhum valor observado, levanta erro.
+  \item \textbf{Devolve:} \cod{feature_cols}, \cod{mean}, \cod{std}, \cod{n_observed}, \cod{std_protected}, \cod{ddof}.
+  \item \textbf{Onde é usada:} \cod{train_baseline.py}, \cod{train_windows.py}, \cod{reproduce} e testes. Nunca com validação/teste.
+  \item \textbf{Porquê assim:} \emph{o normalizador é ajustado só nas viagens de treino}: usar também teste/validação seria vazamento de informação para o treino. Depois é aplicado, tal como está, a qualquer outro conjunto.
+\end{itemize}
+\begin{lstlisting}
+tot = n[k] + nb
+delta = mb - mean[k]
+mean[k] += delta * nb / tot
+m2[k] += m2b + delta ** 2 * n[k] * nb / tot
+n[k] = tot
+\end{lstlisting}
+
+\funcao{save_scaler}{save_scaler(scaler: dict, path) -> None}
+Grava o normalizador em JSON (UTF-8, indentado). Usada em \cod{train_baseline} e \cod{train_windows}.
+
+\funcao{load_scaler}{load_scaler(path) -> dict}
+Lê o normalizador de JSON. (Usada nos testes; em produção o normalizador viaja dentro do checkpoint.)
+
+\funcao{apply_scaler}{apply_scaler(sequence: dict, scaler: dict) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) confirma que \cod{feature_cols} do normalizador são as esperadas; (2) calcula \((\text{valor} - \text{média})/\text{desvio}\) em \cod{float64}; (3) \emph{antes} de preencher, regista onde havia NaN e cria 3 canais de máscara (1 = valor ausente, 0 = presente) para as 3 características de \cod{MASK_FEATURES}; (4) substitui os NaN por 0 \emph{no espaço normalizado}; (5) junta as 4 características e as 3 máscaras em \cod{X} de forma \([7, N]\) (\cod{float32}) e devolve uma \emph{cópia} do registo, sem tocar em \cod{y}. Um NaN numa característica sem máscara (\cod{distanceToShore}) é erro.
+  \item \textbf{Onde é usada:} \cod{train_baseline}, \cod{select_on_test}, \cod{final_validation}, \cod{modelo_janelas/}\allowbreak \cod{windows.py} e restantes, e testes.
+  \item \textbf{Porquê assim:} preencher com 0 no espaço normalizado equivale a «a média», mas a máscara diz à rede que aquele valor \emph{não existe} (primeiros pontos de cada viagem), por isso não o confunde com um valor real igual à média. Nenhum ponto é apagado.
+\end{itemize}
+
+\funcao{create_internal_training_split}{create_internal_training_split(sequences, fraction: float, seed: int)}
+\begin{itemize}
+  \item \textbf{O que faz:} separa \emph{por ID completo} as sequências do treino em «treino interno» e «monitorização interna». \cod{fraction} (obrigatória, em \((0,1)\)) é a fração de IDs para monitorização; o número é \cod{round(fraction*n)} limitado a \([1, n-1]\); os IDs de monitorização escolhem-se com uma permutação de \cod{np.random.}\allowbreak \cod{default_}\allowbreak \cod{rng(seed)}; a ordem original mantém-se.
+  \item \textbf{Devolve:} \cod{(train_seqs, monitor_seqs, manifesto)}, com o manifesto \{ID: \cod{train_internal} | \cod{monitor_internal}\}.
+  \item \textbf{Onde é usada:} \cod{train_baseline.py} (só se \cod{internal_monitor_fraction > 0}; na configuração \cod{phase1_select.json} a fração é 0, pelo que a função não é chamada) e testes.
+  \item \textbf{Porquê:} permite ajustar o normalizador \emph{depois} desta separação, só nas viagens do treino interno, para a monitorização ser verdadeiramente independente.
+\end{itemize}
+
+\funcao{_SequenceDataset}{class _SequenceDataset(Dataset)  # __init__(self, sequences), __len__(self), __getitem__(self, i)}
+\cod{Dataset} do PyTorch sobre a lista de sequências: \cod{__len__} devolve o número de viagens; \cod{__getitem__(i)} devolve \cod{(X, y, meta)} com \cod{X} [7, N] e \cod{y} [1, N] como tensores (\cod{torch.from_numpy} sobre cópias contíguas) e \cod{meta = \{id, point_ids, t\}}. Só é usada por \cod{build_sequence_loader}.
+
+\funcao{_collate_single}{_collate_single(batch)}
+Como o lote tem sempre 1 elemento, desembrulha-o e acrescenta a dimensão de lote: devolve \cod{x.unsqueeze(0)} (\([1,7,N]\)), \cod{y.unsqueeze(0)} (\([1,1,N]\)) e \cod{meta}.
+
+\funcao{build_sequence_loader}{build_sequence_loader(sequences, shuffle: bool, seed: int) -> DataLoader}
+\begin{itemize}
+  \item \textbf{O que faz:} exige que todas as sequências tenham \cod{X} (senão manda aplicar \cod{apply_scaler}) e cria um \cod{DataLoader} com \cod{batch_size=1}, um \cod{torch.Generator} semeado com \cod{seed} e o colador acima.
+  \item \textbf{Onde é usada:} \cod{training.train_model}, \cod{inference.predict}, \cod{select_on_test}, \cod{reproduce}, testes.
+  \item \textbf{Porquê assim:} \cod{batch_size=1} permite viagens de comprimentos diferentes sem \emph{padding} nem truncagem: cada passo vê uma viagem inteira. No treino a ordem das viagens é baralhada com seed determinista (\cod{seed + época}, ver \cod{train_model}).
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{model.py}}
+\modulo{codigo/src/ais/cnn_comum/model.py}
+
+\paragraph{Para que serve.} Define a CNN 1D que dá \emph{um logit por ponto}. Contrato: entrada \cod{X} \([B, C, N]\) \cod{float32} (por omissão \(C=7\)); saída \emph{logits} \([B, 1, N]\); sem \emph{Sigmoid} (a \cod{BCEWithLogitsLoss} recebe logits e a probabilidade calcula-se fora, uma só vez); sem pooling, stride, dilatação, normalização de lote nem \emph{dropout}, logo o comprimento \(N\) é preservado para qualquer \(N\ge 1\).
+
+\paragraph{Arquitetura por omissão} (Conv1D com \cod{padding = k // 2}):
+\begin{lstlisting}[language={}]
+Conv1D(7 -> 32, k=5) ReLU -> Conv1D(32 -> 64, k=5) ReLU
+-> Conv1D(64 -> 32, k=5) ReLU -> Conv1D(32 -> 1, k=1)
+\end{lstlisting}
+Parâmetros por camada: \resModParamA{}, \resModParamB{}, \resModParamC{} e \resModParamD{}, no total \resModParametros{}. Campo recetivo: \resModCampo{} pontos.
+
+\funcao{DEFAULT_MODEL_CONFIG}{DEFAULT_MODEL_CONFIG: dict = {"hidden_channels": (32, 64, 32), "kernel_sizes": (5, 5, 5), "output_kernel_size": 1}}
+Constante com a arquitetura por omissão (32/64/32 filtros, kernels 5, 5, 5, e saída com kernel 1).
+
+\funcao{_resolve_config}{_resolve_config(model_config: Mapping[str, Any] | None) -> dict}
+Junta a configuração recebida à por omissão e valida: recusa chaves desconhecidas; \cod{hidden_channels} e \cod{kernel_sizes} com o mesmo comprimento; canais positivos; \emph{todos os kernels ímpares e positivos} (incluindo o de saída). Devolve tuplos de inteiros. Usada por \cod{FullTripCNN.__init__} e \cod{receptive_field}.
+\begin{itemize}
+  \item \textbf{Porquê kernels ímpares:} com \cod{padding = k // 2} e kernel ímpar, a saída tem o mesmo comprimento que a entrada; com kernel par isso não acontece.
+\end{itemize}
+
+\funcao{receptive_field}{receptive_field(model_config: Mapping[str, Any] | None = None) -> int}
+\begin{itemize}
+  \item \textbf{O que faz:} calcula o campo recetivo, \(1 + \sum_i (k_i - 1)\), somando todos os kernels (os de \cod{kernel_sizes} e o de saída). Com a arquitetura por omissão: \(1 + 3\times 4 + 0 = \) \resModCampo{} pontos, ou seja, o logit de um ponto depende dos 6 pontos antes e dos 6 depois dele (stride 1, dilatação 1).
+  \item \textbf{Onde é usada:} \cod{train_baseline}, \cod{train_windows}, \cod{build_final_results}, \cod{build_window_results}, \cod{reproduce}, e testes.
+  \item \textbf{Porquê:} «entrada completa» \emph{não} significa contexto global: cada saída só vê uma vizinhança curta; é por isso que a rede é local no tempo e é depois o filtro temporal que suaviza decisões vizinhas.
+\end{itemize}
+\begin{lstlisting}
+rf = 1
+for k in (*config["kernel_sizes"], config["output_kernel_size"]):
+    rf += k - 1
+return rf
+\end{lstlisting}
+
+\funcao{FullTripCNN}{class FullTripCNN(nn.Module): __init__(self, model_config=None, n_channels: int = 7); forward(self, x, mask=None)}
+\begin{itemize}
+  \item \textbf{\cod{__init__}:} valida \cod{n_channels > 0}; resolve a configuração; constrói uma lista de camadas: para cada par (canais, kernel) um \cod{Conv1d(in, out, kernel, padding=kernel//2)} seguido de \cod{ReLU}; no fim um \cod{Conv1d(in, 1, out_kernel, padding=out_kernel//2)}. Guarda tudo num \cod{nn.Sequential} (\cod{self.net}). Não há inicialização manual dos pesos: usa a do PyTorch (reprodutível com a seed).
+  \item \textbf{\cod{forward}, sem máscara (baseline):} verifica que \cod{x} tem 3 dimensões e \(C\) canais, e devolve \cod{self.net(x)} (logits \([B,1,N]\)).
+  \item \textbf{\cod{forward}, com \cod{mask} \([B,1,N]\)} (1 = ponto real, 0 = enchimento; usado pelas janelas, em \cod{modelo_janelas/}\allowbreak \cod{windows.py}, para empilhar janelas de comprimentos diferentes): multiplica a entrada pela máscara e, depois de \emph{cada} \cod{ReLU}, volta a multiplicar. Assim as posições de enchimento ficam a zero em todas as camadas, e cada ponto real vê nas bordas o mesmo zero que o \emph{padding} das convoluções lhe daria se a janela fosse processada sozinha; a saída nos pontos reais não depende do enchimento. A última convolução não é mascarada; a perda é que ignora essas posições (ver \cod{masked_bce}, na parte das janelas).
+  \item \textbf{Porquê:} um único modelo serve a baseline e as janelas; só muda o modo de chamada.
+\end{itemize}
+\begin{lstlisting}
+for out_channels, kernel in zip(hidden_channels, kernel_sizes):
+    layers.append(nn.Conv1d(in_channels, out_channels, kernel, padding=kernel // 2))
+    layers.append(nn.ReLU())
+    in_channels = out_channels
+layers.append(nn.Conv1d(in_channels, 1, out_kernel, padding=out_kernel // 2))
+\end{lstlisting}
+
+\funcao{build_cnn}{build_cnn(model_config: Mapping[str, Any] | None = None, n_channels: int = 7) -> nn.Module}
+Fábrica: devolve \cod{FullTripCNN(model_config, n_channels)}. É o que os restantes módulos chamam (\cod{train_baseline}, \cod{train_windows}, \cod{artifacts.load_}\allowbreak \cod{checkpoint}, \cod{reproduce}, testes).
+
+\funcao{count_parameters}{count_parameters(model: nn.Module) -> int}
+Soma \cod{p.numel()} sobre todos os parâmetros (treináveis ou não). Dá o total de \resModParametros{} para a rede por omissão. Usada em \cod{train_baseline}, \cod{train_windows}, \cod{reproduce} e testes.
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{training.py}}
+\modulo{codigo/src/ais/cnn_comum/training.py}
+
+\paragraph{Para que serve.} Perda, otimizador, uma época de treino, avaliação de diagnóstico e o ciclo completo com paragem antecipada e guarda do melhor checkpoint. Convenções: cada passo usa \emph{uma} sequência completa (\cod{X} \([1,C,N]\), \cod{y} \([1,1,N]\)); a perda de um passo é a \cod{BCEWithLogitsLoss} com \cod{reduction="mean"}, isto é, a média por ponto \emph{dessa} viagem (viagens longas e curtas pesam igual por passo, não por ponto); sem pesos de classe e sem reamostragem; o modelo devolve logits e a sigmoide só se aplica na avaliação, uma vez.
+
+\funcao{build_loss}{build_loss(loss_config: Mapping[str, Any] | None = None) -> nn.Module}
+Devolve \cod{nn.}\allowbreak \cod{BCEWithLogitsLoss(reduction="mean")}. Recusa qualquer parâmetro (\cod{ValueError}): é de propósito que a perda não é configurável (sem pesos de classe nem reamostragem). Usada em \cod{select_on_test}, \cod{reproduce} e testes. \emph{Porquê logits + BCEWithLogitsLoss:} combina sigmoide e entropia cruzada de forma numericamente estável; a rede não tem sigmoide no fim.
+
+\funcao{build_optimizer}{build_optimizer(model: nn.Module, optimizer_config: Mapping[str, Any] | None = None) -> torch.optim.Optimizer}
+Junta a configuração à por omissão \cod{lr = 1e-3} (comentada no código como valor inicial «não validado»; na prática vem da configuração JSON), recusa chaves desconhecidas, exige \(\text{lr}>0\) e devolve \cod{torch.optim.Adam(model.parameters(), lr=lr)}. Usada em \cod{train_model}, \cod{train_windows}, \cod{checks.run_}\allowbreak \cod{training_smoke_}\allowbreak \cod{test}, \cod{reproduce} e testes.
+
+\funcao{_prepare_batch}{_prepare_batch(batch: Any, device: torch.device) -> tuple[torch.Tensor, torch.Tensor]}
+Valida que \cod{X} é \([1,C,N]\) e \cod{y} é \([1,1,N]\) e move ambos para o dispositivo em \cod{float32}. Só interna (treino e avaliação).
+
+\funcao{train_one_epoch}{train_one_epoch(model: nn.Module, loader: Iterable, optimizer: torch.optim.Optimizer, loss_fn: nn.Module, device: torch.device) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} coloca o modelo em modo de treino e, para cada viagem do \cod{loader}: \cod{zero_grad}, \emph{forward} (logits), perda, verificação de que a perda é finita (senão \cod{FloatingPointError}), \cod{backward}, \cod{optimizer.step()}. Há \emph{um passo de Adam por viagem}. A perda registada é a calculada \emph{antes} do passo de otimização.
+  \item \textbf{Devolve:} \cod{mean_loss_per_step} (média simples das perdas), \cod{mean_loss_per_point} (média ponderada pelo número de pontos de cada viagem), \cod{n_steps}, \cod{n_points} e \cod{seconds}. Se o \emph{loader} vier vazio, \cod{ValueError}.
+  \item \textbf{Onde é usada:} \cod{train_model} e testes.
+  \item \textbf{Porquê duas médias:} a perda de um passo é por viagem; a média por ponto (ponderada) é a que corresponde à perda global sobre todos os pontos e é a usada na paragem antecipada e na escolha da época.
+\end{itemize}
+\begin{lstlisting}
+optimizer.zero_grad()
+logits = model(X)
+loss = loss_fn(logits, y)
+if not torch.isfinite(loss):
+    raise FloatingPointError(...)
+loss.backward()
+optimizer.step()
+\end{lstlisting}
+
+\funcao{_sigmoid}{_sigmoid(z: np.ndarray) -> np.ndarray}
+Sigmoide em NumPy, \(1/(1+e^{-z})\), com \cod{np.clip(z, -500, 500)} para evitar \emph{overflow}. É \emph{a} aplicação da sigmoide na avaliação de diagnóstico.
+
+\funcao{_ratio}{_ratio(numerator: int, denominator: int) -> tuple[float, bool]}
+Divisão que, se o denominador for 0, devolve \cod{(0.0, True)} (valor e uma \emph{flag} explícita) em vez de falhar ou esconder o caso. É diferente da \cod{_ratio} de \cod{avaliacao/segments.py}, que devolve \cod{None}.
+
+\funcao{evaluate_training_subset}{evaluate_training_subset(model: nn.Module, loader: Iterable, loss_fn: nn.Module, device: torch.device, threshold: float = 0.5) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} modo de avaliação, sem gradientes. Para cada viagem calcula logits, perda e as contagens: aplica a sigmoide (em NumPy), compara com o limiar e conta TP, FP, FN, TN \emph{da classe pesca} (positivo = 1), somando sobre todas as viagens. No fim calcula precisão, sensibilidade, F1 (\(2TP/(2TP+FP+FN)\)) e IoU (\(TP/(TP+FP+FN)\)), com \cod{_ratio}.
+  \item \textbf{Devolve:} dicionário com \cod{result_kind = "train_or_internal_monitor"}, \cod{threshold}, as duas perdas médias, \cod{n_steps}, \cod{n_points}, \cod{counts}, \cod{metrics} e \cod{zero_division_flags}.
+  \item \textbf{Onde é usada:} \cod{train_model} (monitor), \cod{select_on_test} (perda por ponto do conjunto \emph{test} em cada época candidata), \cod{reproduce} e testes.
+  \item \textbf{Porquê assim:} o rótulo \cod{result_kind} deixa claro que não é validação nem teste formal; o mesmo código serve para medir a perda no teste quando se escolhe a época (a autorização vem de fora, em \cod{select_on_test}).
+\end{itemize}
+
+\funcao{train_model}{train_model(model, train_seqs, monitor_seqs, config: dict, device, scaler: dict, input_channels: list[str], checkpoint_path=None, log=print) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} o ciclo completo.
+  \begin{enumerate}
+    \item Constrói perda e Adam (\cod{lr} da configuração).
+    \item Cria o \emph{loader} de monitorização (sem baralhar); se \cod{monitor_seqs} estiver vazio ou \cod{None}, a monitorização é feita \emph{sobre as próprias} \cod{train_seqs}, em modo de avaliação, e \cod{stop_criterion} fica \cod{"treino"} (senão \cod{"monitor_interna"}).
+    \item Para cada época de 1 a \cod{max_epochs}: cria um \emph{loader} de treino baralhado com seed \cod{seed + época} (repetível, mas diferente em cada época); \cod{train_one_epoch}; \cod{evaluate_}\allowbreak \cod{training_subset} na monitorização.
+    \item «Melhorou» se a perda por ponto da monitorização for menor do que a melhor até agora menos \cod{min_delta}; se melhorou, guarda uma cópia do estado do modelo (e, se houver caminho, grava o checkpoint); senão incrementa o contador de épocas sem melhoria.
+    \item Se \cod{checkpoint_every_epoch}, grava também um checkpoint por época em \cod{checkpoints/}\allowbreak \cod{epoch_NNN.pt} (candidatos para a seleção posterior no conjunto \emph{test}).
+    \item Regista o histórico e escreve uma linha de log por época.
+    \item Para quando o contador atinge \cod{patience} (\cod{paragem_antecipada}), ou o tempo ultrapassa \cod{time_budget_seconds} (\cod{orcamento_de_tempo}), ou acaba \cod{max_epochs}.
+    \item No fim restaura no modelo o melhor estado.
+  \end{enumerate}
+  \item \textbf{Devolve:} \cod{history} (uma linha por época), \cod{best_epoch}, \cod{best_monitor_}\allowbreak \cod{loss_per_point}, \cod{stop_reason}, \cod{stop_criterion}, \cod{epochs_run}, \cod{total_seconds}.
+  \item \textbf{Onde é usada:} \cod{train_baseline.py}, \cod{reproduce}/\cod{pipeline} (os notebooks) e testes.
+  \item \textbf{Porquê assim:} nunca usa validação nem teste; a seed por época dá ordens diferentes mas reprodutíveis; guardar um checkpoint por época permite escolher depois a época com um critério declarado antes (\cod{avaliacao/selection.py}). Na configuração do projeto (\cod{phase1_select.json}) a paciência é igual ao número máximo de épocas, logo a paragem antecipada nunca dispara e correm-se todas as épocas candidatas (\resSelNCand{} checkpoints).
+\end{itemize}
+\begin{lstlisting}
+for epoch in range(1, config["max_epochs"] + 1):
+    loader = build_sequence_loader(train_seqs, shuffle=True, seed=config["seed"] + epoch)
+    tr = train_one_epoch(model, loader, optimizer, loss_fn, device)
+    mon = evaluate_training_subset(model, monitor_loader, loss_fn, device, config["threshold"])
+    improved = mon["mean_loss_per_point"] < best_loss - config["min_delta"]
+    ...
+    if stale >= config["patience"]: stop_reason = "paragem_antecipada"; break
+\end{lstlisting}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{checks.py}}
+\modulo{codigo/src/ais/cnn_comum/checks.py}
+
+\paragraph{Para que serve.} Um \emph{smoke test} de treino: verifica, num único lote sintético ou de treino, que o modelo é treinável. Trabalha sobre uma \emph{cópia} (\cod{copy.deepcopy}), nunca sobre o modelo original.
+
+\funcao{run_training_smoke_test}{run_training_smoke_test(model: nn.Module, train_batch: Any, loss_fn: nn.Module, device: torch.device) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} valida que \cod{train_batch} é \cod{(X, y, ...)} com \cod{X} \([1,C,N]\) e \cod{y} \([1,1,N]\). Na cópia, verifica por esta ordem: (1) a saída tem a forma \([B,1,N]\) (senão \cod{AssertionError}); (2) a perda é finita; (3) depois de \cod{backward}, \emph{todos} os parâmetros têm gradiente, finito e diferente de zero; (4) um passo de Adam altera \emph{todos} os tensores; (5) o modelo original ficou igual (compara os \cod{state_dict}).
+  \item \textbf{Devolve:} relatório com booleanos e valores medidos (\cod{loss_value}, \cod{max_abs_grad}, \ldots) e \cod{all_checks_passed}; levanta \cod{AssertionError} se alguma falhar.
+  \item \textbf{Onde é usada:} apenas nos testes (\cod{tests/cnn_comum/}\allowbreak \cod{test_}\allowbreak \cod{integration.py} e \cod{test_loss_and_}\allowbreak \cod{gradients.py}); não faz parte da pipeline de resultados.
+  \item \textbf{Porquê:} apanha erros típicos (camada desligada do grafo, gradientes nulos, perda NaN) antes de gastar tempo a treinar.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{artifacts.py}}
+\modulo{codigo/src/ais/cnn_comum/artifacts.py}
+
+\paragraph{Para que serve.} Gravar e carregar \emph{checkpoints} com tudo o que é preciso para repetir as previsões: pesos, configuração do modelo, ordem dos canais, normalizador, época e métricas. Só guarda tipos simples (tensores, números, texto).
+
+\funcao{save_checkpoint}{save_checkpoint(path, model, optimizer, config: dict, scaler: dict, epoch: int, metrics: dict, input_channels: list[str]) -> Path}
+\begin{itemize}
+  \item \textbf{O que faz:} cria a pasta se for preciso e faz \cod{torch.save} de um dicionário com: \cod{model_state} (pesos copiados para CPU), \cod{optimizer_state} (ou \cod{None}), \cod{model_config}, \cod{n_channels}, \cod{input_channels}, \cod{scaler}, \cod{config}, \cod{epoch}, \cod{metrics} e as versões de Python e PyTorch. Devolve o caminho.
+  \item \textbf{Onde é usada:} \cod{train_model} (melhor checkpoint e um por época), \cod{train_windows}, \cod{reproducao/pipeline.py} e testes.
+  \item \textbf{Porquê assim:} levar o \cod{scaler} dentro do checkpoint garante que a inferência normaliza exatamente como o treino; levar a ordem dos canais evita trocar canais por engano.
+\end{itemize}
+
+\funcao{load_checkpoint}{load_checkpoint(path, device="cpu") -> tuple[torch.nn.Module, dict]}
+\begin{itemize}
+  \item \textbf{O que faz:} \cod{torch.load(..., weights_only=True)}; reconstrói o modelo com \cod{build_cnn(model_config, n_channels)}, move-o para o dispositivo, carrega os pesos e põe-no em \cod{eval()}. Devolve \cod{(modelo, checkpoint)}.
+  \item \textbf{Onde é usada:} em quase todos os módulos de seleção, resultados e medição final (\cod{select_on_test}, \cod{freeze_baseline}, \cod{build_final_results}, \cod{final_validation}, \cod{select_windows_on_test}, \ldots), em \cod{reproduce} e testes.
+  \item \textbf{Porquê \cod{weights_only=True}:} o formato \cod{pickle} do PyTorch pode executar código arbitrário; este modo só aceita tipos simples, o que é possível porque o checkpoint só tem tipos simples. Mesmo assim só se devem carregar checkpoints gerados pelo projeto.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{inference.py}}
+\modulo{codigo/src/ais/cnn_comum/inference.py}
+
+\paragraph{Para que serve.} Da rede às previsões: uma probabilidade por ponto original e a classe prevista; e as tabelas de métricas. Não decide que conjunto é permitido (isso é a política de acesso de \cod{reserved.py} e do programa que chama).
+
+\funcao{predict}{predict(model, seqs, labels, device, threshold) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{Recebe:} o modelo; \cod{seqs} (sequências já com \cod{X}, depois de \cod{apply_scaler}); \cod{labels} (tabela com \cod{point_id} e \cod{label}, o rótulo original de 5 classes); o dispositivo; o limiar.
+  \item \textbf{O que faz:} modo de avaliação e sem gradientes. Para cada viagem, em ordem fixa (\cod{shuffle=False}), calcula \cod{sigmoid(model(X))[0, 0]}, um vetor de \(N\) probabilidades (a \emph{única} aplicação da sigmoide no fluxo de inferência); com isso e os \cod{id}, \cod{point_ids}, \cod{t} e \cod{target} da própria sequência monta uma tabela com uma linha por ponto. Concatena as viagens, calcula \cod{predicted = (p_fishing >= threshold)} e junta (\emph{left merge}) o rótulo original por \cod{point_id}. Por fim afirma que \cod{point_id} é único e que não falta nenhum rótulo.
+  \item \textbf{Devolve:} DataFrame com \cod{id, point_id, t, target, p_fishing, label, predicted}.
+  \item \textbf{Alinhamento previsão$\leftrightarrow$ponto:} como a sequência tem exatamente os \(N\) pontos da viagem (sem padding nem truncagem) e a rede preserva \(N\), a posição \(i\) da saída é o ponto \(i\) da viagem; o \cod{point_id} guardado ao lado liga-o ao ponto original e a \emph{assertion} garante uma previsão por ponto, sem duplicados.
+  \item \textbf{Onde é usada:} \cod{train_baseline}, \cod{select_on_test}, \cod{build_final_results}, \cod{final_validation}, \cod{select_windows_on_test}, e testes. (O módulo das janelas tem a sua própria \cod{predict_window_table}, com as mesmas colunas e mais \cod{n_windows}.)
+\end{itemize}
+\begin{lstlisting}
+for X, y, m in build_sequence_loader(seqs, shuffle=False, seed=0):
+    p = torch.sigmoid(model(X.to(device)))[0, 0].cpu().numpy()
+    rows.append(pd.DataFrame({"id": m["id"], "point_id": m["point_ids"], "t": m["t"],
+                              "target": y[0, 0].numpy().astype(int), "p_fishing": p}))
+\end{lstlisting}
+
+\funcao{tables_for}{tables_for(pred: pd.DataFrame) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} a partir da tabela de \cod{predict} devolve: \cod{global} (as métricas de \cod{class_metrics} sobre todos os pontos); \cod{por_viagem} (o mesmo por ID); \cod{rotulo_original_}\allowbreak \cod{vs_previsto} (contagem de pontos por rótulo original de 5 classes e classe prevista, com colunas «navegação» e «pesca»); \cod{matriz_confusao_}\allowbreak \cod{linhas_real_}\allowbreak \cod{colunas_previsto} (2\(\times\)2, linhas = real 0/1, colunas = previsto 0/1).
+  \item \textbf{Onde é usada:} em todos os módulos de resultados e seleção, \cod{postproc_validation}, \cod{reproduce} e testes.
+\end{itemize}
+
+\paragraph{Perguntas prováveis.}
+\begin{description}
+  \item[Porque a rede devolve logits e não probabilidades?] Para usar \cod{BCEWithLogitsLoss}, que junta sigmoide e entropia cruzada de forma estável; a sigmoide aplica-se uma só vez, na inferência (\cod{predict}) ou na avaliação de diagnóstico (\cod{_sigmoid}). Aplicá-la duas vezes distorceria as probabilidades.
+  \item[Porque \cod{batch_size=1} e sem padding na baseline?] Cada viagem é uma sequência de comprimento diferente; com um passo por viagem não é preciso preencher nem truncar, e cada ponto original tem exatamente uma previsão. Só as janelas (comprimento fixo de 64 pontos, com enchimento nas pontas) usam a máscara de \cod{forward}.
+  \item[Qual é o campo recetivo e o que significa?] \resModCampo{} pontos: \(1 + 3\times(5-1) + (1-1)\). Cada logit depende de 6 pontos antes e 6 depois. «Entrada completa» não é contexto global.
+  \item[Porque ajustar o normalizador só no treino?] Para não haver vazamento: média e desvio-padrão de validação/teste não podem influenciar a transformação usada em treino; o mesmo normalizador (gravado no checkpoint) é depois aplicado a todos os conjuntos.
+  \item[Porque máscaras de ausência em vez de remover os primeiros pontos?] Para manter um ponto de saída por ponto original e não alterar comprimentos; o canal de máscara informa a rede de que o valor foi preenchido com 0 (a média normalizada) por não existir.
+  \item[Como se escolhe a época e onde fica a paragem antecipada?] \cod{train_model} guarda um checkpoint por época; a época escolhe-se depois no conjunto \emph{test} com a menor perda por ponto (\cod{choose_epoch}); no treino a paragem antecipada existe mas está desligada na prática (paciência igual ao máximo de épocas).
+\end{description}
+
+%==============================================================================
+\section{Avaliação (\texttt{avaliacao})}
+%==============================================================================
+
+Como se mede e como se escolhe, para todos os modelos, mais a porta de acesso aos conjuntos reservados (Secção~5 do relatório: «Métricas», «Escolha da época e do limiar»; \cod{AGENTS.md} §3). Papéis decididos pelo utilizador (REV-036): o conjunto \cod{test} é o de \emph{seleção} (épocas, limiar, variantes) e o \cod{validation} é a \emph{medição final}, aberta uma só vez com o modelo e o protocolo congelados.
+
+\begin{lstlisting}[language={}]
+metrics.class_metrics      <- inference.tables_for, selection.macro_f1
+selection.choose_epoch / choose_threshold   (criterios declarados antes de abrir o test)
+reserved.check_access -> load_reserved_data (+ log_access)   (porta dos conjuntos reservados)
+segments.extract_segments -> match_segments -> compute_segment_metrics
+segment_metrics (CLI)      <- le CSV de previsoes e chama compute_segment_metrics
+\end{lstlisting}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{metrics.py}}
+\modulo{codigo/src/ais/avaliacao/metrics.py}
+
+\paragraph{Para que serve.} Métricas por \emph{ponto}, globais e por classe, a partir de rótulos e previsões binárias. Divisões por zero dão \cod{None} (não 0), para não esconder casos sem exemplos.
+
+\funcao{class_metrics}{class_metrics(target: np.ndarray, pred: np.ndarray) -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} conta pontos, acertos e erros; \cod{accuracy} (exatidão) = acertos/pontos; para cada classe de \cod{CLASS_NAMES} (0 = navegação, 1 = pesca) calcula, tomando essa classe como positiva: \cod{tp}, \cod{fp}, \cod{fn}, \cod{tn}, \cod{sensibilidade} = \(TP/(TP+FN)\), \cod{precisao} = \(TP/(TP+FP)\), \cod{f1} = \(2TP/(2TP+FP+FN)\), \cod{iou} = \(TP/(TP+FP+FN)\), \cod{n_real} e \cod{n_predicted}. Acrescenta \cod{accuracy_maioritaria}: a exatidão de um classificador que previsse sempre a classe maioritária (linha de base para comparar).
+  \item \textbf{Devolve:} dicionário com \cod{n_points}, \cod{n_correct}, \cod{n_errors}, \cod{accuracy}, \cod{por_classe}, \cod{accuracy_maioritaria}.
+  \item \textbf{Onde é usada:} \cod{inference.tables_for}, \cod{selection.macro_f1}, \cod{reproducao/pipeline.py} e testes.
+  \item \textbf{Porquê:} as duas classes são desequilibradas, por isso a exatidão sozinha engana; reportam-se as duas classes e a exatidão maioritária como referência.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{selection.py}}
+\modulo{codigo/src/ais/avaliacao/selection.py}
+
+\paragraph{Para que serve.} Os critérios de escolha, \emph{declarados antes} de abrir o \cod{test} (\cod{codigo/configs/}\allowbreak \cod{selection_}\allowbreak \cod{protocol.json}). São funções puras (não leem ficheiros nem decidem acessos), testáveis com dados sintéticos. Critério da época: menor perda por ponto (empate: a menor época). Critério do limiar: grelha de 0,05 a 0,95 em passos de 0,05 (\cod{THRESHOLD_GRID}, 19 valores), maximiza a média dos F1 de navegação e pesca (empate: o mais próximo de 0,5; novo empate: o menor).
+
+\funcao{choose_epoch}{choose_epoch(losses: dict[int, float]) -> int}
+\begin{itemize}
+  \item \textbf{O que faz:} recebe \{época: perda por ponto\}; recusa dicionário vazio e perdas não finitas; devolve \cod{min(losses, key=lambda e: (losses[e], e))}, isto é, a época de menor perda, e em empate a menor época.
+  \item \textbf{Onde é usada:} \cod{select_on_test} (baseline), \cod{select_windows_on_test} e testes.
+\end{itemize}
+
+\funcao{macro_f1}{macro_f1(target: np.ndarray, predicted: np.ndarray) -> float | None}
+Média simples dos F1 das duas classes (de \cod{class_metrics}); \cod{None} se algum F1 não estiver definido. É o critério usado para o limiar. Usada em \cod{choose_threshold} e testes.
+
+\funcao{choose_threshold}{choose_threshold(prob: np.ndarray, target: np.ndarray, grid=THRESHOLD_GRID) -> tuple[float, list[dict]]}
+\begin{itemize}
+  \item \textbf{O que faz:} para cada limiar \(\theta\) da grelha, prevê \cod{prob >= theta} e calcula \cod{macro_f1}; ignora os limiares com F1 indefinido; escolhe o máximo com chave \cod{(round(macro_f1, 12), -|theta - 0.5|, -theta)}: primeiro o maior F1 (arredondado a 12 casas para evitar empates falsos por ruído de vírgula flutuante), depois o mais próximo de 0,5, depois o menor.
+  \item \textbf{Devolve:} \cod{(limiar_escolhido, tabela_completa_da_grelha)}.
+  \item \textbf{Onde é usada:} \cod{select_on_test}, \cod{select_windows_on_test}, \cod{reproduce} e testes.
+  \item \textbf{Porquê o F1 médio e não a exatidão:} trata as duas classes por igual, mesmo desequilibradas.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{reserved.py}}
+\modulo{codigo/src/ais/avaliacao/reserved.py}
+
+\paragraph{Para que serve.} É a única porta de abertura de \cod{test} e \cod{validation}. Nada aqui \emph{concede} autorização: só abre se existir um ficheiro de autorização escrito pelo utilizador (em \cod{codigo/configs/}\allowbreak \cod{authorizations/}) com conjuntos, finalidade e número de rondas, um protocolo declarado antes de abrir e, no caso do \cod{validation}, uma execução congelada. Cada abertura fica registada em \cod{results/access_}\allowbreak \cod{log.jsonl}. O desenvolvimento normal (\cod{load_training_data}) continua a recusar qualquer ficheiro que não seja de treino.
+
+\paragraph{Constantes.} \cod{RESERVED = ("test", "validation")} e \cod{PURPOSE_OF} (\cod{test} $\rightarrow$ \cod{selecao}; \cod{validation} $\rightarrow$ \cod{medicao_final}) (a finalidade que cada conjunto aceita).
+
+\funcao{sha256_of}{sha256_of(path) -> str}
+SHA-256 do ficheiro, lido em blocos de 1~MiB. Regista no registo de acessos exatamente que ficheiro foi aberto. É a versão usada pela maioria dos módulos de resultados, medição final e galeria.
+
+\funcao{_read_json}{_read_json(path) -> dict}
+Lê um JSON UTF-8 (usada para autorização e protocolo).
+
+\funcao{read_log}{read_log(log_path) -> list[dict]}
+Lê o registo de acessos: se o ficheiro não existir devolve lista vazia; senão interpreta cada linha não vazia como um JSON. Usada por \cod{check_access} e pelos módulos de resultados que contam aberturas (\cod{build_final_results}, \cod{freeze_baseline}, \cod{final_validation}, \ldots) e testes.
+
+\funcao{log_access}{log_access(log_path, event: dict) -> None}
+Acrescenta uma linha JSON ao registo com a hora UTC (\cod{utc}) e os campos do evento. O ficheiro é aberto em modo \emph{append} (\cod{"a"}): é um registo só de acrescentar, nunca reescrito por este código. Chamada por \cod{load_reserved_data}, \cod{load_reserved_}\allowbreak \cod{diagnostic} e vários programas de seleção e medição.
+
+\funcao{check_access}{check_access(split: str, authorization: dict, protocol: dict, log_path, frozen_manifest_path=None) -> None}
+\begin{itemize}
+  \item \textbf{O que faz:} levanta \cod{PermissionError} se a abertura não estiver autorizada. Verifica, por esta ordem:
+  \begin{enumerate}
+    \item \cod{split} é um conjunto reservado (\cod{test} ou \cod{validation});
+    \item consta de \cod{conjuntos_autorizados} da autorização;
+    \item a \cod{finalidade} da autorização corresponde ao papel do conjunto (\cod{selecao} para \cod{test}, \cod{medicao_final} para \cod{validation});
+    \item no \cod{validation}, \cod{validation_autorizado} é verdadeiro (autorização própria);
+    \item o protocolo é do mesmo conjunto (\cod{protocol["conjunto"] == split}) e tem \cod{declarado_antes_}\allowbreak \cod{de_abrir_o_test} verdadeiro;
+    \item o número de aberturas já registadas (eventos \cod{open} com o mesmo \cod{id} de autorização) é menor que \cod{max_rondas};
+    \item só no \cod{validation}: nunca houve outra abertura do \cod{validation} (qualquer autorização) e existe o manifesto da execução congelada.
+  \end{enumerate}
+  \item \textbf{Onde é usada:} dentro de \cod{load_reserved_data}; chamada diretamente em testes.
+  \item \textbf{Porquê assim:} torna a regra «uma ronda no \cod{test}, uma única medição no \cod{validation}» impossível de violar por distração.
+  \item \textbf{Notas:} a chave do protocolo chama-se \cod{declarado_antes_}\allowbreak \cod{de_abrir_o_test}, mesmo para o \cod{validation} (nome histórico). O código \emph{não} cruza os campos \cod{protocolo} da autorização e \cod{autorizacao} do protocolo entre si: só verifica o conjunto e a declaração prévia.
+\end{itemize}
+
+\funcao{load_reserved_data}{load_reserved_data(split: str, data_path, manifest_path, authorization_path, protocol_path, log_path, frozen_manifest_path=None) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) lê a autorização e o protocolo; (2) chama \cod{check_access}; (3) verifica o \emph{nome do ficheiro}: tem de conter o nome do conjunto, não pode conter o do outro conjunto reservado nem \cod{train} (excetuando a palavra \cod{training}); (4) \emph{regista a abertura antes de ler} (evento \cod{open}, com \cod{authorization}, \cod{protocol}, nome e SHA-256 do ficheiro); (5) lê o parquet e confirma, pelo manifesto, que todos os IDs são do conjunto pedido (senão \cod{ValueError}).
+  \item \textbf{Onde é usada:} \cod{select_on_test}, \cod{select_windows_on_test}, \cod{final_validation} e testes.
+  \item \textbf{Porquê assim:} registar \emph{antes} de ler significa que mesmo uma leitura que depois falhe fica contada como ronda, não se pode «tentar de novo» sem rasto. Como \cod{check_access} conta as aberturas por autorização e a leitura continua a ser feita depois do registo, não há maneira de abrir o conjunto sem deixar linha no registo.
+\end{itemize}
+
+\funcao{load_reserved_diagnostic}{load_reserved_diagnostic(split: str, data_path, manifest_path, authorization_path, log_path, trip_id: str, columns) -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} leitura de \emph{diagnóstico} (REV-050) de uma só viagem do \cod{test}, só com as colunas pedidas, para um gráfico; nunca serve para escolher nada. Recusa sempre o \cod{validation}; exige \cod{finalidade = "diagnostico"}, que a autorização não autorize o \cod{validation}, que a viagem conste de \cod{viagens_autorizadas}, que as colunas constem de \cod{colunas_autorizadas} e que as leituras já feitas (eventos \cod{diagnostic_read} com este \cod{id}) sejam menos de \cod{max_leituras}; confirma o nome do ficheiro e que a viagem é do conjunto no manifesto; \emph{regista antes de ler} e só então lê, com \cod{pyarrow.parquet.read_table(columns=..., filters=[("id","=",trip_id)])}.
+  \item \textbf{Onde é usada:} \cod{galeria_viagens/}\allowbreak \cod{plot_trip_}\allowbreak \cod{diagnostic.py} e \cod{tests/avaliacao/}\allowbreak \cod{test_reserved_}\allowbreak \cod{diagnostic.py}.
+  \item \textbf{Porquê:} o evento tem nome diferente (\cod{diagnostic_read}) do de seleção (\cod{open}), por isso uma leitura de diagnóstico não gasta as rondas de seleção.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{segments.py}}
+\modulo{codigo/src/ais/avaliacao/segments.py}
+
+\paragraph{Para que serve.} Extrai segmentos e mede-os sobre previsões \emph{por ponto}. É uma \emph{ferramenta de medição} sobre previsões brutas: não suaviza, não remove segmentos curtos e não altera nenhuma previsão.
+
+\paragraph{Convenções fixadas.}
+\begin{itemize}
+  \item \emph{Segmento}: bloco máximo de pontos consecutivos da mesma classe dentro da mesma viagem.
+  \item Tempos em segundos desde o primeiro ponto da própria viagem; intervalo meio-aberto \([\text{start}, \text{end})\); \cod{end_s} é o tempo do 1.º ponto do segmento seguinte da mesma viagem; no último segmento é o tempo do último ponto. Caso-limite: um último segmento com um só ponto tem duração 0.
+  \item \emph{Referência} = segmentos de \cod{target}; \emph{previsto} = segmentos da coluna de classe prevista.
+  \item IoU temporal \(=|\text{interseção}|/|\text{união}|\), em segundos.
+  \item Emparelhamento um-para-um, guloso por IoU decrescente, dentro da mesma viagem e da mesma classe, só com IoU \(\ge\) limiar (0,5 por omissão).
+  \item Agregação global = soma das contagens de todas as viagens (micro); divisões por zero dão \cod{None}.
+\end{itemize}
+
+\paragraph{Constante.} \cod{SEGMENT_COLUMNS = [segment_id, id, cls, start_pos, end_pos, n_points, start_s, end_s, duration_s]}.
+
+\funcao{_validate_points}{_validate_points(points: pd.DataFrame, class_col: str, id_col: str, time_col: str) -> tuple[np.ndarray, np.ndarray, np.ndarray]}
+\begin{itemize}
+  \item \textbf{O que faz:} exige as três colunas; recusa NaN/NaT; exige que a classe só tenha 0 ou 1 (passa a \cod{int8}); converte o tempo para \cod{datetime}; calcula os segundos desde o primeiro ponto de cada viagem (\cod{groupby(ids).}\allowbreak \cod{transform("first")}); verifica que cada \cod{id} é um bloco contíguo (número de inícios de viagem = número de IDs distintos) e que o tempo não decresce dentro da viagem.
+  \item \textbf{Devolve:} \cod{(ids, classes, segundos)}.
+  \item \textbf{Onde é usada:} \cod{extract_segments}.
+  \item \textbf{Porquê:} se os dados não estiverem ordenados por \cod{id} e \cod{t}, os segmentos seriam errados; falha-se alto.
+\end{itemize}
+
+\funcao{extract_segments}{extract_segments(points: pd.DataFrame, class_col: str, id_col: str = "id", time_col: str = "t") -> pd.DataFrame}
+\begin{itemize}
+  \item \textbf{O que faz:} sem ciclos, em NumPy. (1) \cod{new_trip} marca o 1.º ponto de cada viagem; (2) \cod{pos} dá a posição dentro da viagem; (3) \cod{is_start} é verdadeiro no início de cada viagem ou quando a classe muda em relação ao ponto anterior; (4) \cod{starts} são os índices dos inícios e \cod{ends = starts[1:] - 1} mais o último; (5) \cod{start_s} = tempo do início; \cod{end_s} começa como o tempo do último ponto do segmento e, quando o segmento seguinte é da mesma viagem, é \emph{substituído} pelo tempo de início desse segmento seguinte.
+  \item \textbf{Devolve:} DataFrame com as colunas de \cod{SEGMENT_COLUMNS}; \cod{segment_id} é um inteiro crescente global; \cod{start_pos}/\cod{end_pos} são posições inclusivas dentro da viagem.
+  \item \textbf{Onde é usada:} \cod{compute_segment_}\allowbreak \cod{metrics}, \cod{pos_}\allowbreak \cod{processamento/}\allowbreak \cod{analyze_error_}\allowbreak \cod{runs.py} e testes.
+  \item \textbf{Porquê \cod{end_s} = início do seguinte:} os segmentos ficam encostados uns aos outros, sem «buracos» de tempo entre um segmento e o seguinte.
+\end{itemize}
+\begin{lstlisting}
+is_start = new_trip.copy()
+is_start[1:] |= cls[1:] != cls[:-1]
+starts = np.flatnonzero(is_start)
+ends = np.append(starts[1:] - 1, n - 1)
+end_s = secs[ends].copy()
+end_s[same_next] = start_s[1:][same_next[:-1]]
+\end{lstlisting}
+
+\funcao{temporal_iou}{temporal_iou(start_a: np.ndarray, end_a: np.ndarray, start_b: np.ndarray, end_b: np.ndarray) -> np.ndarray}
+\begin{itemize}
+  \item \textbf{O que faz:} IoU vetorizado entre intervalos \([\text{start},\text{end})\) emparelhados. Interseção \(=\max(0,\ \min(\text{end}_a,\text{end}_b)-\max(\text{start}_a,\text{start}_b))\); união \(= (\text{end}_a-\text{start}_a)+(\text{end}_b-\text{start}_b)-\text{interseção}\); IoU \(=\) interseção/união. Se a união for 0 (dois segmentos de duração 0), dá 1,0 se os inícios coincidirem, senão 0,0.
+  \item \textbf{Exemplo (sintético):} referência \([0, 100)\) e previsto \([20, 120)\): interseção 80, união 120, IoU \(=0{,}67\), conta como correspondência com limiar 0,5; um previsto \([60, 160)\) daria interseção 40, união 160, IoU \(=0{,}25\): não conta.
+  \item \textbf{Onde é usada:} só em \cod{match_segments}.
+\end{itemize}
+
+\funcao{match_segments}{match_segments(pred_segments: pd.DataFrame, ref_segments: pd.DataFrame, cls: int, iou_threshold: float = 0.5) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]}
+\begin{itemize}
+  \item \textbf{O que faz:} (1) recusa \cod{iou_threshold} fora de \((0, 1]\); (2) filtra os segmentos previstos e de referência da classe \cod{cls}; (3) faz o produto cartesiano \emph{por viagem} (merge em \cod{id}) de todos os previstos com todas as referências; (4) calcula o IoU de cada candidato e mantém os com IoU \(\ge\) limiar; (5) ordena por IoU decrescente (desempate: menor \cod{start_s} da referência, depois menor \cod{start_s} do previsto; \cod{mergesort}, estável); (6) percorre pela ordem e aceita um par só se nem o previsto nem a referência já foram usados (emparelhamento \emph{guloso e um-para-um}); (7) calcula \cod{erro_inicio_s = start_s_prev - start_s_ref} e \cod{erro_fim_s = end_s_prev - end_s_ref}, \emph{com sinal}.
+  \item \textbf{Devolve:} \cod{(pares, previstos_sem_correspondencia, referencias_sem_correspondencia)}; os pares têm \cod{id, pred_segment_id, ref_segment_id, iou}, os limites de cada um e os dois erros.
+  \item \textbf{Onde é usada:} \cod{compute_segment_}\allowbreak \cod{metrics} e testes.
+  \item \textbf{Porquê guloso chega:} com limiar \(\ge 0{,}5\), um segmento previsto não pode ter IoU \(\ge 0{,}5\) com duas referências disjuntas, porque as interseções têm de caber no próprio previsto (raciocínio meu, não vem do código; só no caso-limite de IoU exatamente 0,5 em ambas há empate, resolvido pelo desempate acima). Logo o emparelhamento guloso quase nunca difere do ótimo.
+\end{itemize}
+
+\funcao{_ratio}{_ratio(num: float, den: float)}
+Divisão que devolve \cod{None} quando o denominador é 0. Usada em \cod{compute_segment_}\allowbreak \cod{metrics}. (Diferente da \cod{_ratio} de \cod{training.py}, que devolve um par valor/\emph{flag}.)
+
+\funcao{compute_segment_metrics}{compute_segment_metrics(points: pd.DataFrame, class_col: str = "predicted", cls: int = 1, iou_threshold: float = 0.5, id_col: str = "id", time_col: str = "t", target_col: str = "target") -> dict}
+\begin{itemize}
+  \item \textbf{O que faz:} extrai os segmentos de referência (de \cod{target}) e os previstos (de \cod{class_col}), emparelha os da classe \cod{cls} (1 = pesca, 0 = navegação) e calcula: \cod{n_ref_segments}, \cod{n_pred_segments}, \cod{n_matched} (somadas por todas as viagens, agregação micro); \cod{precision} = \(n_\text{matched}/n_\text{pred}\); \cod{sensitivity} = \(n_\text{matched}/n_\text{ref}\); \cod{f1} = \(2n_\text{matched}/(n_\text{pred}+n_\text{ref})\); \cod{mean_iou_matched}; média e mediana do erro absoluto de início e de fim (segundos) entre pares; \cod{fragmentation_ratio} = \(n_\text{pred}/n_\text{ref}\) (acima de 1 = previsão mais fragmentada que a realidade); a tabela \cod{por_viagem} (\cod{id, n_ref, n_pred, n_matched, fragmentation_ratio}) e as \cod{convencoes} usadas. Divisões por zero e estatísticas sem pares dão \cod{None}.
+  \item \textbf{Onde é usada:} \cod{segment_metrics.py} (CLI), \cod{select_windows_}\allowbreak \cod{on_test.py}, \cod{galeria_viagens/}\allowbreak \cod{build_trip_}\allowbreak \cod{gallery.py} e testes.
+  \item \textbf{Porquê assim:} a exatidão por ponto não vê se a previsão parte uma pesca em muitos bocadinhos; as métricas por segmento sim. Medir segmentos \emph{sobre previsões brutas} deixa a comparação com o filtro temporal justa.
+\end{itemize}
+
+%------------------------------------------------------------------------------
+\subsection{\texttt{segment\_metrics.py}}
+\modulo{codigo/src/ais/avaliacao/segment_metrics.py}
+
+\paragraph{Para que serve.} Programa de linha de comandos que calcula as métricas por segmento para um CSV de previsões, para pesca e para navegação.
+
+\paragraph{Comando.}
+\begin{lstlisting}[language={}]
+iach-ais-venv-4/bin/python -m ais.avaliacao.segment_metrics CAMINHO_PREVISOES.csv \
+    [--iou 0.5] [--out saida.json] [--por-viagem]
+\end{lstlisting}
+Lê um CSV com as colunas \cod{id}, \cod{t}, \cod{target} e \cod{predicted} (ordenado por \cod{id} e \cod{t}); imprime o JSON e, com \texttt{-{}-out}, grava-o (neste caso \emph{incluindo} a tabela por viagem). Com \texttt{-{}-por-viagem} a tabela por viagem também é impressa. O programa não verifica a origem do CSV: a docstring avisa que só deve receber previsões de treino ou sintéticas, ou de conjuntos autorizados; não passa pela política de acesso.
+
+\funcao{_to_python}{_to_python(obj)}
+Função \cod{default} do \cod{json.dumps}: converte escalares NumPy em tipos nativos (\cod{.item()}) e, para qualquer outro objeto, usa \cod{str(obj)}. Também é importada por \cod{select_windows_on_test}.
+
+\funcao{_jsonable}{_jsonable(metrics: dict, with_per_trip: bool) -> dict}
+Copia o dicionário de métricas e retira sempre \cod{por_viagem}; se \cod{with_per_trip}, converte essa tabela para uma lista de registos, com NaN trocado por \cod{None}. Torna a estrutura serializável em JSON. Também usada por \cod{select_windows_on_test}.
+
+\funcao{main}{main(argv: list[str] | None = None) -> None}
+Define o argparse (argumento posicional \cod{predictions_csv}; \texttt{-{}-iou} por omissão 0,5; \texttt{-{}-out}; \texttt{-{}-por-viagem}); lê só as quatro colunas necessárias; para \cod{("pesca", 1)} e \cod{("navegacao", 0)} chama \cod{compute_segment_metrics(points, class_col="predicted", cls=cls, iou_threshold=args.iou)}; imprime o resultado e, se pedido, grava o JSON completo.
+
+\paragraph{Perguntas prováveis.}
+\begin{description}
+  \item[Como se garante que o \cod{validation} só se mede uma vez?] \cod{check_access} conta, no registo \cod{results/access_}\allowbreak \cod{log.jsonl}, as aberturas do \cod{validation}; se já houver uma recusa-se com \cod{PermissionError}. Exige ainda autorização própria (\cod{validation_autorizado}) e uma execução congelada. A abertura é registada \emph{antes} de ler.
+  \item[Porque o \cod{test} serve para escolher e o \cod{validation} para medir (papéis trocados)?] Decisão do utilizador (REV-036): o \cod{test} é aberto nas rondas de seleção (época, limiar, variante), o \cod{validation} fica fechado até a medição final com tudo congelado. Os nomes dos ficheiros e do manifesto mantêm-se.
+  \item[Como se calcula a correspondência de segmentos?] IoU temporal entre segmentos da mesma viagem e da mesma classe; só contam pares com IoU \(\ge 0{,}5\); emparelha-se de forma gulosa por IoU decrescente, um-para-um; os não emparelhados contam como falsos positivos (previstos) e falsos negativos (referências).
+  \item[O que é \cod{fragmentation_ratio}?] Número de segmentos previstos a dividir pelo número de referência, para a classe medida: indica se a previsão parte os segmentos reais em muitos bocadinhos.
+  \item[Porque \cod{choose_threshold} usa o F1 médio e não a exatidão?] As classes são desequilibradas; o F1 médio dá o mesmo peso a navegação e pesca. Em empate, o limiar mais próximo de 0,5.
+  \item[Os dados de validação/teste podem ser vistos para desenvolver?] Não. O \cod{AGENTS.md} limita o desenvolvimento a treino e dados sintéticos; abrir o \cod{test} exige autorização com âmbito declarado, e cada abertura fica no registo.
+\end{description}
+\endgroup

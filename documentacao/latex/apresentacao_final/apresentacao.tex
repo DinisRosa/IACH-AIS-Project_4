@@ -1,0 +1,660 @@
+%%%% apresentacao.tex
+%%%% Apresentação da defesa do projeto (7 de dezembro de 2026, 10 minutos).
+%%%% Conteúdo tirado do relatório (../relatorio/relatorio_pt.tex). Nenhum número empírico é escrito à mão:
+%%%% vêm das macros geradas por código (../relatorio/generated/ e ../investigacao_agentes/gerado/).
+%%%% Compilar nesta pasta: pdflatex -interaction=nonstopmode apresentacao.tex (duas vezes).
+%%%% As notas do orador estão em notas_orador.tex (mesma numeração e títulos).
+\documentclass[aspectratio=169,11pt,t]{beamer}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[scaled=0.95]{helvet}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc,decorations.pathreplacing}
+\usepackage[most]{tcolorbox}
+\usepackage{appendixnumberbeamer}
+
+\graphicspath{{../relatorio/figures/}{../investigacao_agentes/gerado/}}
+
+% Número com vírgula decimal em modo matemático (como no relatório).
+\newcommand{\ptnum}[1]{{\mathcode`\,="013B\relax$#1$}}
+
+% Números gerados por código (não editar à mão).
+\input{../relatorio/generated/resultados}
+\input{../relatorio/generated/resultados_janelas}
+\input{../relatorio/generated/resultados_validacao}
+\input{../relatorio/generated/resultados_posproc}
+\input{../relatorio/generated/resultados_posproc_v1}
+\input{../relatorio/generated/resultados_buracos}
+\input{../investigacao_agentes/gerado/metricas}
+
+% ---------------------------------------------------------------- Tema próprio, sóbrio
+\definecolor{acento}{HTML}{0B6E75}   % azul-petróleo, a única cor de destaque
+\definecolor{texto}{HTML}{1F1F1F}
+\definecolor{cinza}{HTML}{6A6A6A}
+\definecolor{fundo}{HTML}{EDF4F4}
+
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=0.65cm,text margin right=0.65cm}
+\setbeamercolor{normal text}{fg=texto,bg=white}
+\setbeamercolor{structure}{fg=acento}
+\setbeamercolor{alerted text}{fg=acento}
+\setbeamercolor{frametitle}{fg=acento}
+\setbeamerfont{frametitle}{size=\Large,series=\bfseries}
+\setbeamerfont{caption}{size=\scriptsize}
+\setbeamercolor{caption}{fg=cinza}
+\setbeamertemplate{caption}{\centering\insertcaption\par}
+\setbeamertemplate{itemize item}{\raisebox{0.15ex}{\color{acento}\rule{0.9ex}{0.9ex}}}
+\setbeamertemplate{itemize subitem}{\color{acento}--}
+\setbeamertemplate{enumerate item}{\color{acento}\bfseries\insertenumlabel.}
+
+\setbeamertemplate{frametitle}{%
+  \vbox{\offinterlineskip
+    \vskip 0.42cm
+    \hbox{\parbox[b]{\dimexpr\paperwidth-1.3cm\relax}{\usebeamerfont{frametitle}\color{acento}\raggedright\insertframetitle}}%
+    \vskip 0.13cm
+    \hbox{{\color{acento}\rule{1.4cm}{1.6pt}}}}%
+  \vskip -0.12cm}
+
+\newif\ifreserva
+\reservafalse
+\setbeamertemplate{footline}{%
+  \ifreserva
+    \hbox to\paperwidth{\hfill{\scriptsize\color{cinza}Reserva R\insertframenumber}\hspace*{0.5cm}}\vspace*{0.30cm}%
+  \else
+    \hbox to\paperwidth{\hfill{\scriptsize\color{cinza}\insertframenumber\,/\,\inserttotalframenumber}\hspace*{0.5cm}}\vspace*{0.12cm}%
+    \hbox{\begin{tikzpicture}
+      \fill[acento!12] (0,0) rectangle (\paperwidth,1.6pt);
+      \pgfmathsetmacro{\progresso}{min(1,\insertframenumber/max(1,\inserttotalframenumber))}
+      \fill[acento] (0,0) rectangle (\progresso\paperwidth,1.6pt);
+    \end{tikzpicture}}%
+  \fi}
+
+% Caixa para respostas e ressalvas.
+\newtcolorbox{caixa}[1][]{enhanced,colback=fundo,colframe=acento,boxrule=0pt,leftrule=3pt,
+  arc=0pt,outer arc=0pt,left=6pt,right=6pt,top=3pt,bottom=3pt,fontupper=\small,before upper={\raggedright},#1}
+% Número-chave em destaque.
+\newcommand{\tamnum}{\fontsize{26}{28}\selectfont}
+\newcommand{\numgrande}[1]{{\tamnum\bfseries\color{acento}#1}}
+\newcommand{\ficha}[3][0.23\textwidth]{%
+  \begin{minipage}[t]{#1}\centering\numgrande{#2}\par\vspace{3pt}{\footnotesize\color{cinza}#3\par}\end{minipage}}
+\newcommand{\destaque}[1]{\textcolor{acento}{\textbf{#1}}}
+\newcommand{\subtitulo}[1]{{\color{acento}\bfseries\vphantom{É}#1}\par\smallskip}
+\newenvironment{pontos}{\begin{itemize}\setlength\itemsep{0.55em}}{\end{itemize}}
+\newcommand{\bl}{\emph{baseline}}
+
+\title{Segmentação semântica de trajetórias AIS para deteção de atividade de pesca usando janelas sobrepostas e pós-processamento temporal}
+\author{Dinis Soveral Botelho Rosa}
+\date{7 de dezembro de 2026}
+
+\hypersetup{pdftitle={Segmentação de trajetórias AIS para deteção de pesca: apresentação da defesa},
+  pdfauthor={Dinis Soveral Botelho Rosa},pdfsubject={IACH, Universidade de Coimbra}}
+
+\begin{document}
+
+% ================================================================ 1
+\begin{frame}[plain]
+\vspace*{0.4cm}
+{\color{acento}\rule{2.2cm}{2.5pt}}\par\vspace{0.5cm}
+{\Large\bfseries\color{acento}Segmentação semântica de trajetórias AIS para deteção de atividade de pesca usando janelas sobrepostas e pós-processamento temporal\par}
+\vspace{0.9cm}
+{\large Dinis Soveral Botelho Rosa}\par\vspace{0.15cm}
+{\small\color{cinza}uc2024278343@student.uc.pt}\par\vspace{0.6cm}
+{\small Inteligência Artificial Centrada no Humano (IACH)\\
+Universidade de Coimbra, Departamento de Engenharia Informática\par}
+\vspace{0.4cm}
+{\small\color{cinza}Defesa do projeto, 7 de dezembro de 2026\par}
+\end{frame}
+
+% ================================================================ 2
+\begin{frame}{Problema e motivação}
+\begin{columns}[T,onlytextwidth]
+\begin{column}{0.53\textwidth}
+\begin{pontos}
+\item A pesca ilegal, não declarada e não regulamentada (\destaque{IUU}) ameaça a sustentabilidade dos oceanos.
+\item O \destaque{AIS} difunde a posição, a velocidade e o rumo dos navios: permite acompanhar a frota à escala global.
+\item \destaque{Problema:} classificar \textbf{cada ponto} de uma trajetória AIS como \textbf{pesca} ou \textbf{navegação}.
+\item Hipótese: previsões ponto a ponto partem os intervalos em fragmentos.
+\end{pontos}
+\end{column}
+\begin{column}{0.43\textwidth}
+\centering
+\begin{tikzpicture}[x=0.2cm,y=1cm]
+  \node[anchor=west,font=\footnotesize] at (0,1.55) {Anotação};
+  \foreach \i in {0,...,29}{
+    \pgfmathsetmacro{\c}{(\i>=8 && \i<=21) ? 1 : 0}
+    \ifdim\c pt>0.5pt \fill[acento] (\i,1) rectangle ++(0.8,0.3);
+    \else \fill[gray!35] (\i,1) rectangle ++(0.8,0.3); \fi}
+  \node[anchor=west,font=\footnotesize] at (0,0.55) {Previsão ponto a ponto};
+  \foreach \i in {0,...,29}{
+    \pgfmathsetmacro{\c}{((\i>=9 && \i<=21) && \i!=13 && \i!=17 && \i!=18) || \i==3 ? 1 : 0}
+    \ifdim\c pt>0.5pt \fill[acento] (\i,0) rectangle ++(0.8,0.3);
+    \else \fill[gray!35] (\i,0) rectangle ++(0.8,0.3); \fi}
+  \fill[acento] (0,-0.55) rectangle ++(0.8,0.25); \node[anchor=west,font=\scriptsize] at (1,-0.43) {pesca};
+  \fill[gray!35] (8,-0.55) rectangle ++(0.8,0.25); \node[anchor=west,font=\scriptsize] at (9,-0.43) {navegação};
+  \node[font=\scriptsize,color=cinza,anchor=east] at (29.8,-0.43) {(ilustrativo)};
+\end{tikzpicture}
+\vspace{0.45cm}
+\begin{caixa}
+\textbf{Centrado no humano:} o sistema \textbf{apoia}, não substitui, a decisão do inspetor (\emph{human-on-the-loop}: o inspetor supervisiona e pode intervir).
+\end{caixa}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 3
+\begin{frame}{Objetivos e perguntas de investigação}
+\textbf{Objetivo:} segmentar trajetórias AIS em pesca e navegação, de forma robusta e interpretável, com janelas sobrepostas e pós-processamento temporal, como apoio ao inspetor.\par
+\vspace{0.3cm}
+{\renewcommand{\arraystretch}{1.35}
+\begin{tabular}{@{}l p{0.9\textwidth}@{}}
+\destaque{RQ1} & As janelas sobrepostas reduzem a instabilidade das fronteiras face a janelas sem sobreposição?\\
+\destaque{RQ2} & O pós-processamento reduz a fragmentação e melhora a concordância com os segmentos anotados?\\
+\destaque{RQ3} & Qual a interação entre sobreposição e pós-processamento?\\
+\end{tabular}\par}
+\vspace{0.4cm}
+\begin{caixa}
+\textbf{Critérios de sucesso:} (i) caracterizar o efeito de cada componente face à \bl{} (não haver ganho é um resultado válido); (ii) segmentações temporalmente estáveis; (iii) justificações auditáveis para o inspetor.
+\end{caixa}
+\end{frame}
+
+% ================================================================ 4
+\begin{frame}{Dados e preparação}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\subtitulo{Dados}
+\begin{pontos}
+\item Conjunto público de Song Wu (Zenodo): navios de pesca em águas dinamarquesas, uma semana de novembro de 2021, anotação manual.
+\item \destaque{\resDadosViagens{} viagens}, \destaque{\resDadosLinhas{} pontos}.
+\item 5 classes $\rightarrow$ 2: pesca e navegação.
+\item Pesca: \resDadosPercPesca{} dos pontos de treino (desequilíbrio mantido).
+\end{pontos}
+\end{column}
+\begin{column}{0.48\textwidth}
+\subtitulo{Preparação}
+\begin{pontos}
+\item Por viagem, recalculam-se intervalo, distância, rumo, variação de rumo e velocidade.
+\item Entrada: \textbf{4 características} (velocidade, variação de rumo, intervalo, distância à costa) + \textbf{3 máscaras} de ausência.
+\item Normalizador ajustado \textbf{só no treino}.
+\item \textbf{Nenhuma linha removida}: as anomalias ficam.
+\end{pontos}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 5
+\begin{frame}{Esquema do trabalho}
+\centering
+\begin{tikzpicture}[font=\small, >={Stealth[length=5pt]},
+  box/.style={draw=acento!70, rounded corners=2pt, align=center, minimum height=1.25cm, text width=1.85cm, line width=0.6pt},
+  ref/.style={box, fill=fundo, draw=acento, line width=1pt, text width=2.5cm},
+  jan/.style={box, text width=2.5cm}]
+\node[box] (a) at (0,0) {Trajetória\\AIS};
+\node[box] (b) at (2.35,0) {Preparação\\comum};
+\node[ref] (c) at (5.05,0.95) {CNN 1D, viagem\\completa\\(\emph{baseline})};
+\node[jan] (d) at (5.05,-0.95) {Mesma CNN 1D,\\sobre janelas\\(J0 e J50)};
+\node[box] (e) at (7.75,0) {Escolha do\\modelo\\no teste};
+\node[box] (f) at (10.1,0) {Filtro\\gaussiano};
+\node[box] (g) at (12.45,0) {Segmentos de pesca e navegação};
+\draw[->] (a) -- (b);
+\draw[->] (b.east) -- ++(0.15,0) |- (c.west);
+\draw[->] (b.east) -- ++(0.15,0) |- (d.west);
+\draw[->] (c.east) -- ++(0.15,0) |- (e.west);
+\draw[->] (d.east) -- ++(0.15,0) |- (e.west);
+\draw[->] (e) -- (f);
+\draw[->] (f) -- (g);
+\draw[decorate,decoration={brace,amplitude=5pt,mirror},acento,thick] (3.8,-1.75) -- (6.3,-1.75)
+  node[midway,below=7pt,font=\small,text=acento,align=center] {\textbf{RQ1}: janelas, com e sem\\sobreposição, contra a \emph{baseline}};
+\draw[decorate,decoration={brace,amplitude=5pt},acento,thick] (9.1,0.8) -- (11.1,0.8)
+  node[midway,above=7pt,font=\small,text=acento] {\textbf{RQ2}};
+\end{tikzpicture}
+
+\vspace{0.1cm}
+\begin{caixa}[width=0.92\textwidth]
+Um \textbf{segmento} é um bloco de pontos seguidos com a mesma classe, numa viagem. A \textbf{RQ3} pede o efeito conjunto das janelas e do filtro.
+\end{caixa}
+\end{frame}
+
+% ================================================================ 6
+\begin{frame}{CNN 1D: uma previsão por ponto}
+\centering
+\begin{tikzpicture}[font=\footnotesize, >={Stealth[length=4pt]},
+  blk/.style={draw=acento!70, rounded corners=2pt, align=center, minimum height=1.15cm, text width=1.85cm, fill=white},
+  io/.style={draw=acento, rounded corners=2pt, align=center, minimum height=1.15cm, text width=1.85cm, fill=fundo},
+  pt/.style={circle, draw=gray, inner sep=0pt, minimum size=0.17cm, fill=gray!20},
+  sel/.style={circle, draw=acento, inner sep=0pt, minimum size=0.17cm, fill=acento}]
+\node[io]  (in) at (0,0)     {Entrada $7\times N$\\4 caract.\\+ 3 máscaras};
+\node[blk] (c1) at (2.4,0)   {Conv1D $k{=}5$\\$7\to32$\\ReLU};
+\node[blk] (c2) at (4.8,0)   {Conv1D $k{=}5$\\$32\to64$\\ReLU};
+\node[blk] (c3) at (7.2,0)   {Conv1D $k{=}5$\\$64\to32$\\ReLU};
+\node[blk] (c4) at (9.6,0)   {Conv1D $k{=}1$\\$32\to1$\\(cabeça)};
+\node[io]  (z)  at (12.0,0)  {\emph{Logits}\\$1\times N$\\$\sigma$ só na inferência};
+\foreach \a/\b in {in/c1,c1/c2,c2/c3,c3/c4,c4/z}{\draw[->] (\a) -- (\b);}
+\foreach \j in {-6,...,6}{
+  \pgfmathsetmacro{\xx}{1.4+0.42*(\j+6)}
+  \ifnum\j=0 \node[sel] at (\xx,-1.45) {};\else\node[pt] at (\xx,-1.45) {};\fi}
+\node[sel] (o) at (9.6,-1.45) {};
+\draw[->] (6.65,-1.45) -- (9.4,-1.45) node[midway,above,font=\scriptsize,text=cinza] {3 convoluções $k{=}5$};
+\node[anchor=east] at (1.25,-1.45) {pontos};
+\node[anchor=west] at (9.8,-1.45) {\emph{logit} do ponto $i$};
+\node[font=\scriptsize] at (1.4,-1.8) {$i{-}6$};
+\node[font=\scriptsize] at (3.92,-1.8) {$i$};
+\node[font=\scriptsize] at (6.44,-1.8) {$i{+}6$};
+\end{tikzpicture}
+
+\vspace{0.25cm}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.5\textwidth}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Totalmente convolucional: o comprimento $N$ mantém-se.
+\item \texttt{BCEWithLogitsLoss} sobre os \emph{logits}; sigmoide só na inferência.
+\item \resModParametros{} parâmetros; arquitetura \textbf{não otimizada} com os dados.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\begin{caixa}
+\textbf{Campo recetivo:} $R = 1+\sum_j (k_j-1) = 1+3\times4 = \resModCampo$ pontos.\\[2pt]
+A viagem completa \textbf{não} dá contexto global à rede.
+\end{caixa}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 7
+\begin{frame}{Janelas e filtro temporal}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.47\textwidth}
+\subtitulo{Janelas (RQ1)}
+\begin{itemize}\setlength\itemsep{0.25em}\small
+\item $L=\resJZL$ pontos. \textbf{J0}: passo \resJZPasso{}. \textbf{J50}: passo \resJCPasso{} (\resJCSobrep{} de sobreposição).
+\item Mesma rede, dados e critério de seleção.
+\item Ponto = média das janelas que o cobrem: \textbf{reconstrução, não suavização}.
+\end{itemize}
+\end{column}
+\begin{column}{0.49\textwidth}
+\subtitulo{Filtro gaussiano (RQ2)}
+{\small\vspace{-0.5\baselineskip}
+\[\tilde{p}_i=\frac{\sum_{k=-h}^{h} w_k\,p_{i+k}}{\sum_{k=-h}^{h} w_k},\quad w_k=e^{-k^2/2\sigma^2}\]
+\vspace{-0.6\baselineskip}
+\begin{itemize}\setlength\itemsep{0.25em}
+\item $M=\resPpJanela$, $\sigma=M/6\approx{}$\resPpSigma; sem atravessar viagens.
+\item Depois, o limiar já fixado; a rede não volta a ser treinada.
+\end{itemize}}
+\end{column}
+\end{columns}
+\vspace{0.1cm}
+\centering
+\includegraphics[width=0.68\textwidth]{posproc_janela.png}
+\end{frame}
+
+% ================================================================ 8
+\begin{frame}{Protocolo: escolher no teste, medir na validação}
+\centering
+\begin{tikzpicture}[font=\small,
+  conj/.style={draw=acento, rounded corners=2pt, align=center, minimum height=1.45cm, line width=0.7pt}]
+\node[conj, fill=white, minimum width=6.6cm] (tr) at (0,0) {\textbf{Treino}: \resTrViagens{} viagens\\aprender os pesos e o normalizador};
+\node[conj, fill=fundo, minimum width=3.4cm, right=0.15cm of tr] (te) {\textbf{Teste}: \resSelViagens{} viagens\\\textbf{escolher}: época,\\limiar, janela do filtro};
+\node[conj, fill=acento, text=white, minimum width=3.4cm, right=0.15cm of te] (va) {\textbf{Validação}: \resVaViagens{} viagens\\\textbf{medir}: uma vez,\\modelo congelado};
+\end{tikzpicture}
+
+\vspace{0.15cm}
+{\small Divisão por viagem, 70/15/15, semente \resTrSemente{}. \destaque{Papéis trocados face ao habitual}: os resultados no teste são \textbf{otimistas}.\par}
+\vspace{0.3cm}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\subtitulo{Seleção (critérios declarados antes)}
+\begin{itemize}\setlength\itemsep{0.3em}\small
+\item Época com a menor perda (entre \resSelNCand{}).
+\item Limiar (\resSelGrelhaMin{} a \resSelGrelhaMax{}) que maximiza o F1 médio das duas classes.
+\item Cada acesso reservado: autorização escrita e registo.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\subtitulo{Métricas}
+\begin{itemize}\setlength\itemsep{0.3em}\small
+\item Por ponto: exatidão, F1, IoU; contra a classe maioritária.
+\item Por segmento: par se o IoU temporal $\geq$ 0,5; F1 de segmentos.
+\item Fragmentação = previstos / reais (ideal: 1); erro de fronteira.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 9
+\begin{frame}{RQ1: janelas e sobreposição (conjunto de teste)}
+\centering
+{\small
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Modelo & Época & Limiar & Exatidão & Segm. de pesca previstos & Fragm. pesca / nav. \\
+\midrule
+\emph{Baseline} & \resBsEpoca & \resBsLimiar & \destaque{\resBsTesteAcc} & \resBsSegPescaNPred & \resBsSegPescaFrag{} / \resBsSegNavFrag \\
+J0  & \resJZEpoca & \resJZLimiar & \resJZTesteAcc & \resJZSegPescaNPred & \resJZSegPescaFrag{} / \resJZSegNavFrag \\
+J50 & \resJCEpoca & \resJCLimiar & \resJCTesteAcc & \destaque{\resJCSegPescaNPred} & \destaque{\resJCSegPescaFrag{} / \resJCSegNavFrag} \\
+\bottomrule
+\end{tabular}\par}
+{\scriptsize\color{cinza}Segmentos reais de pesca: \resBsSegPescaNRef{}. Classe maioritária: \resBsTesteAccMaj{}. O teste serviu para escolher: valores otimistas.\par}
+\vspace{0.15cm}
+\includegraphics[width=0.64\textwidth]{janelas_linha_temporal_baseline.png}
+
+\begin{caixa}[width=\textwidth]
+\textbf{Resposta:} J50 fragmenta menos, mas nenhuma variante com janelas supera a \bl{} em exatidão: \textbf{não se conclui que as janelas melhorem a segmentação}. J50 e J0 diferem também no limiar, na época e nos passos.
+\end{caixa}
+\end{frame}
+
+% ================================================================ 10
+\begin{frame}{Medição final da \emph{baseline} (validação)}
+\centering
+\ficha{\resVaValidAcc}{exatidão por ponto}\hfill
+\ficha{\resVaValidAccMaj}{prever sempre pesca\\(classe maioritária)}\hfill
+\ficha{\resVaValidNavPrec}{precisão da navegação\\(teste: \resVaTesteNavPrec)}\hfill
+\ficha{\resVaSegPescaNPred{} / \resVaSegPescaNRef}{segmentos de pesca\\previstos / reais}
+\vspace{0.3cm}
+
+\includegraphics[width=0.72\textwidth]{validacao_resumo.png}
+
+{\small Aberta uma vez, com o modelo, a época (\resVaEpoca) e o limiar (\resVaLimiar) fixados. Escolhido o modelo com maior F1 médio no teste.\par}
+\end{frame}
+
+% ================================================================ 11
+\begin{frame}{RQ2: filtro temporal (validação)}
+\centering
+\renewcommand{\tamnum}{\fontsize{20}{22}\selectfont}
+\ficha[0.26\textwidth]{\resPpASegPescaNPred\,$\to$\,\resPpDSegPescaNPred}{segmentos de pesca previstos (reais: \resPpASegPescaNRef)}\hfill
+\ficha[0.3\textwidth]{\resPpASegPescaF\,$\to$\,\resPpDSegPescaF}{F1 de segmentos de pesca}\hfill
+\ficha[0.19\textwidth]{\resPpDepoisAcc}{exatidão por ponto (antes: \resPpAntesAcc)}\hfill
+\ficha[0.19\textwidth]{\resPpViagMelhoram{} / \resPpViagPioram}{viagens que melhoram / pioram}
+\vspace{0.15cm}
+
+\begin{columns}[c,onlytextwidth]
+\begin{column}{0.56\textwidth}
+\includegraphics[width=\textwidth]{posproc_resultados.png}
+\end{column}
+\begin{column}{0.41\textwidth}
+\begin{caixa}
+\textbf{Resposta:} reduz muito a fragmentação; a exatidão sobe pouco. Quando a CNN erra muito tempo, o filtro pode alargar o erro.
+\end{caixa}
+\vspace{0.1cm}
+\begin{caixa}
+\textbf{Não é uma medição independente:} antes, um filtro de \resPpViJanela{} pontos foi medido na validação. Falta confirmar em dados novos.
+\end{caixa}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 12
+\begin{frame}{RQ3, limitações e ética}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.31\textwidth}
+\subtitulo{RQ3: sem resposta}
+\begin{itemize}\setlength\itemsep{0.5em}
+\item Só a \bl{} foi filtrada.
+\item Não há um conjunto limpo onde comparar.
+\item Treinos não equivalentes.
+\item Exigiria um desenho fatorial planeado de início.
+\end{itemize}
+\end{column}
+\begin{column}{0.33\textwidth}
+\subtitulo{Limitações}
+\begin{itemize}\setlength\itemsep{0.5em}
+\item Teste otimista; filtro não independente.
+\item Uma semente, \resVaViagens{} viagens por conjunto reservado.
+\item Divisão por viagem: sem generalização a navios inéditos.
+\item Uma semana, águas dinamarquesas.
+\end{itemize}
+\end{column}
+\begin{column}{0.31\textwidth}
+\subtitulo{Ética e dimensão humana}
+\begin{itemize}\setlength\itemsep{0.5em}
+\item Pesca detetada não prova ilegalidade.
+\item A decisão tem de ser humana.
+\item Explicabilidade, calibração e \emph{dashboard}: \textbf{previstos, não concluídos}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ 13
+\begin{frame}{Conclusões e uso de agentes de IA}
+\begin{columns}[t,onlytextwidth]
+\begin{column}{0.48\textwidth}
+\subtitulo{Conclusões}
+\begin{itemize}\setlength\itemsep{0.5em}
+\item \textbf{RQ1:} as janelas não superam a viagem completa (\resBsTesteAcc{} contra \resJCTesteAcc{} de J50).
+\item \textbf{RQ2:} o filtro reduz os segmentos de pesca de \resPpASegPescaNPred{} para \resPpDSegPescaNPred{} (reais: \resPpASegPescaNRef{}); falta confirmar.
+\item \textbf{RQ3:} fica em aberto.
+\item \textbf{Futuro:} concluir o apoio à decisão, mais contexto na CNN, várias sementes, divisão por navio, desenho fatorial.
+\end{itemize}
+\end{column}
+\begin{column}{0.48\textwidth}
+\subtitulo{Uso de agentes de IA}
+\begin{itemize}\setlength\itemsep{0.5em}
+\item Claude Code (Anthropic), com os modelos Haiku, Sonnet e Opus.
+\item Regras escritas no \texttt{AGENTS.md}: só treino ou dados sintéticos; nenhum número sem código; nada publicado sem pedido.
+\item Eu tomei as decisões metodológicas e dei cada autorização.
+\item Anexo B: das quatro tentativas, a que terminou tinha as regras certas desde o primeiro \emph{commit}.
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================================================================ final
+\begin{frame}
+\centering
+{\color{acento}\rule{2.2cm}{2.5pt}}\par\vspace{0.5cm}
+{\huge\bfseries\color{acento}Obrigado. Perguntas?\par}
+\vspace{0.9cm}
+{\small Repositório do projeto (privado):\par}
+{\large\texttt{https://github.com/DinisRosa/IACH-AIS-Project\_4}\par}
+\vspace{0.5cm}
+{\small Notebooks: \texttt{codigo/src/pipeline.ipynb} (o projeto passo a passo)\\
+e \texttt{reproducao.ipynb} (repete os resultados com os modelos congelados)\par}
+\vspace{0.5cm}
+{\small\color{cinza}Dinis Soveral Botelho Rosa \quad uc2024278343@student.uc.pt\par}
+\end{frame}
+
+% ================================================================ Reserva
+\appendix
+\reservatrue
+
+\begin{frame}{Reserva: métricas por segmento no teste}
+\centering
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Modelo & Classe & Reais & Previstos & Pares & F1 & Fragm. & Erro início (s) & Erro fim (s) \\
+\midrule
+\emph{Baseline} & Pesca & \resBsSegPescaNRef & \resBsSegPescaNPred & \resBsSegPescaNPar & \resBsSegPescaF & \resBsSegPescaFrag & \resBsSegPescaIniMed & \resBsSegPescaFimMed \\
+J0 & Pesca & \resJZSegPescaNRef & \resJZSegPescaNPred & \resJZSegPescaNPar & \resJZSegPescaF & \resJZSegPescaFrag & \resJZSegPescaIniMed & \resJZSegPescaFimMed \\
+J50 & Pesca & \resJCSegPescaNRef & \resJCSegPescaNPred & \resJCSegPescaNPar & \resJCSegPescaF & \resJCSegPescaFrag & \resJCSegPescaIniMed & \resJCSegPescaFimMed \\
+\midrule
+\emph{Baseline} & Navegação & \resBsSegNavNRef & \resBsSegNavNPred & \resBsSegNavNPar & \resBsSegNavF & \resBsSegNavFrag & \resBsSegNavIniMed & \resBsSegNavFimMed \\
+J0 & Navegação & \resJZSegNavNRef & \resJZSegNavNPred & \resJZSegNavNPar & \resJZSegNavF & \resJZSegNavFrag & \resJZSegNavIniMed & \resJZSegNavFimMed \\
+J50 & Navegação & \resJCSegNavNRef & \resJCSegNavNPred & \resJCSegNavNPar & \resJCSegNavF & \resJCSegNavFrag & \resJCSegNavIniMed & \resJCSegNavFimMed \\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.4cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Pares: segmentos correspondidos (IoU temporal $\geq$ 0,5, um-para-um). Fragm.: previstos / reais. Erros de fronteira: medianas nos pares.
+\item O F1 de pesca é baixo sobretudo por haver centenas de previstos para poucos reais (precisão por segmento da \bl{}: \resBsSegPescaPrec).
+\item O erro de fronteira da pesca assenta em poucos pares e não mostra um padrão.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: métricas por ponto no teste}
+\centering
+{\small
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Modelo & Época & Limiar & Exatidão treino & Exatidão teste & F1 nav. & F1 pesca \\
+\midrule
+\emph{Baseline} & \resBsEpoca & \resBsLimiar & \resBsTreinoAcc & \resBsTesteAcc & \resBsTesteNavF & \resBsTestePescaF \\
+J0 & \resJZEpoca & \resJZLimiar & \resJZTreinoAcc & \resJZTesteAcc & \resJZTesteNavF & \resJZTestePescaF \\
+J50 & \resJCEpoca & \resJCLimiar & \resJCTreinoAcc & \resJCTesteAcc & \resJCTesteNavF & \resJCTestePescaF \\
+\bottomrule
+\end{tabular}\par}
+\vspace{0.2cm}
+{\scriptsize\color{cinza}Classe maioritária: \resBsTreinoAccMaj{} no treino e \resBsTesteAccMaj{} no teste.\par}
+\vspace{0.4cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Face à \bl{}, J0 tem exatidão maior em \resJZViagMelhor{} viagens e menor em \resJZViagPior{}; J50 maior em \resJCViagMelhor{} e menor em \resJCViagPior{}.
+\item A \bl{} acerta mais na navegação (sensibilidade \resBsTesteNavSens{}, contra \resJZTesteNavSens{} e \resJCTesteNavSens{}) e tem melhor precisão na pesca (\resBsTestePescaPrec{}, contra \resJZTestePescaPrec{} e \resJCTestePescaPrec{}).
+\item F1 médio no teste, critério da medição final: \bl{} \resVaFMedioBs{}, J50 \resVaFMedioJC{}, J0 \resVaFMedioJZ{}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: perda ao longo das épocas}
+\centering
+\includegraphics[width=0.9\textwidth]{janelas_perda.png}
+
+\vspace{0.2cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item J0 e J50 ficam nas épocas \resJZEpoca{} e \resJCEpoca{}: a perda no teste sobe enquanto a do treino desce (compatível com ajuste excessivo).
+\item Na \bl{} (época \resBsEpoca) a perda no teste oscila: a escolha também é sensível a isso.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: exatidão por viagem no teste}
+\centering
+\includegraphics[height=0.68\textheight]{janelas_viagens_baseline.png}
+
+\vspace{0.15cm}
+{\small Viagens ordenadas pela exatidão da \bl{}. Mínimo por viagem: J0 \resJZTesteViagMin{}, J50 \resJCTesteViagMin{}, \bl{} \resTesteViagMin{}.\par}
+\end{frame}
+
+\begin{frame}{Reserva: a pior viagem da validação}
+\centering
+\includegraphics[width=0.92\textwidth]{validacao_pior_viagem.png}
+
+\vspace{0.3cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Viagem \resVaPiorViagem: exatidão \resVaViagMin{} (mediana das viagens: \resVaViagMed{}; máximo: \resVaViagMax{}).
+\item O modelo passa a prever quase só navegação a meio do segmento real de pesca.
+\item Viagens em que o modelo não supera a classe maioritária da própria viagem: \resVaNViagNaoSuperam{}.
+\item Com o filtro, a mesma viagem desce de \resPpPiorQuedaAntes{} para \resPpPiorQuedaDepois{}.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: filtro de \resPpJanela{} pontos, antes e depois}
+\centering
+{\footnotesize\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}llrrrrrrr@{}}
+\toprule
+Classe & Filtro & F1 (ponto) & Previstos & Pares & F1 (segm.) & Fragm. & Erro início (s) & Erro fim (s) \\
+\midrule
+Pesca & Antes & \resPpAntesPescaF & \resPpASegPescaNPred & \resPpASegPescaNPar & \resPpASegPescaF & \resPpASegPescaFrag & \resPpASegPescaIniMed & \resPpASegPescaFimMed \\
+Pesca & Depois & \resPpDepoisPescaF & \resPpDSegPescaNPred & \resPpDSegPescaNPar & \resPpDSegPescaF & \resPpDSegPescaFrag & \resPpDSegPescaIniMed & \resPpDSegPescaFimMed \\
+\midrule
+Navegação & Antes & \resPpAntesNavF & \resPpASegNavNPred & \resPpASegNavNPar & \resPpASegNavF & \resPpASegNavFrag & \resPpASegNavIniMed & \resPpASegNavFimMed \\
+Navegação & Depois & \resPpDepoisNavF & \resPpDSegNavNPred & \resPpDSegNavNPar & \resPpDSegNavF & \resPpDSegNavFrag & \resPpDSegNavIniMed & \resPpDSegNavFimMed \\
+\bottomrule
+\end{tabular}\par}
+{\scriptsize\color{cinza}Validação. Segmentos reais: \resPpASegPescaNRef{} de pesca e \resPpASegNavNRef{} de navegação.\par}
+\vspace{0.3cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Mudam de classe \resPpMudam{} pontos (\resPpPercMudam): \resPpCorrigidos{} corrigidos e \resPpEstragados{} estragados, \resPpErrosMenos{} erros a menos.
+\item Os pares mudam entre o antes e o depois: os erros de fronteira não comparam os mesmos segmentos.
+\item Primeira versão (\resPpViJanela{} pontos): exatidão \resPpAntesAcc{} $\to$ \resPpViDepoisAcc{}; segmentos de pesca \resPpASegPescaNPred{} $\to$ \resPpViSegPescaNPred{}; F1 de segmentos \resPpASegPescaF{} $\to$ \resPpViSegPescaF{}; \resPpViViagMelhoram{} viagens melhoram e \resPpViViagPioram{} pioram.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: o filtro numa viagem da validação}
+\centering
+\includegraphics[width=0.92\textwidth]{posproc_viagem.png}
+
+\vspace{0.3cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item A viagem com mais segmentos de pesca previstos antes do filtro.
+\item As interrupções curtas desaparecem; os blocos longos de erro ficam.
+\item Um segmento real mais curto do que o que o filtro remove pode ser apagado.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: porquê uma janela de \resPpJanela{} pontos}
+\begin{itemize}\setlength\itemsep{0.45em}\small
+\item Escolhida \textbf{com o conjunto de teste}, \textbf{sem uma regra declarada antes}, a partir da distribuição dos erros da \bl{} e de um cálculo aproximado. O efeito no teste, comparado com o de outras dimensões, só foi medido \textbf{depois} da escolha.
+\item Bloco de erro: pontos seguidos mal classificados com a mesma classe prevista. No teste: \resBuTesteBlocos{} blocos, \resBuTesteErros{} pontos errados; mediana \resBuTesteMediana{}, 90\,\% até \resBuTesteNoventa{}, máximo \resBuTesteMaximo{}.
+\item Limiar \resSelLimiar{}: o filtro é assimétrico. Com probabilidades ideais, remove blocos isolados de pesca até \resBuRemovePesca{} pontos e de navegação até \resBuRemoveNav{}.
+\item Abrange \resBuTesteBlocosCobertos{} dos blocos, mas só \resBuTestePontosCobertos{} dos pontos errados (os blocos longos concentram erros).
+\item O segmento real de navegação mais curto tem \resBuTreinoRealNavMin{} pontos no treino e \resBuTesteRealNavMin{} no teste.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: treino}
+\centering
+{\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Modelo & Passo & Janelas & Passos/época & Tempo (min) \\
+\midrule
+\emph{Baseline} & --- & (\resTrViagens{} viagens) & \resBsPassos & \resBsSegundos \\
+J0 & \resJZPasso & \resJZJanelas & \resJZPassos & \resJZSegundos \\
+J50 & \resJCPasso & \resJCJanelas & \resJCPassos & \resJCSegundos \\
+\bottomrule
+\end{tabular}\par}
+{\scriptsize\color{cinza}\resTrEpocas{} épocas cada, em CPU.\par}
+\vspace{0.4cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item Adam, taxa $10^{-3}$ (por omissão, não ajustada), sem paragem antecipada; um modelo guardado por época.
+\item Mesmos pesos iniciais (semente \resTrSemente{}) e mesmo normalizador, ajustado só no treino.
+\item \bl{}: uma viagem por passo. J0 e J50: lotes de \resJZLote{} janelas; J50 faz \resJCPassosVezes{} vezes os passos de J0.
+\item Sem pesos de classe nem reamostragem: o desequilíbrio pode favorecer a classe maioritária.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: pormenores do janelamento}
+\begin{itemize}\setlength\itemsep{0.5em}\small
+\item Cada viagem começa no primeiro ponto e avança pelo passo até uma janela alcançar o fim. Nenhuma janela mistura viagens.
+\item A última janela pode ser mais curta (\resJZJanelasCurtas{} em J0 e \resJCJanelasCurtas{} em J50), sem pontos falsos.
+\item Enchimento nos lotes: a perda ignora-o e a rede volta a pô-lo a zero na entrada e depois de cada ReLU.
+\item A perda do lote é a média sobre as posições reais: um ponto em duas janelas conta duas vezes.
+\item Reconstrução: média simples das probabilidades das janelas, em precisão dupla; o limiar aplica-se depois.
+\item A sobreposição é a mesma no treino e na inferência.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: reprodutibilidade}
+\begin{itemize}\setlength\itemsep{0.5em}\small
+\item Testes automáticos com dados sintéticos: alinhamento, separação das viagens, valores em falta, ausência de vazamento, recusa dos conjuntos reservados, campo recetivo, perda, janelas, métricas e filtro. Verificam o código, não a qualidade do modelo.
+\item Todos os números vêm de ficheiros de resultados gerados por código (macros LaTeX geradas).
+\item Modelos congelados no repositório; \texttt{reproducao.ipynb} volta a calcular os resultados e compara-os com os originais.
+\item Cada abertura de um conjunto reservado: autorização escrita e registo de acessos.
+\item Semente, versões (PyTorch \resTrTorch{}), normalizador e \emph{hashes} registados; sem garantia de resultados idênticos entre máquinas.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: definições das métricas}
+\begin{itemize}\setlength\itemsep{0.5em}\small
+\item \textbf{Por ponto:} exatidão, precisão, sensibilidade, F1 e IoU de cada classe; comparação com a regra que prevê sempre a classe maioritária.
+\item \textbf{Segmento:} bloco máximo de pontos seguidos da mesma classe numa viagem, extraído sem suavizar.
+\item \textbf{Correspondência:} previsto e real da mesma classe com IoU temporal (em segundos) $\geq$ 0,5; um-para-um, começando pelos pares de maior IoU.
+\item \textbf{F1 de segmentos:} a partir dos pares correspondidos.
+\item \textbf{Fragmentação:} segmentos previstos / segmentos reais (1 = o mesmo número).
+\item \textbf{Erro de fronteira:} mediana do desvio absoluto, no início e no fim, nos pares.
+\end{itemize}
+\end{frame}
+
+\begin{frame}{Reserva: as quatro tentativas com agentes (Anexo B)}
+\centering
+{\small\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}lllll@{}}
+\toprule
+ & P1 & P2 & P3 & P4 \\
+\midrule
+Commits (dias ativos) & \mUmCommits{} (\mUmDias) & \mDoisCommits{} (\mDoisDias) & \mTresCommits{} (\mTresDias) & \mQuatroCommits{} (\mQuatroDias) \\
+Funções de teste & \mUmFuncTestes & \mDoisFuncTestes & \mTresFuncTestes & \mQuatroFuncTestes \\
+Até onde chegou & sem modelo & modelo não treinado & teste por fazer & tudo, com relatório \\
+\bottomrule
+\end{tabular}\par}
+{\scriptsize\color{cinza}Métricas geradas por \texttt{metricas\_git.py} na data do estudo.\par}
+\vspace{0.35cm}
+\begin{itemize}\setlength\itemsep{0.35em}\small
+\item P4 terminou com marcos executáveis, isolamento auditável dos dados reservados, números gerados por código, testes sintéticos e um \texttt{handoff.md} entre sessões.
+\item Persistiu o «muito por pouco»: em P4 deslocou-se para os registos e o código de relatório.
+\item O Anexo B foi escrito inteiramente pelo agente, sob a minha orientação.
+\end{itemize}
+\end{frame}
+
+\end{document}
