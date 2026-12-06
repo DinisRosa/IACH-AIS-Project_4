@@ -106,6 +106,10 @@ class WindowSet:
     """
 
     def __init__(self, sequences, window_length: int, overlap: float):
+        """Junta as viagens normalizadas num só conjunto e calcula as janelas (comprimento e sobreposição dados).
+        Valida que X, y, point_ids e t têm o mesmo comprimento e que cada viagem aparece uma só vez;
+        as janelas nunca atravessam o fim de uma viagem.
+        """
         if not sequences:
             raise ValueError("Sem sequências.")
         for s in sequences:
@@ -140,6 +144,7 @@ class WindowSet:
         self.win_len = np.array(length, dtype=np.int64)
 
     def __len__(self) -> int:
+        """Devolve o número de janelas do conjunto."""
         return int(self.win_start.size)
 
     def get_batch(self, window_idx):
@@ -274,4 +279,5 @@ def predict_window_table(model, ws: WindowSet, labels: pd.DataFrame, device, thr
 
 
 def expected_steps_per_epoch(n_windows: int, batch_size: int) -> int:
+    """Devolve o número de passos de otimização por época: janelas a dividir pelo lote, arredondado para cima."""
     return math.ceil(n_windows / batch_size)

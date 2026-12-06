@@ -60,6 +60,7 @@ plt.rcParams.update({
 
 # ----------------------------------------------------------------------------- utilitários
 def load_json(path: Path) -> dict:
+    """Lê um ficheiro JSON (UTF-8) e devolve o dicionário correspondente."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
@@ -69,16 +70,22 @@ def pt(x: float, decimals: int) -> str:
 
 
 def thousands(n: int) -> str:
-    """Inteiro com espaço fino como separador de milhares (LaTeX)."""
+    """Inteiro com espaço fino como separador de milhares (LaTeX).
+
+    Só para apresentação nas macros geradas para o relatório; o resultado é texto, não um número.
+    """
     return f"{n:,}".replace(",", "\\,")
 
 
 def pct(x: float, decimals: int = 1) -> str:
+    """Percentagem em notação portuguesa (vírgula decimal, espaço fino antes de %), a partir de uma fração."""
     return pt(100 * x, decimals) + "\\,\\%"
 
 
 def git_info() -> dict:
+    """Devolve o commit atual do código e se há alterações por commitar, para a proveniência dos resultados."""
     def run(*a):
+        """Corre um comando `git` na raiz do projeto e devolve a saída de texto, sem espaços nas pontas."""
         return subprocess.run(["git", *a], cwd=ROOT, capture_output=True, text=True).stdout.strip()
     return {"commit": run("rev-parse", "HEAD"), "alteracoes_por_commitar": bool(run("status", "--porcelain"))}
 
@@ -91,6 +98,10 @@ def layer_param_counts() -> list[int]:
 
 
 def trip_summary(por_viagem: dict) -> dict:
+    """Resume a exatidão por viagem: mínima, mediana e máxima, a pior viagem e as que não superam a maioritária.
+
+    `por_viagem` é o dicionário de métricas por viagem de `tables_for`.
+    """
     accs = pd.Series({i: m["accuracy"] for i, m in por_viagem.items()}).sort_values()
     below = [i for i, m in por_viagem.items() if m["accuracy"] <= m["accuracy_maioritaria"]]
     return {"n": int(len(accs)), "accuracy_minima": float(accs.min()),
@@ -111,6 +122,11 @@ def evaluate_frozen_on_train(frz: dict, cfg: dict) -> tuple[dict, pd.DataFrame]:
 
 # ----------------------------------------------------------------------------- recolha
 def collect() -> dict:
+    """Reúne todos os números finais com proveniência: sumários, seleção e avaliação da baseline no treino.
+
+    Confirma por hash que os ficheiros coincidem e que o `validation` não foi aberto mais do que o permitido.
+    Não abre o `validation` nem o parquet do `test`; os números do `test` vêm de `selection_test.json`.
+    """
     man = load_json(RUN / "run_manifest.json")
     sel = load_json(RUN / "selection_test.json")
     frz = load_json(FROZEN / "baseline_frozen.json")
@@ -214,6 +230,10 @@ def collect() -> dict:
 
 # ----------------------------------------------------------------------------- macros LaTeX
 def latex_macros(R: dict) -> str:
+    """Gera o texto do ficheiro LaTeX com as macros de resultados, formatando os números de `R` (de `collect`).
+
+    É a única forma de os números chegarem ao relatório: nenhum resultado é escrito à mão no `.tex`.
+    """
     d, m, t, s = R["dados"], R["modelo"], R["treino"], R["selecao"]
     cfg = R["meta"]["configuracao_do_treino"]
     cmp = d["comparacao_com_originais_treino"]
@@ -280,6 +300,7 @@ class CommaFormatter(ScalarFormatter):
     """Números dos eixos com vírgula decimal, como no texto do relatório (REV-108)."""
 
     def __call__(self, x, pos=None):
+        """Formata o valor do eixo como `ScalarFormatter`, trocando o ponto decimal por vírgula."""
         return super().__call__(x, pos).replace(".", ",")
 
 
@@ -292,6 +313,7 @@ def use_decimal_comma(fig) -> None:
 
 
 def save(fig, name: str) -> str:
+    """Aplica a vírgula decimal à figura, grava-a em `FIG_DIR` (200 dpi), fecha-a e devolve o caminho relativo."""
     FIG_DIR.mkdir(parents=True, exist_ok=True)
     use_decimal_comma(fig)
     fig.savefig(FIG_DIR / name, dpi=200, bbox_inches="tight")
@@ -300,6 +322,12 @@ def save(fig, name: str) -> str:
 
 
 def figures(R: dict) -> list[str]:
+    """Gera as figuras finais (curva de perda, matrizes de confusão, exatidão por viagem) a partir de `R`.
+
+    Devolve os caminhos relativos das figuras gravadas.
+
+    Usa os mesmos números que as macros LaTeX, para figuras e texto não poderem divergir.
+    """
     hist, curve, sel = R["_hist"], R["_curve"], R["selecao"]
     best = sel["epoca"]
     out = []
@@ -350,6 +378,7 @@ def figures(R: dict) -> list[str]:
 
 
 def main() -> None:
+    """Recolhe os resultados, gera figuras e macros LaTeX e grava `final_results.json` com todos os números."""
     R = collect()
     figs = figures(R)
     GEN_DIR.mkdir(parents=True, exist_ok=True)

@@ -57,6 +57,7 @@ TRAINING = {
 
 
 def _comma(x: float) -> str:
+    """Formata um número com vírgula decimal, sem zeros desnecessários."""
     return f"{x:g}".replace(".", ",")
 
 
@@ -118,6 +119,10 @@ def cleaning_example(df: pd.DataFrame, trip_id: str | None = None, n: int = 6) -
 
 # ----------------------------------------------------------------------------- 4 e 5. preparação e rede
 def network_overview() -> pd.DataFrame:
+    """Tabela com o resumo da rede: canais de entrada, parâmetros, campo recetivo e saída.
+
+    Usa `rp.model_description()`; serve para o notebook do pipeline.
+    """
     d = rp.model_description()
     return pd.Series({"canais de entrada": ", ".join(d["canais_de_entrada"]),
                       "parâmetros": d["parametros"],
@@ -179,6 +184,10 @@ def compare_on_test(models: dict, test_df: pd.DataFrame) -> tuple[dict, pd.DataF
 
 
 def final_measurement(models: dict, validation_df: pd.DataFrame, name: str) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Mede o modelo `name` na validação; devolve as previsões e a tabela de métricas.
+
+    A tabela leva ainda a exatidão da classe maioritária, como referência.
+    """
     predictions, metrics = rp.evaluate_models(models, validation_df, names=(name,))
     table = rp.metrics_table(metrics)
     table.insert(1, "classe maioritária", round(metrics[name]["ponto"]["global"]["accuracy_maioritaria"], 4))
@@ -212,6 +221,7 @@ def postprocess(pred: pd.DataFrame, size: int = FILTER_SIZE) -> tuple[pd.DataFra
 
 # ----------------------------------------------------------------------------- 12. uma viagem
 def trip_ids(root: Path = rp.ROOT) -> dict[str, list[str]]:
+    """Os `id` das viagens de treino, teste e validação, por ordem alfabética, segundo o manifesto."""
     manifest = pd.read_csv(Path(root) / rp.MANIFEST, dtype=str)
     return {SPLIT_NAMES[s]: sorted(manifest.loc[manifest["split"] == s, "id"]) for s in ("train", "test", "validation")}
 

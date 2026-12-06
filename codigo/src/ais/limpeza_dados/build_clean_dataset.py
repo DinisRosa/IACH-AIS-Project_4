@@ -63,6 +63,7 @@ RAW_COLUMNS = ["id", "t", "x", "y", "distanceToShore", "label",
 
 
 def sha256_of(path: Path) -> str:
+    """Calcula o sha256 de um ficheiro, lendo-o por blocos de 1 MiB, para registar a proveniência no sumário."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):
@@ -71,12 +72,21 @@ def sha256_of(path: Path) -> str:
 
 
 def load_split_ids(manifest: Path, split: str) -> set[str]:
+    """Devolve o conjunto de ids de viagem que o manifesto atribui ao `split` pedido.
+
+    É daqui que vem a garantia de que cada base limpa só contém viagens do seu próprio conjunto.
+    """
     table = pd.read_csv(manifest, dtype={"id": str, "split": str})
     return set(table.loc[table["split"] == split, "id"])
 
 
 def load_raw(path: Path, train_ids: set[str]) -> pd.DataFrame:
-    """Lê o CSV por blocos e mantém só linhas do conjunto pedido."""
+    """Lê o CSV por blocos e mantém só as linhas dos ids pedidos, com `point_id` e `t` convertido a data.
+
+    `point_id` é o número da linha de dados no CSV original (1 = primeira). O resultado vem ordenado por
+    id, t e point_id (ordenação estável). `train_ids` é o conjunto de ids a manter; o nome é histórico e
+    serve para qualquer conjunto.
+    """
     kept = []
     row_number = 0
     for chunk in pd.read_csv(path, usecols=RAW_COLUMNS, dtype={"id": str}, chunksize=200_000):
@@ -90,12 +100,22 @@ def load_raw(path: Path, train_ids: set[str]) -> pd.DataFrame:
 
 
 def wrap_180(angle: pd.Series) -> pd.Series:
-    """Normaliza para (-180, 180]: -180 passa a 180."""
+    """Normaliza ângulos em graus para o intervalo (-180, 180]: -180 passa a 180.
+
+    Recebe e devolve uma `pd.Series`; é usada para a variação de rumo (`signed_turn_calc_deg`) e para as
+    diferenças de rumo no diagnóstico.
+    """
     wrapped = (angle + 180.0) % 360.0 - 180.0
     return wrapped.where(wrapped != -180.0, 180.0)
 
 
 def build(frame: pd.DataFrame, split: str) -> pd.DataFrame:
+    """Constrói a base limpa de um conjunto: copia x, y, t e distanceToShore e recalcula as grandezas derivadas.
+
+    Calcula, por viagem (nunca atravessa ids), o intervalo de tempo, a distância plana, o rumo, a variação
+    de rumo com sinal e a velocidade, e converte o rótulo em `target` (pesca = 1, navegação = 0). Não remove
+    nenhuma linha; o primeiro ponto de cada viagem fica com NaN nas grandezas que dependem do anterior.
+    """
     grouped = frame.groupby("id", sort=False)
     x_prev = grouped["x"].shift(1)
     y_prev = grouped["y"].shift(1)
@@ -135,6 +155,10 @@ def build(frame: pd.DataFrame, split: str) -> pd.DataFrame:
 def diagnostics(out: pd.DataFrame, raw: pd.DataFrame) -> dict:
     """Compara com as colunas originais. Só para relatório; não altera a base."""
     def share(mask: pd.Series) -> float:
+        """Fração de linhas em que a condição booleana `mask` é verdadeira.
+
+        Devolve NaN se não houver valores válidos.
+        """
         valid = mask.notna()
         return float(mask[valid].mean()) if valid.any() else float("nan")
 
@@ -165,6 +189,10 @@ def diagnostics(out: pd.DataFrame, raw: pd.DataFrame) -> dict:
 
 
 def main() -> int:
+    """Constrói e grava a base limpa (Parquet) e o sumário `summary.json` do conjunto escolhido em `--split`.
+
+    Devolve 1 se faltarem os ficheiros de entrada e 2 se os ids encontrados não coincidirem com o manifesto.
+    """
     parser = argparse.ArgumentParser(description="Constrói a base limpa de um conjunto (train, validation ou test).")
     parser.add_argument("--split", choices=SPLITS, default="train")
     args = parser.parse_args()

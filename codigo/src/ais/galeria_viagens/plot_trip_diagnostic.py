@@ -38,6 +38,10 @@ CMAP = ListedColormap([NAV, PESCA])
 
 
 def load_trip(trip: str) -> dict[str, pd.DataFrame]:
+    """Lê, de cada fonte de previsões, as linhas da viagem `trip`, ordenadas pelo tempo.
+
+    Termina se a viagem não existir; confirma que os modelos têm os mesmos pontos pela mesma ordem.
+    """
     out = {}
     for name, path in SOURCES.items():
         df = pd.read_csv(path, usecols=lambda c: c in {"id", "point_id", "t", "target", "p_fishing", "predicted"})
@@ -52,6 +56,10 @@ def load_trip(trip: str) -> dict[str, pd.DataFrame]:
 
 
 def plot(trip: str, out_dir: Path | None = None) -> tuple[Path, dict]:
+    """Desenha o diagnóstico de uma viagem (real e previsões de cada modelo) e guarda a imagem.
+
+    Devolve o caminho da imagem e a exatidão de cada modelo nessa viagem.
+    """
     data = load_trip(trip)
     base = data["baseline"]
     target = base["target"].to_numpy()

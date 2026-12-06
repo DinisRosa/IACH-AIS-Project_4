@@ -59,11 +59,13 @@ DEVICE = torch.device("cpu")
 
 
 def _json(path: Path) -> dict:
+    """Lê um ficheiro JSON (codificado em UTF-8) e devolve o seu conteúdo."""
     return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 # ----------------------------------------------------------------------------- 1. dados
 def md5_of(path: Path) -> str:
+    """O MD5 do ficheiro, calculado por blocos de 1 MiB para não o carregar todo para memória."""
     h = hashlib.md5()
     with open(path, "rb") as f:
         for block in iter(lambda: f.read(1 << 20), b""):
@@ -86,6 +88,7 @@ def get_dataset(root: Path = ROOT, url: str = ZENODO_URL, md5: str = CSV_MD5) ->
         shown = set()
 
         def progress(blocks: int, block_size: int, total: int) -> None:
+            """Mostra a percentagem da descarga de 20 em 20 por cento, sem repetir valores."""
             if total > 0:
                 step = min(100, blocks * block_size * 100 // total) // 20 * 20
                 if step not in shown:
@@ -155,6 +158,7 @@ def prepare_split(split: str, csv_path: Path, root: Path = ROOT, auth: str = AUT
 
 
 def training_anomalies(train_df: pd.DataFrame, threshold_kn: float = 30.0) -> dict:
+    """Resume as anomalias de velocidade do treino: viagens com pontos acima de `threshold_kn` nós."""
     return anomaly_summary(count_per_trip(train_df, threshold_kn), threshold_kn)
 
 
@@ -173,6 +177,7 @@ def load_models(root: Path = ROOT) -> dict:
 
 
 def model_description() -> dict:
+    """Descreve a rede: número de parâmetros, campo recetivo e canais de entrada."""
     return {"parametros": count_parameters(build_cnn(n_channels=N_INPUT_CHANNELS)),
             "campo_recetivo": receptive_field(), "canais_de_entrada": list(INPUT_CHANNELS)}
 
@@ -229,7 +234,7 @@ def filter_effect(pred: pd.DataFrame, size: int) -> dict:
 
 
 def filter_windows_on_test(pred: pd.DataFrame) -> dict:
-    """O efeito das janelas de 13, 201, 301 e 401 pontos no teste."""
+    """O efeito das janelas de 13, 201, 301 e 401 pontos no teste, a partir das previsões `pred`."""
     return evaluate_test_filter(_as_saved(pred))
 
 
@@ -287,6 +292,7 @@ def retrain(name: str, models: dict, train_df: pd.DataFrame, log=lambda m: None)
 def to_plain(value):
     """Passa a tipos JSON (como os ficheiros de referência): chaves em texto, números nativos."""
     def default(o):
+        """Converte valores NumPy em tipos nativos do Python para o `json.dumps`; outros tipos dão erro."""
         if isinstance(o, np.generic):
             return o.item()
         if isinstance(o, np.ndarray):
@@ -297,6 +303,7 @@ def to_plain(value):
 
 
 def load_reference(root: Path = ROOT) -> dict:
+    """Lê os resultados de referência guardados em `codigo/modelos/` para comparar com os obtidos."""
     return _json(Path(root) / "codigo" / "modelos" / "resultados_de_referencia.json")
 
 
@@ -373,6 +380,7 @@ def report_table(results: dict, root: Path = ROOT) -> pd.DataFrame:
     val, f301, f13 = results["validacao"], results["filtro_validacao"]["301"], results["filtro_validacao"]["13"]
 
     def acc(t):
+        """A exatidão por ponto, global, de uma tabela de métricas, já formatada em percentagem."""
         return pct(t["ponto"]["global"]["accuracy"])
 
     rows = [

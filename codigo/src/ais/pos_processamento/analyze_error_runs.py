@@ -36,6 +36,10 @@ THRESHOLD = 0.65
 
 
 def removable_table() -> list[dict]:
+    """Para cada tamanho de janela candidato, indica o maior bloco isolado de cada classe que o filtro apaga.
+    Cálculo com probabilidades ideais (0 ou 1), sem ler dados, com o limiar de decisão fixo; apoia a escolha
+    do tamanho do filtro.
+    """
     return [{"janela": w, "remove_pesca_isolada_ate": max_removable_island(w, THRESHOLD, 1),
              "remove_navegacao_isolada_ate": max_removable_island(w, THRESHOLD, 0)} for w in CANDIDATES]
 
@@ -53,6 +57,9 @@ def coverage_table(runs: pd.DataFrame) -> list[dict]:
 
 
 def analyze(df: pd.DataFrame) -> dict:
+    """Analisa os blocos consecutivos de erros nas previsões: contagens, comprimentos e blocos por viagem.
+    Separa os blocos por classe prevista e compara-os com o comprimento dos segmentos reais.
+    """
     df = order_points(df)
     runs = error_runs(df)
     out = {"n_pontos": int(len(df)), "n_viagens": int(df["id"].nunique()), "n_erros": int((df["target"] != df["predicted"]).sum()),
@@ -70,6 +77,9 @@ def analyze(df: pd.DataFrame) -> dict:
 
 
 def main() -> None:
+    """Corre a análise dos blocos de erro sobre o conjunto escolhido por `--split` e grava os resultados.
+    No test exige uma autorização válida, que não inclua o validation, e regista o acesso.
+    """
     ap = argparse.ArgumentParser()
     ap.add_argument("--split", choices=sorted(SOURCES), required=True)
     split = ap.parse_args().split

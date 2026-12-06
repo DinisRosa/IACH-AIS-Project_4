@@ -27,10 +27,12 @@ RUN_META = ("fonte", "fonte_sha256", "criado_utc", "split")
 
 
 def _json(root: Path, relative: str) -> dict:
+    """Lê o ficheiro JSON `relative`, relativo a `root`, e devolve o seu conteúdo."""
     return json.loads((root / relative).read_text(encoding="utf-8"))
 
 
 def _write(path: Path, content: dict) -> None:
+    """Escreve `content` em `path` como JSON legível, em UTF-8, com uma mudança de linha no fim."""
     path.write_text(json.dumps(content, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
@@ -69,6 +71,7 @@ def collect_reference(root: Path = ROOT) -> dict:
                                          "comparacao_com_colunas_originais")}
 
     def point(tables: dict) -> dict:
+        """Seleciona de `tables` só as chaves das métricas por ponto (`POINT_KEYS`)."""
         return {k: tables[k] for k in POINT_KEYS}
 
     train = {"baseline": point(base["resultados_treino_baseline"])}
@@ -109,6 +112,7 @@ def collect_reference(root: Path = ROOT) -> dict:
 
 
 def main() -> None:
+    """Atualiza `codigo/modelos/`: copia os modelos congelados e grava os resultados de referência."""
     export_models()
     reference = collect_reference()
     reference = {"meta": {"criado_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),

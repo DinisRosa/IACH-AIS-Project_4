@@ -52,10 +52,16 @@ MANIFEST = "codigo/manifests/split_manifest_seed42.csv"
 
 
 def _json(path: Path) -> dict:
+    """Lê um ficheiro JSON (codificado em UTF-8) e devolve o seu conteúdo."""
     return json.loads(path.read_text(encoding="utf-8"))
 
 
 def check_authorization(root: Path, split: str) -> str:
+    """Confirma que a autorização registada vale só para a galeria deste conjunto e devolve o seu `id`.
+
+    Levanta `PermissionError` se o conjunto, a finalidade ou a marca de validação não corresponderem.
+    É chamada para os dois conjuntos antes de ler qualquer previsão.
+    """
     auth = _json(root / SETS[split]["auth"])
     if (auth.get("conjuntos_autorizados") != [split] or auth.get("finalidade") != "galeria_viagens"
             or bool(auth.get("validation_autorizado")) != (split == "validation")):
@@ -87,6 +93,10 @@ def load_test(root: Path) -> pd.DataFrame:
 
 
 def load_validation(root: Path) -> pd.DataFrame:
+    """Uma linha por ponto da validação: id, t, real, previsão da baseline e previsão com o filtro (PP).
+
+    Lê as previsões guardadas e ordena os pontos de cada viagem pelo tempo.
+    """
     p = pd.read_csv(root / SETS["validation"]["sources"][BASE],
                     usecols=["id", "point_id", "t", "target", "p_fishing", "predicted_antes", "predicted_depois"])
     p = order_points(p.rename(columns={"predicted_antes": "predicted"}))
@@ -107,6 +117,7 @@ def trip_values(points: pd.DataFrame, rows) -> dict:
 
 
 def _saved(tables: dict, segments) -> dict:
+    """Converte as tabelas guardadas por viagem em {id: exatidão, segmentos previstos e reais}."""
     seg = pd.DataFrame(segments).set_index("id")
     return {i: {"accuracy": m["accuracy"], "n_pred": int(seg.loc[i, "n_pred"]), "n_ref": int(seg.loc[i, "n_ref"])}
             for i, m in tables.items()}
@@ -152,6 +163,7 @@ def verify(values: dict, saved: dict, total_pp: int | None) -> int:
 
 
 def manifest_ids(root: Path, split: str) -> set:
+    """Os `id` das viagens que o manifesto atribui ao conjunto `split`."""
     m = pd.read_csv(root / MANIFEST)
     return set(m.loc[m["split"] == split, "id"])
 
@@ -176,14 +188,17 @@ def draw_trip(trip: pd.DataFrame, rows, trip_id: str, path: Path) -> None:
 
 
 def _pct(x: float) -> str:
+    """Formata uma fração como percentagem com uma casa decimal, ao modo português (por exemplo «12,3 %»)."""
     return pt(100 * x, 1) + " %"
 
 
 def _count(n: int) -> str:
+    """Formata um inteiro com um espaço a separar os milhares."""
     return f"{n:,}".replace(",", " ")
 
 
 def trip_order(values: dict) -> list:
+    """As viagens ordenadas da menor para a maior exatidão da baseline (o `id` desempata)."""
     return sorted(values[BASE], key=lambda i: (values[BASE][i]["accuracy"], i))
 
 
@@ -230,13 +245,20 @@ def markdown(data: dict) -> str:
 
 
 def _git(root: Path) -> dict:
+    """O commit atual e se há código ou configurações por commitar, para a proveniência."""
     def run(*a):
+        """Corre um comando `git` na raiz do projeto e devolve o resultado sem espaços nas pontas."""
         return subprocess.run(["git", *a], cwd=root, capture_output=True, text=True).stdout.strip()
     return {"commit": run("rev-parse", "HEAD"),
             "codigo_ou_configs_por_commitar": bool(run("status", "--porcelain", "--", "codigo/src", "codigo/configs"))}
 
 
 def build(root: Path = ROOT) -> dict:
+    """Gera uma imagem por viagem do teste e da validação, a página `viagens/README.md` e a proveniência.
+
+    Confirma as duas autorizações, regista o acesso aos ficheiros, confere os valores com os resultados
+    gravados e só escreve no disco depois de todas as conferências passarem. Devolve a proveniência.
+    """
     auths = {s: check_authorization(root, s) for s in SETS}  # as duas antes de ler qualquer previsão
     data, frames, sources, checked = {}, {}, {}, {}
     for split, spec in SETS.items():
@@ -274,6 +296,7 @@ def build(root: Path = ROOT) -> dict:
 
 
 def main() -> None:
+    """Gera a galeria e imprime um resumo: valores conferidos, número de imagens e a página escrita."""
     info = build()
     print(f"valores conferidos: {info['valores_conferidos_com_resultados_gravados']}; "
           f"imagens: {len(info['imagens_sha256'])}; página: viagens/README.md")

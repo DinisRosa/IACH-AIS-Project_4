@@ -25,7 +25,10 @@ from ais.avaliacao.segments import compute_segment_metrics
 
 
 def _to_python(obj):
-    """Converte escalares numpy em tipos nativos para o JSON."""
+    """Converte escalares numpy em tipos nativos para o JSON (`default` do `json.dumps`).
+
+    Qualquer outro objeto não serializável passa a texto.
+    """
     if hasattr(obj, "item"):
         return obj.item()
     return str(obj)
@@ -42,6 +45,10 @@ def _jsonable(metrics: dict, with_per_trip: bool) -> dict:
 
 
 def main(argv: list[str] | None = None) -> None:
+    """Lê um CSV de previsões, calcula as métricas por segmento de pesca e de navegação e imprime-as em JSON.
+
+    Com `--out` grava também o JSON completo (inclui a tabela por viagem). `argv` permite chamá-la dos testes.
+    """
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("predictions_csv")
     parser.add_argument("--iou", type=float, default=0.5, help="limiar de IoU")

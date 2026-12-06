@@ -1,6 +1,6 @@
 # Código do projeto (`codigo/src/ais/`)
 
-O pacote `ais` está dividido numa pasta por parte do trabalho, pela ordem em que as partes se fizeram. Cada pasta tem um `README.md` com o que faz cada ficheiro.
+O pacote `ais` está dividido numa pasta por parte do trabalho, pela ordem em que as partes se fizeram. Cada pasta tem um `README.md` com o que faz cada ficheiro. Dentro dos ficheiros, cada função e classe tem uma *docstring* em português (o texto entre `"""` logo a seguir ao `def` ou à `class`) que diz o que faz, o que recebe e devolve e, quando ajuda, onde é usada e porquê.
 
 | # | Pasta | Parte do trabalho |
 |---|---|---|

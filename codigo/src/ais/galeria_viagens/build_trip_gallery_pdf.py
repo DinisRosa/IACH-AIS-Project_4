@@ -56,12 +56,13 @@ AUTHOR = "\n".join([r"    Dinis Soveral Botelho Rosa", r"    \affiliations", r" 
 
 
 def escape(text: str) -> str:
+    r"""Protege em LaTeX os caracteres especiais (`& % # _ $`) e troca «·» por `\textperiodcentered{}`."""
     text = re.sub(r"([&%#_$])", r"\\\1", text)
     return text.replace(" \\%", "\\,\\%").replace("·", r"\textperiodcentered{}")
 
 
 def inline(text: str) -> str:
-    """Ligações, negrito, itálico e código de uma linha."""
+    """Converte para LaTeX as ligações, o negrito, o itálico e o código de uma linha de Markdown."""
     out = []
     for i, part in enumerate(re.split(r"(\[[^\]]*\]\([^)]*\))", text)):
         if i % 2:
@@ -160,6 +161,10 @@ def to_latex(title: str) -> str:
 
 
 def compile_pdf(folder: Path) -> Path:
+    """Compila o `.tex` da galeria com `pdflatex` (duas passagens) e copia o PDF para `folder`.
+
+    Levanta `RuntimeError` com o fim do registo se o `pdflatex` falhar.
+    """
     command = ["pdflatex", "-interaction=nonstopmode", "-halt-on-error"]
     with tempfile.TemporaryDirectory() as tmp:
         for _ in range(2):  # a segunda passagem resolve as ligações internas
@@ -171,6 +176,7 @@ def compile_pdf(folder: Path) -> Path:
 
 
 def main() -> None:
+    """Converte `viagens/README.md` em LaTeX, escreve os dois `.tex` e compila o PDF."""
     title, body = to_body((FOLDER / "README.md").read_text(encoding="utf-8"))
     (FOLDER / f"{BODY}.tex").write_text(body, encoding="utf-8")
     (FOLDER / f"{NAME}.tex").write_text(to_latex(title), encoding="utf-8")

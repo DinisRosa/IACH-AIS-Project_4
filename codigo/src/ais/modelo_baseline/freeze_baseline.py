@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[4]
 
 
 def _git_commit() -> str:
+    """Devolve o hash do commit atual (`git rev-parse HEAD`) para o registar no manifesto da congelação."""
     return subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True,
                           text=True).stdout.strip()
 
@@ -73,6 +74,10 @@ def verify_frozen(out_dir, label="baseline") -> dict:
 
 
 def main(run: str | None = None, out: str | None = None) -> None:
+    """Congela o checkpoint escolhido na seleção (`run` e `out` opcionais) e imprime a época, o limiar e o hash.
+
+    Indica também se o `validation` já foi aberto segundo o registo de acessos.
+    """
     run_dir = ROOT / (run or "results/phase1_select")
     out_dir = ROOT / (out or "results/baseline_frozen")
     m = freeze_baseline(run_dir, out_dir, ROOT / "results" / "access_log.jsonl")

@@ -19,6 +19,7 @@ import pandas as pd
 
 
 def carregar(caminho):
+    """Lê o CSV de previsões e ordena os pontos por viagem (pela ordem de aparecimento), tempo e `point_id`."""
     df = pd.read_csv(caminho)
     df["_t"] = pd.to_datetime(df["t"])
     ordem = {}
@@ -31,6 +32,9 @@ def carregar(caminho):
 
 
 def filtrar(p, size=13):
+    """Aplica a média gaussiana (sigma = size/6) a uma viagem, normalizando pelos pesos dos vizinhos existentes.
+    Implementação independente da do projeto, para verificar o pós-processamento.
+    """
     p = np.asarray(p, dtype=float)
     n = len(p)
     if n == 0:
@@ -52,6 +56,7 @@ def filtrar(p, size=13):
 
 
 def metricas(y_real, y_prev):
+    """Calcula a exatidão e, por classe, precisão, sensibilidade e F1 das classes reais e previstas."""
     y_real = np.asarray(y_real)
     y_prev = np.asarray(y_prev)
     n = len(y_real)
@@ -73,6 +78,7 @@ def metricas(y_real, y_prev):
 
 
 def segmentos(tempos, classes):
+    """Agrupa pontos consecutivos da mesma classe em segmentos (classe, início, fim) em tempo."""
     n = len(classes)
     blocos = []
     i = 0
@@ -91,6 +97,7 @@ def segmentos(tempos, classes):
 
 
 def iou_temporal(a, b):
+    """Calcula a interseção sobre união de dois intervalos de tempo (início, fim)."""
     s1, e1 = a
     s2, e2 = b
     inter = max(0.0, min(e1, e2) - max(s1, s2))
@@ -101,6 +108,9 @@ def iou_temporal(a, b):
 
 
 def emparelhar(ref, prev):
+    """Emparelha segmentos reais (anotados) e previstos de forma gulosa, por IoU decrescente (mínimo 0,5).
+    Cada segmento entra em, no máximo, um par; devolve o número de pares.
+    """
     candidatos = []
     for i, r in enumerate(ref):
         for j, p in enumerate(prev):
@@ -121,6 +131,7 @@ def emparelhar(ref, prev):
 
 
 def avaliar_segmentos(viagens, chave_classe):
+    """Soma, por classe e por viagem, os segmentos reais, previstos e emparelhados e calcula as métricas."""
     totais = {0: {"n_ref": 0, "n_pred": 0, "n_pares": 0},
               1: {"n_ref": 0, "n_pred": 0, "n_pares": 0}}
     for v in viagens:
@@ -147,6 +158,7 @@ def avaliar_segmentos(viagens, chave_classe):
 
 
 def main():
+    """Corre a verificação independente do pós-processamento sobre o CSV de previsões e imprime as métricas."""
     parser = argparse.ArgumentParser(
         description="Verificação independente do pós-processamento (REV-057)."
     )
