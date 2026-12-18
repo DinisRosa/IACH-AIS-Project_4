@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-118, 2026-12-18)
+## Estado atual (REV-119, 2026-12-18)
 
 | Marco | Estado |
 |---|---|
@@ -40,7 +40,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
 - **Pós-entrega (REV-116):** a etiqueta `entrega-ao-professor` (no `23c19c6`, enviada ao GitHub) marca a versão que o professor tem para avaliação (o `main` do fork dele); o trabalho depois dela é pós-entrega.
 - **GitHub (REV-118):** o repositório `DinisRosa/IACH-AIS-Project_4` é **público** (decisão do utilizador, 2026-12-18; mantém-se). O `main` foi enviado (`75a44b4`) e a etiqueta `entrega-ao-professor` (`23c19c6`) está no GitHub. Ao passar a público, o fork do professor (criado a 2026-12-09) ficou separado do repositório (repositório privado independente; `forks_count` 0); a cópia dele deve continuar no `23c19c6`. O fork não se volta a ligar ao pôr o repositório privado. O relatório entregue (secção 5.7) continua a dizer «repositório privado»; é o texto avaliado e não se altera.
-- **Registo de revisões:** REV-001 a REV-118. As REV-112, REV-113, REV-115 e REV-116 foram feitas no branch `fork` e juntadas ao `main` local na REV-117 (avanço simples, sem push); o `origin/main` continua em `23c19c6`, a versão que o professor tem.
+- **Fork (REV-119):** o worktree do `fork` foi apagado em 2026-12-18; o trabalho continua só no `main`. O branch `fork` ainda existe, igual ao `main`, por apagar.
+- **Registo de revisões:** REV-001 a REV-119. As REV-112, REV-113, REV-115 e REV-116 foram feitas no branch `fork` e juntadas ao `main` local na REV-117 (avanço simples, sem push); o `origin/main` continua em `23c19c6`, a versão que o professor tem.
 - **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio) e juntado ao `main` local na REV-117; ainda não enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
@@ -2093,3 +2094,18 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Confirmar as regras da universidade sobre a propriedade intelectual do trabalho.
+
+### 2026-12-18 — Worktree do `fork` apagado, trabalho no `main` [REV-119 | cor #6B8E23]
+
+**Feito**
+- A pedido do utilizador, apagado o worktree `../projeto de IA_ AIS-fork`, porque o `fork` já era igual ao `main` (mesmo commit `5c05f59`). Antes, verificado: árvore limpa; `results/` e os 17 PDF da bibliografia iguais aos do `main`; o que só existia no fork (venv, `.pytest_cache`, `build/`, auxiliares do LaTeX, `ais.egg-info`) é regenerável.
+- Removido o atalho `data` e confirmado o `data/` do `main` intacto (4 ficheiros, 234 MB); depois `git worktree remove --force`. A sessão voltou ao `main`.
+
+**Validado**
+- `git worktree list` só mostra o `main`; o `main` está igual ao `origin/main` antes do commit de registo desta revisão.
+
+**Decisões**
+- O branch `fork` não foi apagado (só com autorização do utilizador); fica no mesmo commit do `main`.
+
+**Pendentes**
+- Apagar o branch `fork`, se o utilizador quiser. Enviar o commit de registo, só a pedido.

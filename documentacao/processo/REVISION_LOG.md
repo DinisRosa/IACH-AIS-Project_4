@@ -1637,3 +1637,13 @@ Regras:
 - **Correspondência no LaTeX:** **não atualizada, de propósito.** O relatório entregue (secção 5.7, `relatorio_pt.tex`) diz «repositório privado»; é o texto que o professor avaliou.
 - **Validação:** API do GitHub: `main` em `75a44b4`, etiqueta em `34629d3` (→ `23c19c6`), `visibility: public`. Fork separado não confirmado diretamente (privado, de outra conta). Nenhum código mudou; testes não corridos.
 - **Pendentes:** regras da universidade sobre propriedade intelectual; a causa do «Repository is disabled» por SSH (visto uma vez).
+
+### REV-119 — Worktree do `fork` apagado
+
+- **Data:** 2026-12-18, 23:09 a 23:13 WET.
+- **Cor:** Verde-azeitona `#6B8E23`, RGB (107, 142, 35). Marcador nos registos; sem texto no LaTeX.
+- **O quê** (pedido do utilizador): apagada a pasta `../projeto de IA_ AIS-fork` (worktree do branch `fork`), por ser igual ao `main`. Verificado antes: árvore limpa, `results/` e bibliografia iguais, restante regenerável. Removido o atalho `data` antes do worktree para não tocar no `data/` do `main` (intacto: 4 ficheiros, 234 MB).
+- **Onde:** disco local; registos no `main`. O branch `fork` não foi apagado.
+- **Correspondência no LaTeX:** não aplicável.
+- **Validação:** `git worktree list` só com o `main`; `git branch -vv` mostra `fork` e `main` no `5c05f59`.
+- **Pendentes:** apagar o branch `fork` (só com autorização); enviar este registo, só a pedido.
