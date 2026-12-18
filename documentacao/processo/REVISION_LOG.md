@@ -1618,3 +1618,12 @@ Regras:
 - **Validação:** `git rev-list -n1` confirma a etiqueta no `23c19c6`; `git ls-remote` mostra a etiqueta no GitHub e o `main` remoto sem mudar; `gh api` para o repositório (`forks`) e para o `main` do fork. Os commits do `fork` depois da etiqueta incluem o `a379660` (registo do envio), que o professor não viu.
 - **Pendentes:** nenhum quanto à etiqueta. Juntar o `fork` ao `main` e enviar branches: só a pedido.
 
+### REV-117 — Junção do `fork` ao `main` (local)
+
+- **Data:** 2026-12-18, 22:57 a 23:02 WET.
+- **Cor:** Violeta `#5F3DC4`, RGB (95, 61, 196). Marcador nos registos; sem texto no LaTeX.
+- **O quê** (pedido do utilizador): `git merge --ff-only fork` no `main` local. O `main` (`a379660`) era antepassado do `fork`, por isso o avanço foi simples, sem merge commit nem conflitos. Passam para o `main` a REV-112 a REV-116: `LICENSE` («todos os direitos reservados», REV-115, que substitui a MIT e a CC BY da REV-112), secção «Licença» do README e entrada no guia, material da defesa (`documentacao/latex/apresentacao_final/`), linha da etiqueta no README e os registos.
+- **Onde:** `main` local, worktree `../projeto de IA_ AIS`. Sem push: o `origin/main` continua em `23c19c6` (a versão que o professor tem; etiqueta `entrega-ao-professor`) e o fork do professor não muda.
+- **Correspondência no LaTeX:** não aplicável (os PDF já tinham sido compilados na REV-115).
+- **Validação:** ver o `handoff.md`. Nenhum código mudou; testes não corridos.
+- **Pendentes:** enviar o `main` e tornar o repositório público, só a pedido; regras da universidade sobre propriedade intelectual.

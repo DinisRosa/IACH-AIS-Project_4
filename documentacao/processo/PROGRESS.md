@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-116, 2026-12-18)
+## Estado atual (REV-117, 2026-12-18)
 
 | Marco | Estado |
 |---|---|
@@ -39,8 +39,8 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
 - **Pós-entrega (REV-116):** a etiqueta `entrega-ao-professor` (no `23c19c6`, enviada ao GitHub) marca a versão que o professor tem para avaliação (o `main` do fork dele); o trabalho depois dela é pós-entrega.
-- **Registo de revisões:** REV-001 a REV-116 (REV-112, REV-113, REV-115 e REV-116 só neste branch `fork`; REV-114 feita no `main` e juntada por merge).
-- **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
+- **Registo de revisões:** REV-001 a REV-117. As REV-112, REV-113, REV-115 e REV-116 foram feitas no branch `fork` e juntadas ao `main` local na REV-117 (avanço simples, sem push); o `origin/main` continua em `23c19c6`, a versão que o professor tem.
+- **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio) e juntado ao `main` local na REV-117; ainda não enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
@@ -2061,3 +2061,16 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 **Pendentes**
 - Juntar o `fork` ao `main`, enviar branches e tornar o repositório público: só a pedido.
 
+### 2026-12-18 — Junção do `fork` ao `main`, local [REV-117 | cor #5F3DC4]
+
+**Feito**
+- A pedido do utilizador, `git merge --ff-only fork` no `main` (worktree `../projeto de IA_ AIS`): o `main` era antepassado do `fork`, por isso foi só avanço simples, sem merge commit nem conflitos. O `main` passa a ter a REV-112 a REV-116: `LICENSE` («todos os direitos reservados»), README e guia acertados, material da defesa (`documentacao/latex/apresentacao_final/`), etiqueta na tabela do README e os registos.
+
+**Validado**
+- Antes: `main` limpo e antepassado do `fork`. Depois: ver a tabela de verificações do `handoff.md`. Nenhum código mudou (`codigo/`); testes não corridos.
+
+**Decisões**
+- Junto tudo, incluindo `apresentacao_final/`, por o utilizador ter dito «juntar» sem excluir nada; pode retirar-se num commit seguinte, se o utilizador quiser. Sem push: o `origin/main` e o fork do professor ficam como estão; a etiqueta `entrega-ao-professor` (`23c19c6`) marca a separação.
+
+**Pendentes**
+- Enviar o `main` ao GitHub e tornar o repositório público: só a pedido. Confirmar as regras da universidade sobre a propriedade intelectual. O branch e a worktree `fork` continuam, para o trabalho pós-entrega.
