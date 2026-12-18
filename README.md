@@ -348,6 +348,7 @@ Copyright (c) 2026 Dinis Rosa. **Todos os direitos reservados.** O repositório 
 
 | Etiqueta | O que guarda |
 |---|---|
+| `entrega-ao-professor` | A versão entregue ao professor para avaliação (último commit do `main`, 2026-12-06); o trabalho depois dela é pós-entrega |
 | `antes-anexos-b-c-d` | O repositório antes de a galeria, o guia e o estudo dos agentes passarem ao modelo IJCAI e os anexos mudarem |
 | `antes-reorganizacao-pastas` | O repositório antes de juntar as pastas em `codigo/` e `documentacao/` |
 | `antes-reorganizacao-latex` | Os documentos LaTeX antes de irem para `latex/relatorio/`, `latex/guia_desenvolvimento/` e `latex/investigacao_agentes/` |

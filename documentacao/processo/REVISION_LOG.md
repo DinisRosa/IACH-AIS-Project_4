@@ -1608,3 +1608,13 @@ Regras:
 - **Validação:** guia 9 páginas sem erros; relatório 33 páginas sem `??`; comparação do texto do PDF com a cópia de entrega anterior: só mudou a entrada `LICENSE` do Anexo D (o resto, só espaços). Testes não corridos (só documentação; nenhum código mudou).
 - **Pendentes:** confirmar as regras da universidade sobre a propriedade intelectual do trabalho; decidir se se junta ao `main` e se o repositório passa a público (só a pedido do utilizador); acrescentar um email de contacto, se o utilizador quiser.
 
+### REV-116 — Etiqueta `entrega-ao-professor`: o que vem depois é pós-entrega
+
+- **Data:** 2026-12-18, 22:41 a 22:46 WET.
+- **Cor:** Terracota `#C2410C`, RGB (194, 65, 12). Marcador nos registos; sem texto no LaTeX.
+- **O quê** (pedido do utilizador): etiqueta anotada `entrega-ao-professor` no `a379660`, o último commit do `main` (2026-12-06 23:08 WET), para marcar a versão entregue ao professor para avaliação; o trabalho a partir daqui é pós-entrega. Linha nova na tabela de etiquetas do `README.md`.
+- **Onde:** branch local `fork`; a etiqueta é só local (não enviada). Os commits do `fork` depois dela são a REV-112 (LICENSE, depois substituída pela REV-115), a REV-113 (material da defesa), os dois merges do `main` e a REV-115.
+- **Correspondência no LaTeX:** não aplicável.
+- **Validação:** `git tag -l -n2` e `git rev-list -n1` confirmam a etiqueta no `a379660`; `git log entrega-ao-professor..fork` lista os 7 commits posteriores. A etiqueta marca o `main` local (um commit à frente do `origin/main` em `23c19c6`, que só regista o envio).
+- **Pendentes:** enviar a etiqueta só a pedido do utilizador.
+
