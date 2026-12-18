@@ -1627,3 +1627,13 @@ Regras:
 - **Correspondência no LaTeX:** não aplicável (os PDF já tinham sido compilados na REV-115).
 - **Validação:** ver o `handoff.md`. Nenhum código mudou; testes não corridos.
 - **Pendentes:** enviar o `main` e tornar o repositório público, só a pedido; regras da universidade sobre propriedade intelectual.
+
+### REV-118 — Envio do `main` e repositório público
+
+- **Data:** 2026-12-18, 23:00 a 23:08 WET.
+- **Cor:** Bege-tostado `#B08968`, RGB (176, 137, 104). Marcador nos registos; sem texto no LaTeX.
+- **O quê** (pedido do utilizador): `git push origin main` (`23c19c6..75a44b4`, 11 commits). O utilizador tornou o repositório público e decidiu mantê-lo. O fork do professor (criado a 2026-12-09 13:43 UTC) separou-se do repositório (documentação do GitHub: forks privados de um repositório que passa a público ficam privados e independentes); a API passou a dar `forks_count` 0. A ligação não se restabelece ao voltar a privado.
+- **Onde:** GitHub (`main` e etiqueta `entrega-ao-professor`); registos no `fork` e no `main` locais.
+- **Correspondência no LaTeX:** **não atualizada, de propósito.** O relatório entregue (secção 5.7, `relatorio_pt.tex`) diz «repositório privado»; é o texto que o professor avaliou.
+- **Validação:** API do GitHub: `main` em `75a44b4`, etiqueta em `34629d3` (→ `23c19c6`), `visibility: public`. Fork separado não confirmado diretamente (privado, de outra conta). Nenhum código mudou; testes não corridos.
+- **Pendentes:** regras da universidade sobre propriedade intelectual; a causa do «Repository is disabled» por SSH (visto uma vez).
