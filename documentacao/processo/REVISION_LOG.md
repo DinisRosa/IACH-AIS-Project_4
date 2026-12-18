@@ -1643,7 +1643,7 @@ Regras:
 - **Data:** 2026-12-18, 23:09 a 23:13 WET.
 - **Cor:** Verde-azeitona `#6B8E23`, RGB (107, 142, 35). Marcador nos registos; sem texto no LaTeX.
 - **O quê** (pedido do utilizador): apagada a pasta `../projeto de IA_ AIS-fork` (worktree do branch `fork`), por ser igual ao `main`. Verificado antes: árvore limpa, `results/` e bibliografia iguais, restante regenerável. Removido o atalho `data` antes do worktree para não tocar no `data/` do `main` (intacto: 4 ficheiros, 234 MB).
-- **Onde:** disco local; registos no `main`. O branch `fork` não foi apagado.
+- **Onde:** disco local; registos no `main`. O branch `fork` foi apagado a seguir, a pedido (`git branch -d`).
 - **Correspondência no LaTeX:** não aplicável.
-- **Validação:** `git worktree list` só com o `main`; `git branch -vv` mostra `fork` e `main` no `5c05f59`.
-- **Pendentes:** apagar o branch `fork` (só com autorização); enviar este registo, só a pedido.
+- **Validação:** `git worktree list` só com o `main`; `git branch -a` só mostra o `main`; `git ls-remote` mostra o `main` remoto em `97085ed` e a etiqueta `entrega-ao-professor` no mesmo sítio.
+- **Pendentes:** nenhum.

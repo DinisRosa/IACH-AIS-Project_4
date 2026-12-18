@@ -40,7 +40,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
 - **Pós-entrega (REV-116):** a etiqueta `entrega-ao-professor` (no `23c19c6`, enviada ao GitHub) marca a versão que o professor tem para avaliação (o `main` do fork dele); o trabalho depois dela é pós-entrega.
 - **GitHub (REV-118):** o repositório `DinisRosa/IACH-AIS-Project_4` é **público** (decisão do utilizador, 2026-12-18; mantém-se). O `main` foi enviado (`75a44b4`) e a etiqueta `entrega-ao-professor` (`23c19c6`) está no GitHub. Ao passar a público, o fork do professor (criado a 2026-12-09) ficou separado do repositório (repositório privado independente; `forks_count` 0); a cópia dele deve continuar no `23c19c6`. O fork não se volta a ligar ao pôr o repositório privado. O relatório entregue (secção 5.7) continua a dizer «repositório privado»; é o texto avaliado e não se altera.
-- **Fork (REV-119):** o worktree do `fork` foi apagado em 2026-12-18; o trabalho continua só no `main`. O branch `fork` ainda existe, igual ao `main`, por apagar.
+- **Fork (REV-119):** o worktree do `fork` foi apagado em 2026-12-18; o trabalho continua só no `main`. O branch `fork` foi apagado a seguir, a pedido; só há o `main`.
 - **Registo de revisões:** REV-001 a REV-119. As REV-112, REV-113, REV-115 e REV-116 foram feitas no branch `fork` e juntadas ao `main` local na REV-117 (avanço simples, sem push); o `origin/main` continua em `23c19c6`, a versão que o professor tem.
 - **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio) e juntado ao `main` local na REV-117; ainda não enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
@@ -2105,7 +2105,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - `git worktree list` só mostra o `main`; o `main` está igual ao `origin/main` antes do commit de registo desta revisão.
 
 **Decisões**
-- O branch `fork` não foi apagado (só com autorização do utilizador); fica no mesmo commit do `main`.
+- O branch `fork` foi apagado a seguir, com autorização do utilizador (`git branch -d`, já estava todo no `main`).
 
 **Pendentes**
-- Apagar o branch `fork`, se o utilizador quiser. Enviar o commit de registo, só a pedido.
+- Nenhum. O registo foi enviado a pedido (`origin/main` em `97085ed`).
