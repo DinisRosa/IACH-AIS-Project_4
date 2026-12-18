@@ -5,7 +5,7 @@
 Estado vivo no topo (estado, decisões, pendências, artefactos); abaixo, o registo cronológico de marcos, validações, problemas, decisões e pendentes (AGENTS.md §5 e §8).
 Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes que não foram executados.
 
-## Estado atual (REV-114, 2026-12-06)
+## Estado atual (REV-115, 2026-12-18)
 
 | Marco | Estado |
 |---|---|
@@ -38,14 +38,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Registo de revisões:** REV-001 a REV-114 (REV-112 e REV-113 só neste branch `fork`; REV-114 feita no `main` e juntada por merge).
-- **Licença (REV-112):** `LICENSE` na raiz: MIT para o código, CC BY 4.0 para documentos, figuras, modelos e manifesto; modelo IJCAI excluído; atribuição do dataset do Zenodo. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
+- **Registo de revisões:** REV-001 a REV-115 (REV-112, REV-113 e REV-115 só neste branch `fork`; REV-114 feita no `main` e juntada por merge).
+- **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
 - **Documentação:** `documentacao/processo/00` e `01` (antes `docs/`, REV-097); os concluídos estão na etiqueta `docs-historico-v1` (REV-067).
 
 ## Decisões do utilizador (vigentes)
 
-- **Licença e fork (REV-112, 2026-12-01):** o trabalho novo faz-se num fork local (worktree com o branch `fork`, a partir de `31f1cfb`), sem mexer no `main` entregue. Licença: MIT para o código e CC BY 4.0 para o resto (escolha do utilizador). O texto novo no `.tex` leva cor (Índigo-vivo `#364FC7`), com `\revtext` ainda sem pintar.
+- **Licença e fork (REV-112, 2026-12-01):** o trabalho novo faz-se num fork local (worktree com o branch `fork`, a partir de `31f1cfb`), sem mexer no `main` entregue. Licença: MIT para o código e CC BY 4.0 para o resto (escolha do utilizador); **substituída na REV-115 (2026-12-18) por «todos os direitos reservados»**, para manter o controlo sobre a continuação (tese, parceria) e o repositório poder ser público como portfólio sem permitir uso sem pedir. O texto novo no `.tex` leva cor (REV-112 Índigo-vivo `#364FC7`, REV-115 Verde-petróleo `#0B7285`), com `\revtext` ainda sem pintar.
 - **Sigla e entrega (REV-106, 2026-12-01):** a sigla da cadeira é IACH; os PDF chamam-se `relatorio_IACH_DINIS_ROSA.pdf` e `proposta_IACH_DINIS_ROSA.pdf`. Os anexos começam logo a seguir às referências. Cores mantêm-se até nova ordem, com cor nova por alteração.
 - **Guia como Anexo D (REV-105, 2026-11-30):** o guia de desenvolvimento volta ao relatório como último anexo (D), depois da galeria; texto em `guia_corpo.tex` (substitui a REV-102 nesse ponto). Texto novo a laranja `#E8590C`.
 - **Acabamento (REV-104, 2026-11-30):** os números de linha ficam no PDF de entrega (como nas instruções do modelo); «Resumo» e «Referências»; afiliação em português; o relatório indica o repositório e os notebooks e declara o uso de agentes de IA. Texto desta revisão a azul `#0057D9`, para o utilizador ver as alterações.
@@ -96,7 +96,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 | Ficheiro | Estado |
 |---|---|
 | `README.md` | Apresentação da entrega (REV-089; estrutura em REV-097; secção «Licença» em REV-112) |
-| `LICENSE` | MIT para o código, CC BY 4.0 para o resto (REV-112) |
+| `LICENSE` | Todos os direitos reservados; uso só com autorização do autor (REV-115, substitui a MIT e a CC BY da REV-112) |
 | `reproducao.ipynb`, `codigo/src/pipeline.ipynb`, `codigo/src/ais/reproducao/` | Conferência dos resultados (REV-088) e o projeto passo a passo (REV-094) |
 | `codigo/modelos/` | Modelos congelados e valores de referência; gerado por `export_reference`, não editar à mão |
 | `AGENTS.md`, `CLAUDE.md` | Alinhados em REV-097 |
@@ -2026,4 +2026,23 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 
 **Pendentes**
 - Juntado ao `fork` por merge (local, 23:03 WET). Enviado a pedido (23:07 WET): `origin/main` em `23c19c6`, confirmado com `git ls-remote`.
+
+### 2026-12-18 — LICENSE: todos os direitos reservados, no branch `fork` [REV-115 | cor #0B7285]
+
+**Feito**
+- Conversa com o utilizador sobre fork, licenças e o objetivo do projeto (continuação para tese de mestrado e possível parceria com uma empresa; repositório público como portfólio, mas sem uso por terceiros sem autorização). Escolhida a opção A: público (quando o utilizador decidir) com todos os direitos reservados.
+- `LICENSE` reescrito (Copyright (c) 2026 Dinis Rosa, todos os direitos reservados; versão curta em inglês; contacto pelo perfil do GitHub `DinisRosa`; exceção do modelo IJCAI; nota sobre as bibliotecas de terceiros; dados do Zenodo com a sua CC BY 4.0). `README.md`: linha da tabela e secção «Licença». Guia (Anexo D): entrada `LICENSE`, com `\revtext{rev115}`; `\definecolor{rev115}` no guia e no relatório. Cópia de entrega do relatório atualizada.
+- Verificadas, só por leitura dos metadados, as licenças dos 113 pacotes do ambiente: sem GPL, LGPL, AGPL nem SSPL; só `certifi` e `fqdn` (MPL-2.0, por arrasto do `jupyterlab`), que não obrigam a abrir o código do projeto.
+
+**Validado**
+- Guia 9 páginas e relatório 33 páginas, sem erros nem `??`; no PDF do relatório só mudou a entrada `LICENSE` do Anexo D (o resto, espaços). Testes não corridos: nenhum código mudou.
+
+**Problemas**
+- A cor `#0B7285` é parecida com o ciano `#1098AD` (REV-108); como o texto sai a preto, não afeta o PDF.
+
+**Decisões**
+- Opção A (todos os direitos reservados) em vez de MIT + CC BY, escolhida pelo utilizador. Contacto pelo perfil do GitHub, sem email, por omissão. Texto novo do `.tex` mantém `\revtext` sem pintar.
+
+**Pendentes**
+- Confirmar as regras da universidade sobre a propriedade intelectual do trabalho e, em caso de parceria, definir por escrito os direitos antes de partilhar mais código. Juntar o `fork` ao `main`, enviar e tornar o repositório público: só a pedido. Email de contacto, se o utilizador o quiser no `LICENSE`.
 

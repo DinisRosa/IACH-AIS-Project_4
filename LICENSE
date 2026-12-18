@@ -1,79 +1,58 @@
-Licenças do Projeto AIS
-=======================
+Projeto AIS: todos os direitos reservados
+=========================================
 
-Copyright (c) 2026 Dinis Rosa
+Copyright (c) 2026 Dinis Rosa. Todos os direitos reservados.
+All rights reserved.
 
-Este repositório usa duas licenças, conforme o tipo de ficheiro. Alguns
-ficheiros de terceiros têm as suas próprias condições (ponto 3) e os dados
-de origem não estão no repositório (ponto 4).
+Este repositório pode ser visto, para consulta, avaliação e como amostra
+de trabalho. Não é software livre nem de código aberto: nenhuma licença
+de uso, cópia, modificação, distribuição, publicação, sublicenciamento ou
+venda é concedida a ninguém, salvo autorização escrita do autor.
 
-1. Código: licença MIT
-----------------------
+Para pedir autorização, contactar o autor pelo perfil do GitHub
+https://github.com/DinisRosa, indicando quem é, para que fim e por quanto
+tempo pretende usar o material.
 
-Aplica-se ao código-fonte e aos ficheiros que o configuram:
+This repository may be viewed for review and evaluation. No licence to
+use, copy, modify, distribute, publish, sublicense or sell any of it is
+granted without the author's prior written permission. To request
+permission, contact the author through https://github.com/DinisRosa.
 
-- codigo/src/ (pacote ais e o notebook pipeline.ipynb);
-- codigo/tests/ e codigo/configs/;
-- reproducao.ipynb;
-- documentacao/latex/investigacao_agentes/scripts/;
-- pyproject.toml, requirements.txt e .gitignore.
+1. O que está abrangido
+-----------------------
 
-O texto da licença MIT, que tem valor legal, fica no original em inglês:
+Tudo o que o autor escreveu ou produziu neste repositório:
 
-    MIT License
-
-    Copyright (c) 2026 Dinis Rosa
-
-    Permission is hereby granted, free of charge, to any person obtaining a
-    copy of this software and associated documentation files (the
-    "Software"), to deal in the Software without restriction, including
-    without limitation the rights to use, copy, modify, merge, publish,
-    distribute, sublicense, and/or sell copies of the Software, and to
-    permit persons to whom the Software is furnished to do so, subject to
-    the following conditions:
-
-    The above copyright notice and this permission notice shall be included
-    in all copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-    MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.
-    IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY
-    CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
-    TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE
-    SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
-
-2. Documentos, figuras, modelos e manifesto: CC BY 4.0
-------------------------------------------------------
-
-Aplica-se a tudo o resto do repositório, salvo o ponto 3, em particular:
-
-- o relatório, o guia de desenvolvimento, o estudo dos fluxos com agentes e
-  a proposta (documentacao/latex/, código-fonte LaTeX e PDF);
+- o código-fonte, os testes, as configurações, os notebooks e os scripts
+  (codigo/src/, codigo/tests/, codigo/configs/, reproducao.ipynb,
+  documentacao/latex/investigacao_agentes/scripts/, pyproject.toml,
+  requirements.txt e .gitignore);
+- o relatório, o guia de desenvolvimento, o estudo dos fluxos com agentes,
+  a proposta e o material da defesa (documentacao/latex/, código-fonte
+  LaTeX e PDF);
 - os registos e documentos do processo (documentacao/processo/,
-  documentacao/bibliografia/README.md);
-- README.md, AGENTS.md e CLAUDE.md;
+  documentacao/bibliografia/README.md), README.md, AGENTS.md e CLAUDE.md;
 - as figuras e a galeria de viagens (viagens/);
 - os modelos treinados (codigo/modelos/) e o manifesto da divisão
   (codigo/manifests/split_manifest_seed42.csv).
 
-Licença Creative Commons Atribuição 4.0 Internacional (CC BY 4.0):
-https://creativecommons.org/licenses/by/4.0/
-Texto legal: https://creativecommons.org/licenses/by/4.0/legalcode
+A disponibilização do repositório a quem o avalia (por exemplo, o
+docente) é para consulta e avaliação e não concede mais direitos do que
+estes.
 
-Pode copiar, redistribuir e adaptar estes materiais para qualquer fim,
-desde que atribua a autoria (Dinis Rosa, Projeto AIS), indique a licença e
-diga se fez alterações.
-
-3. Ficheiros de terceiros (fora das licenças acima)
----------------------------------------------------
+2. Ficheiros de terceiros (fora desta reserva)
+----------------------------------------------
 
 - documentacao/latex/relatorio/FormattingGuidelines-IJCAI-ECAI-26/
   (ijcai26.sty e named.bst): modelo de formatação do IJCAI-ECAI 2026,
   distribuído pelos organizadores da conferência nas suas próprias
   condições. Não é obra deste projeto.
+- As bibliotecas de terceiros que o projeto usa (numpy, pandas, torch,
+  pyarrow, matplotlib, pytest, jupyterlab e as suas dependências) não
+  estão neste repositório; cada uma tem a sua própria licença, que não
+  afeta a reserva de direitos sobre o código deste projeto.
 
-4. Dados de origem
+3. Dados de origem
 ------------------
 
 Os dados não estão neste repositório. O projeto usa:
@@ -81,7 +60,8 @@ Os dados não estão neste repositório. O projeto usa:
     Song Wu, "Detailed Labelled Fishing Trajectories from AIS", Zenodo,
     2022. DOI: 10.5281/zenodo.7283281. Licença CC BY 4.0.
 
-O manifesto da divisão, os modelos treinados, as figuras, a galeria e os
-resultados do relatório derivam desses dados (divisão por viagem, limpeza,
-cálculo de características, treino e avaliação; ver README.md). Quem os
-reutilizar deve manter também a atribuição acima.
+Esses dados mantêm a sua licença original (CC BY 4.0), que esta reserva
+não altera nem restringe: continuam utilizáveis por qualquer pessoa nos
+termos dessa licença, com atribuição ao autor. Os resultados deste
+projeto que derivam deles (divisão por viagem, limpeza, características,
+treino e avaliação; ver README.md) mantêm também essa atribuição.

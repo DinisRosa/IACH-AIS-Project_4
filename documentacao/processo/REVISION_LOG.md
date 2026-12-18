@@ -1574,6 +1574,7 @@ Regras:
 - **Correspondência no LaTeX:** **atualizado** (`guia_corpo.tex`, preâmbulos de `guia_desenvolvimento.tex` e `relatorio_pt.tex`; os dois PDF compilados; cópia de entrega atualizada).
 - **Validação:** guia 9 páginas sem erros; relatório 33 páginas sem `??`, páginas 1 a 24 com o texto igual ao da entrega anterior, página 28 revista em imagem. Testes não corridos de novo depois da alteração (só documentação; 281 passaram no fork antes dela).
 - **Pendentes:** juntar ao `main` e enviar, só a pedido.
+- **Nota:** o texto das licenças (MIT e CC BY 4.0) foi substituído pela REV-115 (todos os direitos reservados); ficou nunca enviado nem publicado.
 
 ### REV-113 — Material para a defesa: apresentação, notas do orador e explicação do código
 
@@ -1595,4 +1596,15 @@ Regras:
 - **Validação:** AST de cada ficheiro igual à do `HEAD` sem docstrings (54 ficheiros); 281 testes; importação dos 53 módulos e `--help` dos 10 programas; amostra lida contra o código.
 - **Envio:** a pedido do utilizador, 2026-12-06 23:07 WET; `origin/main` em `23c19c6`, confirmado com `git ls-remote`.
 - **Pendentes:** nenhum.
+
+### REV-115 — LICENSE: todos os direitos reservados (substitui MIT e CC BY da REV-112)
+
+- **Data:** 2026-12-18, 22:25 a 22:35 WET.
+- **Cor:** Verde-petróleo `#0B7285`, RGB (11, 114, 133). Marcador nos registos; no LaTeX, `\revtext{rev115}{…}` na entrada `LICENSE` do guia (Anexo D), com `\definecolor{rev115}` no relatório e no guia. Como `\revtext` não pinta desde a REV-111, o texto aparece a preto (o utilizador não pediu cor nova; mantido). A cor é parecida com o ciano `#1098AD` da REV-108, embora mais escura.
+- **O quê** (decisão do utilizador, opção A, depois de ver as alternativas: o projeto pode vir a ser tese de mestrado e a ter parceria com uma empresa, e não quer que o usem sem o saber nem sem pedir autorização): `LICENSE` reescrito como «todos os direitos reservados» (Copyright (c) 2026 Dinis Rosa), com o repositório visível para consulta e avaliação, sem licença de uso, cópia, modificação, distribuição nem venda sem autorização escrita; contacto pelo perfil do GitHub `DinisRosa` (não pelo email); versão curta em inglês; exceção do modelo IJCAI-ECAI 2026; nota sobre as bibliotecas de terceiros; os dados do Zenodo (Song Wu, CC BY 4.0) mantêm a sua licença e a atribuição. `README.md`: linha da tabela «Estrutura» e secção «Licença». Guia (Anexo D): entrada `LICENSE`.
+- **Verificação das dependências** (leitura dos metadados dos 113 pacotes do `iach-ais-venv-4`): nenhuma impõe abrir o código; só `certifi` e `fqdn` (por arrasto do `jupyterlab`) têm MPL-2.0, de copyleft fraco, que só afetaria ficheiros seus que fossem modificados e distribuídos. Não é aconselhamento jurídico.
+- **Onde:** branch local `fork`; o `main` não mudou.
+- **Correspondência no LaTeX:** **atualizado** (`guia_corpo.tex`, preâmbulos de `guia_desenvolvimento.tex` e `relatorio_pt.tex`; guia e relatório compilados; cópia de entrega do relatório atualizada).
+- **Validação:** guia 9 páginas sem erros; relatório 33 páginas sem `??`; comparação do texto do PDF com a cópia de entrega anterior: só mudou a entrada `LICENSE` do Anexo D (o resto, só espaços). Testes não corridos (só documentação; nenhum código mudou).
+- **Pendentes:** confirmar as regras da universidade sobre a propriedade intelectual do trabalho; decidir se se junta ao `main` e se o repositório passa a público (só a pedido do utilizador); acrescentar um email de contacto, se o utilizador quiser.
 

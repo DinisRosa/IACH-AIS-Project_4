@@ -271,7 +271,7 @@ Song Wu, *Detailed Labelled Fishing Trajectories from AIS*, Zenodo, [10.5281/zen
 | `viagens/` | Galeria gerada por código: uma imagem por viagem de teste e de validação |
 | `AGENTS.md`, `CLAUDE.md` | Regras seguidas pelos agentes de IA que ajudaram no projeto |
 | `pyproject.toml`, `requirements.txt` | Instalação do pacote `ais` e versões das dependências |
-| `LICENSE` | Licenças: MIT para o código, CC BY 4.0 para o resto ([Licença](#licença)) |
+| `LICENSE` | Todos os direitos reservados; uso só com autorização do autor ([Licença](#licença)) |
 | `data/`, `results/` | Criados localmente; não versionados |
 
 ### A pasta `codigo/`
@@ -342,7 +342,7 @@ Os Anexos B, C e D lêem o texto dos PDF separados (`documentacao/latex/investig
 
 ## Licença
 
-O código (`codigo/src/`, `codigo/tests/`, `codigo/configs/`, os notebooks e os scripts) está sob a licença [MIT](https://opensource.org/license/mit). Os documentos, o relatório, as figuras, a galeria, os modelos treinados e o manifesto da divisão estão sob [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). O modelo de formatação do IJCAI-ECAI 2026 (`ijcai26.sty`, `named.bst`) não é deste projeto e mantém as suas condições. Os dados de origem (Song Wu, Zenodo, CC BY 4.0) não estão no repositório; o que deles deriva leva também essa atribuição. Pormenores em [`LICENSE`](LICENSE).
+Copyright (c) 2026 Dinis Rosa. **Todos os direitos reservados.** O repositório pode ser visto para consulta e avaliação, mas não é software livre: o código, o relatório, as figuras, a galeria, os modelos treinados e o manifesto da divisão não podem ser copiados, modificados, distribuídos nem usados sem autorização escrita do autor (pedido pelo perfil do GitHub [DinisRosa](https://github.com/DinisRosa)). O modelo de formatação do IJCAI-ECAI 2026 (`ijcai26.sty`, `named.bst`) não é deste projeto e mantém as suas condições. Os dados de origem (Song Wu, Zenodo, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) não estão no repositório e mantêm a sua licença; o que deles deriva leva também essa atribuição. Pormenores em [`LICENSE`](LICENSE).
 
 ## Versões anteriores (etiquetas git)
 
