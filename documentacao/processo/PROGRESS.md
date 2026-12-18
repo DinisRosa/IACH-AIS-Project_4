@@ -38,7 +38,7 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 - **Ambiente:** `iach-ais-venv-4/` (venv + pip, Python 3.14.4, CPU); pacote `ais` em modo editável; `requirements.txt`.
 - **Dados:** `data/123_fishing_trajs.csv` (123 viagens, 1 026 279 linhas); bases limpas com 713 854, 209 016 e 103 409 linhas; manifesto versionado `codigo/manifests/split_manifest_seed42.csv`.
 - **Git:** remoto `origin`, branch `main`; confirmar com `git status -sb`. Push só a pedido do utilizador (REV-055).
-- **Pós-entrega (REV-116):** a etiqueta local `entrega-ao-professor` (no `a379660`, último commit do `main`) marca a versão entregue para avaliação; o trabalho depois dela é pós-entrega.
+- **Pós-entrega (REV-116):** a etiqueta `entrega-ao-professor` (no `23c19c6`, enviada ao GitHub) marca a versão que o professor tem para avaliação (o `main` do fork dele); o trabalho depois dela é pós-entrega.
 - **Registo de revisões:** REV-001 a REV-116 (REV-112, REV-113, REV-115 e REV-116 só neste branch `fork`; REV-114 feita no `main` e juntada por merge).
 - **Licença (REV-112, substituída pela REV-115):** `LICENSE` na raiz: **todos os direitos reservados** (visível para consulta e avaliação; uso só com autorização escrita do autor, contacto pelo perfil do GitHub); modelo IJCAI excluído; os dados do Zenodo mantêm a CC BY 4.0 e a atribuição. Feito no branch local `fork` (worktree `../projeto de IA_ AIS-fork`, venv próprio), ainda não junto ao `main` nem enviado.
 - **Reprodução (REV-088):** 15 551 valores e 13 números do relatório iguais aos originais; leituras do `test` e do `validation` registadas como `reproducao_read` (não são seleção nem medição).
@@ -2050,14 +2050,14 @@ Regra: distinguir **feito**, **validado** e **pendente**. Não declarar testes q
 ### 2026-12-18 — Etiqueta `entrega-ao-professor`, no branch `fork` [REV-116 | cor #C2410C]
 
 **Feito**
-- A pedido do utilizador, etiqueta anotada `entrega-ao-professor` no `a379660` (último commit do `main`, 2026-12-06 23:08 WET): o que está até aí é a versão entregue para avaliação; o que vem depois é pós-entrega. Linha na tabela de etiquetas do `README.md`.
+- A pedido do utilizador, etiqueta anotada `entrega-ao-professor` no `23c19c6` (2026-12-06 23:02 UTC): o que está até aí é a versão que o professor tem; o que vem depois é pós-entrega. O commit foi escolhido pelo fork: a API do GitHub mostra um só fork, criado a 2026-12-09 13:43 UTC, com o `main` em `23c19c6`. Etiqueta enviada ao GitHub (só ela). Linha na tabela de etiquetas do `README.md`.
 
 **Validado**
-- A etiqueta aponta para o `a379660`; os 7 commits do `fork` depois dela (REV-112, REV-113, merges e REV-115) listam-se com `git log entrega-ao-professor..fork`.
+- A etiqueta aponta para o `23c19c6`; `git ls-remote` confirma-a no GitHub e o `origin/main` sem mudar; os commits do `fork` depois dela listam-se com `git log entrega-ao-professor..fork`.
 
 **Decisões**
-- A etiqueta marca o `main` local, não o `origin/main` (`23c19c6`), que está um commit atrás só com o registo do envio. Fica só local.
+- A etiqueta marca o que o professor tem (`23c19c6`), não o `main` local (`a379660`, só com o registo do envio, que o professor não viu). Enviar só a etiqueta, sem branches, para não subir commits novos.
 
 **Pendentes**
-- Enviar a etiqueta, juntar o `fork` ao `main` e tornar o repositório público: só a pedido.
+- Juntar o `fork` ao `main`, enviar branches e tornar o repositório público: só a pedido.
 

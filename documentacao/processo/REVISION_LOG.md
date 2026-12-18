@@ -1610,11 +1610,11 @@ Regras:
 
 ### REV-116 — Etiqueta `entrega-ao-professor`: o que vem depois é pós-entrega
 
-- **Data:** 2026-12-18, 22:41 a 22:46 WET.
+- **Data:** 2026-12-18, 22:41 a 22:58 WET.
 - **Cor:** Terracota `#C2410C`, RGB (194, 65, 12). Marcador nos registos; sem texto no LaTeX.
-- **O quê** (pedido do utilizador): etiqueta anotada `entrega-ao-professor` no `a379660`, o último commit do `main` (2026-12-06 23:08 WET), para marcar a versão entregue ao professor para avaliação; o trabalho a partir daqui é pós-entrega. Linha nova na tabela de etiquetas do `README.md`.
-- **Onde:** branch local `fork`; a etiqueta é só local (não enviada). Os commits do `fork` depois dela são a REV-112 (LICENSE, depois substituída pela REV-115), a REV-113 (material da defesa), os dois merges do `main` e a REV-115.
+- **O quê** (pedido do utilizador): etiqueta anotada `entrega-ao-professor` no `23c19c6` (2026-12-06 23:02 UTC), para marcar a versão que o professor tem para avaliação; o trabalho a partir daqui é pós-entrega. Escolha do commit: pela API do GitHub, o repositório tem um só fork (criado a 2026-12-09 13:43 UTC, na conta `luismacmacedo`, que se assume ser a do professor) e o `main` desse fork está no `23c19c6`, igual ao `origin/main`. A primeira versão da etiqueta (no `a379660`, local, só com o registo do envio) foi apagada e recriada. Linha nova na tabela de etiquetas do `README.md`.
+- **Onde:** a etiqueta foi enviada ao GitHub a pedido do utilizador (2026-12-18, só a etiqueta: `git push origin refs/tags/entrega-ao-professor`; o `origin/main` ficou em `23c19c6`). O registo está no branch local `fork`. Os commits do `fork` depois dela são a REV-112 (LICENSE, depois substituída pela REV-115), a REV-113 (material da defesa), os dois merges do `main` e a REV-115.
 - **Correspondência no LaTeX:** não aplicável.
-- **Validação:** `git tag -l -n2` e `git rev-list -n1` confirmam a etiqueta no `a379660`; `git log entrega-ao-professor..fork` lista os 7 commits posteriores. A etiqueta marca o `main` local (um commit à frente do `origin/main` em `23c19c6`, que só regista o envio).
-- **Pendentes:** enviar a etiqueta só a pedido do utilizador.
+- **Validação:** `git rev-list -n1` confirma a etiqueta no `23c19c6`; `git ls-remote` mostra a etiqueta no GitHub e o `main` remoto sem mudar; `gh api` para o repositório (`forks`) e para o `main` do fork. Os commits do `fork` depois da etiqueta incluem o `a379660` (registo do envio), que o professor não viu.
+- **Pendentes:** nenhum quanto à etiqueta. Juntar o `fork` ao `main` e enviar branches: só a pedido.
 
